@@ -1970,6 +1970,16 @@ html.is-reveal-ready .steps-band.is-revealed .step:nth-child(3) {
   max-width: 54rem;
 }
 
+.ticket-sound {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-2);
+}
+
+.ticket-sound[hidden] {
+  display: none;
+}
+
 .ticket-sheet {
   display: grid;
   gap: var(--space-6);
