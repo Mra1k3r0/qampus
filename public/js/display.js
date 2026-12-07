@@ -5,6 +5,9 @@
   const rows = Array.from(document.querySelectorAll('[data-display-service]'));
   const updatedLabel = document.querySelector('[data-display-updated-label]');
   const statusRegion = document.querySelector('[data-board-status]');
+  const connectionBadge = document.querySelector('[data-board-connection]');
+  const connectionLabel = document.querySelector('[data-board-connection-label]');
+  const clockElement = document.querySelector('[data-board-clock]');
   const codeByService = new Map();
 
   let timer = null;
@@ -38,6 +41,36 @@
     }
   }
 
+  function setConnection(isOnline) {
+    if (connectionBadge) {
+      connectionBadge.classList.toggle('is-offline', !isOnline);
+    }
+    setText(connectionLabel, isOnline ? 'Live' : 'Reconnecting');
+  }
+
+  function updateClock() {
+    if (!clockElement) {
+      return;
+    }
+    const formatted = formatTime(new Date());
+    if (!formatted) {
+      return;
+    }
+    setText(clockElement, formatted);
+    if (clockElement.parentElement && clockElement.parentElement.hasAttribute('hidden')) {
+      clockElement.parentElement.removeAttribute('hidden');
+    }
+  }
+
+  function triggerUpdateAnimation(row, codeElement) {
+    codeElement.classList.remove('is-updated');
+    row.classList.remove('is-updated');
+    window.requestAnimationFrame(function () {
+      codeElement.classList.add('is-updated');
+      row.classList.add('is-updated');
+    });
+  }
+
   function updateRow(service, announcements) {
     const row = findRow(service.code);
     if (!row) {
@@ -45,6 +78,7 @@
     }
 
     const codeElement = row.querySelector('[data-display-code]');
+    const callLabelElement = row.querySelector('[data-display-call-label]');
     const counterElement = row.querySelector('[data-display-counter-value]');
     const waitingElement = row.querySelector('[data-display-waiting]');
 
@@ -52,24 +86,25 @@
     const previousCode = codeByService.get(service.code) || '';
     const isIdle = ticketCode.length === 0;
 
+    row.classList.toggle('is-active', !isIdle);
+    row.classList.toggle('is-idle', isIdle);
+    setText(callLabelElement, isIdle ? 'Window status' : 'Now serving');
+
     if (codeElement) {
       const label = isIdle ? 'No ticket called' : ticketCode;
-      if (codeElement.textContent !== label) {
-        codeElement.textContent = label;
-      }
+      setText(codeElement, label);
       codeElement.classList.toggle('is-idle', isIdle);
 
       if (hasLoaded && ticketCode && previousCode !== ticketCode) {
-        codeElement.classList.remove('is-updated');
-        void codeElement.offsetWidth;
-        codeElement.classList.add('is-updated');
+        triggerUpdateAnimation(row, codeElement);
         announcements.push(
           'Now serving ' + ticketCode + ' at ' + (service.counter || 'the window') + ', ' + service.name + '.',
         );
       }
     }
 
-    setText(counterElement, service.counter || 'At the window');
+    const counterLabel = isIdle ? 'Standby' : (service.counter || 'At the window');
+    setText(counterElement, counterLabel);
     setText(waitingElement, String(service.waitingCount));
 
     codeByService.set(service.code, ticketCode);
@@ -98,6 +133,7 @@
       return;
     }
 
+    updateClock();
     isFetching = true;
     try {
       const response = await fetch('/api/display', {
@@ -120,11 +156,10 @@
 
       updateTime(board);
       announce(announcements);
+      setConnection(true);
       hasLoaded = true;
-    } catch (error) {
-      if (updatedLabel) {
-        setText(updatedLabel, 'not available');
-      }
+    } catch {
+      setConnection(false);
     } finally {
       isFetching = false;
     }

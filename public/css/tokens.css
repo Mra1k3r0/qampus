@@ -33,16 +33,19 @@
 
   /* Translucent layers, kept here so no sheet invents a raw colour */
   --color-overlay: rgb(23 32 51 / 46%);
+  --color-grid-line: rgb(0 42 122 / 7%);
   --color-call-pulse-start: rgb(183 121 31 / 30%);
   --color-call-pulse-end: rgb(183 121 31 / 0%);
 
-  /* Public board: deep navy, cream numerals, gold hairline */
-  --color-board: #002A7A;
-  --color-board-deep: #001F5C;
+  /* Public board: deep navy backdrop, luminous window cards, cream numerals, gold accent */
+  --color-board: #002366;
+  --color-board-deep: #001A4D;
+  --color-board-surface: #073182;
+  --color-board-surface-active: #0B3C99;
   --color-board-ink: #F7F4EC;
-  --color-board-muted: #CBD5E8;
-  --color-board-rule: #B7791F;
-  --color-board-rule-soft: rgb(183 121 31 / 48%);
+  --color-board-muted: #C5D1E6;
+  --color-board-rule: #D49B38;
+  --color-board-rule-soft: rgb(247 244 236 / 14%);
 
   /* Status is always paired with a word, never color alone */
   --status-open: var(--color-success);
@@ -71,32 +74,32 @@
   --text-subhead: 1.25rem;
   --text-card: 1.375rem;
   --text-h2: clamp(1.5rem, 2.2vw, 2.125rem);
-  --text-page-title: clamp(2.25rem, 1.4rem + 2.8vw, 3.75rem);
-  --text-display: clamp(2.75rem, 1.5rem + 4vw, 5.25rem);
+  --text-page-title: clamp(2.125rem, 1.35rem + 2.5vw, 3.35rem);
+  --text-display: clamp(2.6rem, 1.5rem + 3.6vw, 4.75rem);
   --text-numeral: clamp(3.5rem, 10vw, 9rem);
-  --text-ticket: clamp(3.25rem, 10vw, 6.5rem);
-  --text-ticket-inline: clamp(2.75rem, 7vw, 4.5rem);
-  --text-stat: clamp(2rem, 4vw, 3rem);
+  --text-ticket: clamp(3rem, 9vw, 5.75rem);
+  --text-ticket-inline: clamp(2.5rem, 6vw, 4rem);
+  --text-stat: clamp(2rem, 3.6vw, 2.85rem);
   --text-step: clamp(2.25rem, 4vw, 3rem);
-  --text-form-title: clamp(1.75rem, 3vw, 2.4rem);
-  --text-panel-title: clamp(1.5rem, 2.4vw, 2rem);
-  --text-auth-panel: clamp(1.75rem, 2.6vw, 2.5rem);
+  --text-form-title: clamp(1.65rem, 2.8vw, 2.25rem);
+  --text-panel-title: clamp(1.4rem, 2.2vw, 1.85rem);
+  --text-auth-panel: clamp(1.75rem, 2.6vw, 2.35rem);
   --text-empty: clamp(3rem, 7vw, 4.5rem);
   --text-empty-heading: 1.375rem;
   --text-error-title: clamp(1.75rem, 4vw, 2.5rem);
   --text-error-numeral: clamp(6rem, 30vw, 12rem);
   --text-error-numeral-wide: clamp(6rem, 18vw, 12rem);
 
-  --leading-tight: 0.98;
+  --leading-tight: 1.02;
   --leading-numeral: 0.86;
-  --leading-heading: 1.08;
+  --leading-heading: 1.1;
   --leading-body: 1.6;
   --leading-small: 1.45;
 
   --tracking-tight: -0.02em;
   --tracking-numeral: -0.04em;
   --tracking-eyebrow: 0.02em;
-  --tracking-label: 0.08em;
+  --tracking-label: 0.06em;
 
   /* Space: 4px scale plus the half steps the specs call for */
   --space-half: 2px;
@@ -105,6 +108,7 @@
   --space-2: 8px;
   --space-2-5: 10px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
@@ -116,38 +120,41 @@
   --space-32: 128px;
 
   --page-margin: clamp(20px, 5vw, 64px);
-  --section-rhythm: clamp(48px, 8vw, 96px);
-  --component-pad: clamp(16px, 2vw, 24px);
-  --ticket-pad: clamp(20px, 4vw, 40px);
-  --stack-gap: clamp(12px, 1.5vw, 24px);
+  --section-rhythm: clamp(44px, 7vw, 84px);
+  --component-pad: clamp(18px, 2.4vw, 28px);
+  --ticket-pad: clamp(20px, 4vw, 36px);
+  --stack-gap: clamp(12px, 1.5vw, 22px);
   --gutter: 16px;
 
-  --space-fluid-xs: clamp(28px, 4vw, 48px);
-  --space-fluid-sm: clamp(24px, 3vw, 40px);
-  --space-fluid-md: clamp(32px, 5vw, 64px);
-  --space-fluid-lg: clamp(40px, 5vw, 64px);
-  --space-fluid-xl: clamp(32px, 5vw, 72px);
+  --space-fluid-xs: clamp(24px, 3.5vw, 40px);
+  --space-fluid-sm: clamp(20px, 2.8vw, 36px);
+  --space-fluid-md: clamp(28px, 4.5vw, 56px);
+  --space-fluid-lg: clamp(32px, 4.5vw, 56px);
+  --space-fluid-xl: clamp(32px, 5vw, 64px);
 
   --content-max: 1200px;
   --shell-max: 1440px;
   --measure: 34rem;
   --measure-empty: 34rem;
   --measure-empty-wide: 38rem;
-  --auth-width: 420px;
-  --header-height: 56px;
+  --auth-width: 440px;
+  --header-height: 60px;
 
-  /* Shape: 0 structural and data surfaces, 4px controls, 8px isolated panels, pills */
+  /* Shape: smooth, consistent academic card geometry */
   --radius-none: 0;
-  --radius-control: 0.25rem;
-  --radius-panel: 0.5rem;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
   --radius-pill: 999px;
 
   /* Controls and targets */
-  --control-height: 48px;
+  --control-height: 46px;
   --tap-min: 44px;
   --pill-height: 28px;
 
-  --shadow-ticket: 0 18px 40px rgba(23, 32, 51, 0.1);
+  --shadow-surface: 0 1px 2px rgb(23 32 51 / 4%), 0 6px 18px rgb(23 32 51 / 4%);
+  --shadow-surface-hover: 0 3px 8px rgb(23 32 51 / 6%), 0 12px 28px rgb(23 32 51 / 7%);
+  --shadow-ticket: 0 14px 36px rgb(23 32 51 / 9%);
 
   /* Focus: one ring, 3px navy at 2px offset; cream on the ink board */
   --color-focus: #002A7A;
@@ -157,27 +164,28 @@
   --focus-on-ink: var(--color-board-ink);
 
   /* Motion */
-  --ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: ease-out;
-  --duration-hover: 120ms;
-  --duration-panel: 180ms;
-  --duration-page: 240ms;
+  --duration-hover: 160ms;
+  --duration-panel: 240ms;
+  --duration-page: 320ms;
 
   /* Display board rhythm */
-  --board-gap: clamp(14px, 2.4vh, 32px);
-  --board-pad-block: clamp(18px, 3vw, 48px);
-  --board-pad-inline: clamp(18px, 4vw, 64px);
-  --board-pad-bottom: clamp(16px, 2.4vw, 36px);
-  --board-row-gap: clamp(16px, 3vw, 48px);
-  --board-row-pad: clamp(12px, 2.2vh, 28px);
-  --text-board-code: clamp(3.5rem, min(13vw, 16vh), 13rem);
-  --text-board-code-mobile: clamp(3.5rem, 16vw, 5rem);
-  --text-board-service: clamp(1.125rem, 1.7vw, 1.75rem);
-  --text-board-name: clamp(1rem, 1.4vw, 2rem);
-  --text-board-small: clamp(0.75rem, 1vw, 0.9375rem);
-  --text-board-waiting: clamp(0.8125rem, 1vw, 1.0625rem);
-  --text-board-counter: clamp(1rem, 1.3vw, 1.3125rem);
-  --text-board-empty: clamp(2rem, 4vw, 4rem);
+  --board-gap: clamp(14px, 2.2vh, 28px);
+  --board-pad-block: clamp(16px, 2.6vh, 36px);
+  --board-pad-inline: clamp(18px, 4vw, 56px);
+  --board-pad-bottom: clamp(14px, 2.2vh, 28px);
+  --board-row-gap: clamp(16px, 3vw, 40px);
+  --board-row-pad: clamp(14px, 2vh, 24px);
+  --text-board-code: clamp(2.5rem, min(6.5vw, 8vh), 5.5rem);
+  --text-board-code-mobile: clamp(2.5rem, 13vw, 4rem);
+  --text-board-service: clamp(1.125rem, 1.6vw, 1.625rem);
+  --text-board-name: clamp(1rem, 1.4vw, 1.625rem);
+  --text-board-small: clamp(0.8125rem, 1vw, 0.9375rem);
+  --text-board-waiting: clamp(0.875rem, 1vw, 1.0625rem);
+  --text-board-counter: clamp(1rem, 1.3vw, 1.375rem);
+  --text-board-empty: clamp(1.25rem, 2.2vw, 1.85rem);
 
   /* Layers */
   --z-header: 20;
@@ -199,8 +207,8 @@
   --color-paper-raised: #162238;
   --color-ink: #F3EEE2;
   --color-ink-muted: #B3BCCB;
-  --color-rule: #34435C;
-  --color-rule-strong: #6F7D93;
+  --color-rule: #2D3C55;
+  --color-rule-strong: #5E6E87;
   --color-navy: #A8C7FF;
   --color-navy-deep: #001F5C;
   --color-gold: #D9A94F;
@@ -224,10 +232,13 @@
   --color-selection-ink: #F7F4EC;
 
   --color-overlay: rgb(3 8 17 / 72%);
+  --color-grid-line: rgb(168 199 255 / 7%);
   --color-call-pulse-start: rgb(217 169 79 / 36%);
   --color-call-pulse-end: rgb(217 169 79 / 0%);
 
   --color-focus: #B9D2FF;
+  --shadow-surface: 0 2px 6px rgb(0 0 0 / 28%), 0 8px 20px rgb(0 0 0 / 22%);
+  --shadow-surface-hover: 0 4px 12px rgb(0 0 0 / 38%), 0 14px 28px rgb(0 0 0 / 30%);
   --shadow-ticket: 0 18px 40px rgb(0 0 0 / 45%);
 }
 
@@ -235,7 +246,7 @@
    semantic accents; every other surface, rule, and action turns monochrome. */
 [data-theme="midnight"] {
   --color-paper: #000000;
-  --color-paper-raised: #080808;
+  --color-paper-raised: #0A0A0A;
   --color-ink: #F2F2F2;
   --color-ink-muted: #A3A3A3;
   --color-rule: #242424;
@@ -260,9 +271,12 @@
   --color-selection-ink: #000000;
 
   --color-overlay: rgb(0 0 0 / 82%);
+  --color-grid-line: rgb(255 255 255 / 6%);
   --color-call-pulse-start: rgb(255 255 255 / 24%);
   --color-call-pulse-end: rgb(255 255 255 / 0%);
 
   --color-focus: #FFFFFF;
+  --shadow-surface: 0 1px 4px rgb(0 0 0 / 60%);
+  --shadow-surface-hover: 0 4px 12px rgb(0 0 0 / 75%);
   --shadow-ticket: 0 18px 40px rgb(0 0 0 / 80%);
 }

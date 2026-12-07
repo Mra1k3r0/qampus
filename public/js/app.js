@@ -200,10 +200,50 @@
     logoutDialog.addEventListener('cancel', handleLogoutCancel);
   }
 
+  function initScrollReveal() {
+    const targets = document.querySelectorAll('[data-reveal]');
+    if (targets.length === 0) {
+      return;
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || typeof window.IntersectionObserver !== 'function') {
+      targets.forEach(function (node) {
+        node.classList.add('is-revealed');
+      });
+      return;
+    }
+
+    document.documentElement.classList.add('is-reveal-ready');
+    const observer = new window.IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) {
+            return;
+          }
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+    );
+
+    const viewHeight = window.innerHeight || document.documentElement.clientHeight;
+    targets.forEach(function (node) {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < viewHeight * 0.92) {
+        node.classList.add('is-revealed');
+      } else {
+        observer.observe(node);
+      }
+    });
+  }
+
   document.addEventListener('click', dismissFlash);
   document.addEventListener('click', fillDemoAccount);
   document.addEventListener('click', handleMenuClose);
   document.addEventListener('click', closeMenuOnOutsideClick);
   document.addEventListener('keydown', closeMenuOnEscape);
   document.addEventListener('DOMContentLoaded', focusErrorSummary);
+  document.addEventListener('DOMContentLoaded', initScrollReveal);
 })();

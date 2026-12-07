@@ -24,6 +24,7 @@
   "scripts": {
     "start": "node src/server.js",
     "prestart": "node scripts/build-assets.js",
+    "build": "node scripts/build-assets.js",
     "dev": "node scripts/build-assets.js && node --watch src/server.js",
     "build:assets": "node scripts/build-assets.js",
     "lint": "eslint src tests scripts",

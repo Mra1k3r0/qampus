@@ -18,9 +18,9 @@
   gap: var(--space-5);
   padding: var(--component-pad);
   background-color: var(--color-paper-raised);
-  border: 1px solid var(--color-rule-strong);
+  border: 1px solid var(--color-rule);
   border-top: 3px solid var(--color-navy);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
 }
 
 .profile-identity__top {
@@ -117,8 +117,8 @@
   gap: var(--space-5);
   padding: var(--component-pad);
   background-color: var(--color-paper-raised);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
 }
 
 .profile-panel__head {

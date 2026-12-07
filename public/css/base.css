@@ -20,6 +20,8 @@ body {
   font-size: var(--text-body);
   font-weight: 400;
   line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   min-height: 100svh;
 }

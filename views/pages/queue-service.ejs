@@ -42,8 +42,7 @@
         <span class="pill__dot" aria-hidden="true"></span>
         <%= service.isOpen ? 'Open' : 'Closed' %>
       </span>
-      <span><strong><%= service.waitingCount %></strong> waiting</span>
-      <span>Average wait <strong><%= service.avgMinutes %> min</strong></span>
+      <span><%= service.openDaysLabel %></span>
     </p>
   </header>
 
@@ -119,8 +118,8 @@
             <dd class="fact__value"><%= counterLabel %></dd>
           </div>
           <div>
-            <dt class="fact__label">Ticket code</dt>
-            <dd class="fact__value"><span class="mono"><%= active.code %></span></dd>
+            <dt class="fact__label">Issued</dt>
+            <dd class="fact__value"><%= active.submittedLabel %></dd>
           </div>
         </dl>
 
@@ -146,10 +145,10 @@
       <div class="section__head">
         <p class="eyebrow">Take a ticket</p>
         <h2 id="join-title">Join this window.</h2>
-        <p class="section__lede">Your ticket is for today only. You can leave the queue from your ticket page before your turn.</p>
+        <p class="section__lede">One ticket per window each day. Valid for today only.</p>
       </div>
       <div class="join-panel">
-        <p>One ticket per window each day. Your code will appear on the lobby display when you are called.</p>
+        <p>Your code appears on the lobby display when called. You can leave the queue before your turn.</p>
         <form class="form" method="post" action="/queue/<%= service.id %>/join">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <button class="btn btn--primary" type="submit">

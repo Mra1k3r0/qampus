@@ -18,6 +18,9 @@
   const lastUpdated = typeof updatedLabel === 'string' && updatedLabel.length > 0
     ? updatedLabel
     : 'just now';
+  const clockText = typeof initialClock === 'string' && initialClock.length > 0
+    ? initialClock
+    : '';
 %>
 <body class="board-page">
   <h1 class="visually-hidden">Now serving</h1>
@@ -28,29 +31,60 @@
           <img class="board__seal" src="<%= assetUrl('/images/cspc/seal-64.webp') %>" srcset="<%= assetUrl('/images/cspc/seal-64.webp') %> 64w, <%= assetUrl('/images/cspc/seal-128.webp') %> 128w" sizes="(min-width: 1280px) 64px, 40px" alt="" width="120" height="125">
           <div>
             <p class="board__name">Qampus</p>
-            <p class="board__sub">CCIT Office service windows</p>
+            <p class="board__sub">CSPC CCIT service windows</p>
           </div>
         </div>
-        <p class="board__state">
-          <span class="board__live">Live</span><br>
-          Monday to Friday, 08:00 to 17:00 PHT
-        </p>
+        <div class="board__controls">
+          <div class="board__state">
+            <div class="board__meta-row">
+              <span class="board__live" data-board-connection>
+                <span class="board__live-dot" aria-hidden="true"></span>
+                <span data-board-connection-label>Live</span>
+              </span>
+              <% if (clockText) { %>
+              <span class="board__clock"><span data-board-clock><%= clockText %></span> PHT</span>
+              <% } else { %>
+              <span class="board__clock" hidden><span data-board-clock></span> PHT</span>
+              <% } %>
+            </div>
+            <p class="board__hours">Monday to Friday, 08:00 to 17:00</p>
+          </div>
+          <a class="board__back" href="/">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+            Back<span class="visually-hidden"> to Qampus</span>
+          </a>
+        </div>
       </header>
 
       <main class="board__rows" data-live-region aria-label="Now serving by window">
         <% if (boardServices.length === 0) { %>
         <p class="board__empty">No service windows are published today.</p>
         <% } else { %>
+        <div class="board__cols" aria-hidden="true">
+          <span>Service window</span>
+          <span class="board__col-center">Now serving</span>
+          <span class="board__col-end">Counter</span>
+        </div>
         <% boardServices.forEach(function (service) { %>
-        <article class="board__row" data-display-service data-service-code="<%= service.code %>">
+        <%
+          const hasTicket = Boolean(service.ticketCode);
+          const counterText = hasTicket ? (service.counter || 'At the window') : 'Standby';
+        %>
+        <article class="board__row <%= hasTicket ? 'is-active' : 'is-idle' %>" data-display-service data-service-code="<%= service.code %>">
           <div class="board__service">
-            <h2 class="board__service-name"><%= service.name %></h2>
+            <div class="board__service-head">
+              <span class="board__service-code"><%= service.code %></span>
+              <h2 class="board__service-name"><%= service.name %></h2>
+            </div>
             <p class="board__waiting"><strong data-display-waiting><%= service.waitingCount %></strong> waiting</p>
           </div>
-          <p class="board__code<%= service.ticketCode ? '' : ' is-idle' %>" data-display-code><%= service.ticketCode || 'No ticket called' %></p>
+          <div class="board__call">
+            <span class="board__call-label" data-display-call-label><%= hasTicket ? 'Now serving' : 'Window status' %></span>
+            <p class="board__code<%= hasTicket ? '' : ' is-idle' %>" data-display-code><%= service.ticketCode || 'No ticket called' %></p>
+          </div>
           <p class="board__counter">
             <span class="board__counter-label">Counter</span>
-            <span data-display-counter-value><%= service.counter || 'At the window' %></span>
+            <span class="board__counter-value" data-display-counter-value><%= counterText %></span>
           </p>
         </article>
         <% }); %>
@@ -59,7 +93,7 @@
 
       <footer class="board__foot">
         <p class="board__updated">Last queue change <time datetime="<%= boardUpdatedAt %>" data-display-updated-label><%= lastUpdated %></time></p>
-        <p class="board__refresh">Refreshes every 5 seconds</p>
+        <p class="board__refresh">Auto-refreshes every 5 seconds</p>
       </footer>
       <p class="visually-hidden" role="status" aria-live="polite" data-board-status></p>
     </div>

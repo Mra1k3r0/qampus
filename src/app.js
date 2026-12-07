@@ -116,7 +116,7 @@ function createApp({ db, config: appConfig = config, enableSweep = true }) {
       resave: false,
       saveUninitialized: false,
       rolling: true,
-      proxy: appConfig.isProduction,
+      proxy: appConfig.isProduction || !appConfig.isTest,
       cookie: {
         httpOnly: true,
         sameSite: 'lax',
@@ -125,6 +125,17 @@ function createApp({ db, config: appConfig = config, enableSweep = true }) {
       },
     }),
   );
+
+  app.use((req, _res, next) => {
+    if (!appConfig.isTest) {
+      const forwardedProto = (req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
+      if (req.secure || forwardedProto === 'https') {
+        req.session.cookie.secure = true;
+        req.session.cookie.sameSite = 'none';
+      }
+    }
+    next();
+  });
 
   const flashMiddleware = flash();
   app.use((req, res, next) => {

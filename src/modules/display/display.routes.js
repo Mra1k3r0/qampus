@@ -1,6 +1,6 @@
 const express = require('express');
 const displayService = require('./display.service');
-const { relativeUpdatedLabel } = require('../../core/time');
+const { clockLabel } = require('../../core/time');
 
 function createDisplayRouter({ db }) {
   const router = express.Router();
@@ -12,7 +12,8 @@ function createDisplayRouter({ db }) {
       title: 'Now serving',
       layout: false,
       board,
-      updatedLabel: relativeUpdatedLabel(board.updatedAt),
+      updatedLabel: clockLabel(board.updatedAt) || 'just now',
+      initialClock: clockLabel(new Date()) || '',
     });
   });
 
