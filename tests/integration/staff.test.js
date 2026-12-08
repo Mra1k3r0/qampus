@@ -212,6 +212,9 @@ describe('staff daily log', () => {
     expect(response.text).toContain('12 min');
     expect(response.text).toContain('20 min');
     expect(response.text).toContain('5 min');
+    expect(response.text).toContain('Download today');
+    expect(response.text).toContain('/staff/queue/export.csv');
+    expect(response.text).toContain('/staff/queue/export.json');
   });
 
   it('shows an empty log before any ticket finishes', async () => {
@@ -266,13 +269,44 @@ describe('staff daily log', () => {
     expect(response.text.indexOf('REG-001')).toBeLessThan(response.text.indexOf('CSH-001'));
   });
 
+  it('downloads the finished tickets as a JSON attachment', async () => {
+    const agent = request.agent(app);
+    await login(agent, 'staff@my.cspc.edu.ph');
+
+    const response = await agent.get('/staff/queue/export.json');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('application/json');
+    expect(response.headers['content-disposition']).toMatch(
+      /^attachment; filename="qampus-log-\d{4}-\d{2}-\d{2}\.json"$/,
+    );
+
+    const report = JSON.parse(response.text);
+    expect(report.format).toBe('qampus-log/v1');
+    expect(report.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(report.summary).toEqual({ total: 2, served: 1, noShow: 1, left: 0, expired: 0 });
+    expect(report.tickets).toHaveLength(2);
+    expect(report.tickets[0]).toMatchObject({
+      ticket: 'REG-001',
+      student: 'A... R...',
+      studentNo: '2026-0001',
+      service: 'Registrar',
+      status: 'served',
+      waitMinutes: 12,
+      serviceMinutes: 20,
+    });
+    expect(report.tickets[1].ticket).toBe('CSH-001');
+    expect(response.text).not.toContain('Alex Reyes');
+  });
+
   it('returns 403 when a student downloads the daily log', async () => {
     const agent = request.agent(app);
     await login(agent, 'student1@my.cspc.edu.ph');
 
-    const response = await agent.get('/staff/queue/export.csv');
-
-    expect(response.status).toBe(403);
+    for (const path of ['/staff/queue/export.csv', '/staff/queue/export.json']) {
+      const response = await agent.get(path);
+      expect(response.status).toBe(403);
+    }
   });
 
   it('lets an admin download the daily log', async () => {
@@ -285,7 +319,7 @@ describe('staff daily log', () => {
     expect(response.text).toContain('Ticket,Student,Student no.,Service,Status');
   });
 
-  it('downloads a header-only file when nothing has finished', async () => {
+  it('downloads an empty report when nothing has finished', async () => {
     const testDb = createTestDatabase({ includeTickets: true });
     try {
       const freshApp = createTestApp(testDb.db).app;
@@ -297,10 +331,15 @@ describe('staff daily log', () => {
         _csrf: token,
       });
 
-      const response = await agent.get('/staff/queue/export.csv');
+      const csv = await agent.get('/staff/queue/export.csv');
+      expect(csv.status).toBe(200);
+      expect(csv.text.trim().split('\r\n')).toHaveLength(1);
 
-      expect(response.status).toBe(200);
-      expect(response.text.trim().split('\r\n')).toHaveLength(1);
+      const json = await agent.get('/staff/queue/export.json');
+      expect(json.status).toBe(200);
+      const report = JSON.parse(json.text);
+      expect(report.tickets).toEqual([]);
+      expect(report.summary).toEqual({ total: 0, served: 0, noShow: 0, left: 0, expired: 0 });
     } finally {
       testDb.cleanup();
     }

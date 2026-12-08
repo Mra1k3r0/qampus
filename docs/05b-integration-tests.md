@@ -1,6 +1,6 @@
 # 05b Integration Test Matrix
 
-Parent: `docs/05-test-plan.md`. Scope: I01 to I60, the HTTP and database cases behind each route and constraint.
+Parent: `docs/05-test-plan.md`. Scope: I01 to I61, the HTTP and database cases behind each route and constraint.
 
 ## 4. Integration Test Matrix
 
@@ -68,4 +68,5 @@ as passing evidence until the file exists and the run is recorded.
 | I57 | `tests/integration/queue.test.js` | Student recent tickets | `GET /queue` lists a served ticket with Completed, 12 min wait, and 20 min service time; a second student sees the empty state and no `REG-001` |
 | I58 | `tests/integration/staff.test.js` | Staff daily log | `GET /staff/queue` lists served and no-show tickets newest first with masked names like `A... R...`, student numbers, statuses, and durations, reads "2 finished today: 1 served, 1 no-show, 0 left.", and never renders the full name; a fresh day shows "No tickets finished yet" |
 | I59 | `staff.test.js` | CSV download for staff and office head | 200 with `text/csv` and an `attachment` filename `qampus-log-YYYY-MM-DD.csv`; the header row names every column including `Student no.`; the first row carries `A... R...` and `2026-0001` and never the full name; REG-001 precedes CSH-001; an admin gets the same file |
-| I60 | `staff.test.js` | CSV download failures and empty day | A student gets 403; a day with no finished tickets returns the header row only |
+| I60 | `staff.test.js` | Export failures and empty day | A student gets 403 on both the CSV and JSON routes; a day with no finished tickets returns the CSV header row only and a JSON report with an empty `tickets` array |
+| I61 | `staff.test.js` | JSON download for staff | 200 with `application/json` and an `attachment` filename `qampus-log-YYYY-MM-DD.json`; `format` is `qampus-log/v1`; the summary counts served and no-show; REG-001 comes first with `A... R...`, `2026-0001`, raw status `served`, 12 wait minutes, 20 service minutes, and ISO 8601 times; the full name never appears |

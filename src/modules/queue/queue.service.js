@@ -212,6 +212,8 @@ function getStaffConsole(db, date = serviceDate()) {
   };
 }
 
+const LOG_REPORT_FORMAT = 'qampus-log/v1';
+
 const LOG_EXPORT_HEADERS = Object.freeze([
   'Ticket',
   'Student',
@@ -224,26 +226,77 @@ const LOG_EXPORT_HEADERS = Object.freeze([
   'Ended (Asia/Manila)',
 ]);
 
+function toLogReportTicket(ticket) {
+  return {
+    ticket: ticket.code,
+    student: ticket.studentLabel,
+    studentNo: ticket.studentNo || null,
+    service: ticket.serviceName,
+    status: ticket.status,
+    waitMinutes: ticket.waitMinutes,
+    serviceMinutes: ticket.serviceMinutes,
+    issuedAt: ticket.createdAt,
+    endedAt: ticket.endedAt || null,
+  };
+}
+
+function countLogStatuses(tickets) {
+  const summary = { total: tickets.length, served: 0, noShow: 0, left: 0, expired: 0 };
+
+  for (const ticket of tickets) {
+    switch (ticket.status) {
+      case 'served':
+        summary.served += 1;
+        break;
+      case 'no_show':
+        summary.noShow += 1;
+        break;
+      case 'left':
+        summary.left += 1;
+        break;
+      case 'expired':
+        summary.expired += 1;
+        break;
+      default:
+        break;
+    }
+  }
+
+  return summary;
+}
+
+function getDailyLogReport(db, date = serviceDate()) {
+  const tickets = queueRepository.listFinishedTicketsForDate(db, date).map(toLogView);
+
+  return {
+    format: LOG_REPORT_FORMAT,
+    date,
+    generatedAt: nowIso(),
+    summary: countLogStatuses(tickets),
+    tickets: tickets.map(toLogReportTicket),
+  };
+}
+
 function toLogExportRow(ticket) {
   return [
-    ticket.code,
-    ticket.studentLabel,
+    ticket.ticket,
+    ticket.student,
     ticket.studentNo || '',
-    ticket.serviceName,
+    ticket.service,
     statusLabel(ticket.status),
     ticket.waitMinutes === null ? '' : ticket.waitMinutes,
     ticket.serviceMinutes === null ? '' : ticket.serviceMinutes,
-    ticket.issuedLabel,
-    ticket.endedLabel,
+    dateTimeLabel(ticket.issuedAt),
+    ticket.endedAt ? dateTimeLabel(ticket.endedAt) : '',
   ];
 }
 
 function getDailyLogExport(db, date = serviceDate()) {
-  const tickets = queueRepository.listFinishedTicketsForDate(db, date).map(toLogView);
+  const report = getDailyLogReport(db, date);
 
   return {
     filename: `qampus-log-${date}.csv`,
-    rows: [LOG_EXPORT_HEADERS, ...tickets.map(toLogExportRow)],
+    rows: [LOG_EXPORT_HEADERS, ...report.tickets.map(toLogExportRow)],
   };
 }
 
@@ -271,5 +324,6 @@ module.exports = {
   getServiceDetail,
   getStaffConsole,
   getDailyLogExport,
+  getDailyLogReport,
   getDisplayBoard,
 };

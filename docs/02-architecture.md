@@ -47,7 +47,7 @@ Routes own the HTTP handlers. Split a controller out only when a route file pass
 2. Session middleware reads `cspc_queue.sid`; `loadUser` sets `req.user`, and `locals` exposes `user`, `csrfToken`, `flash`, `currentPath`, and `appName`.
 3. Route guard checks authentication and role. Validation parses params, query, and body into typed data.
 4. Service layer runs one transaction for each state change.
-5. Route renders EJS, redirects with 303 after a successful POST, or streams a CSV attachment. The daily log export uses the same queue read model and `core/csv.js` escapes each cell.
+5. Route renders EJS, redirects with 303 after a successful POST, or streams a CSV or JSON attachment. The daily log export uses the same queue read model; `core/csv.js` escapes each CSV cell and the JSON route serialises the same report.
 6. 404 renders the not-found page. Errors log with a request id and render a safe 500 page.
 
 ## 4. Data model
@@ -109,7 +109,7 @@ Rules: only the owner can leave a waiting ticket. Called and serving tickets can
 | `GET /` | public | public | public |
 | `GET /display`, `GET /api/display` | public | public | public |
 | `GET /queue`, `GET /queue/:serviceId`, `POST /queue/:serviceId/join`, `GET /queue/tickets/:id`, `POST /queue/tickets/:id/leave` | own | no | no |
-| `GET /staff/queue`, `GET /staff/queue/export.csv`, `POST /staff/queue/:serviceId/call-next`, `GET /staff/tickets/:id`, `POST /staff/tickets/:id/start`, `POST /staff/tickets/:id/serve`, `POST /staff/tickets/:id/no-show`, `POST /staff/tickets/:id/recall` | no | yes | yes |
+| `GET /staff/queue`, `GET /staff/queue/export.csv`, `GET /staff/queue/export.json`, `POST /staff/queue/:serviceId/call-next`, `GET /staff/tickets/:id`, `POST /staff/tickets/:id/start`, `POST /staff/tickets/:id/serve`, `POST /staff/tickets/:id/no-show`, `POST /staff/tickets/:id/recall` | no | yes | yes |
 | `GET /admin/services`, `POST /admin/services/:id` | no | no | yes |
 | `GET /admin/staff`, `POST /admin/staff`, `POST /admin/staff/:id`, `POST /admin/staff/:id/password`, `POST /admin/staff/:id/status` | no | no | yes |
 

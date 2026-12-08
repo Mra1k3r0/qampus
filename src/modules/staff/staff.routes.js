@@ -35,6 +35,15 @@ function createStaffRouter({ db, security }) {
     res.send(toCsv(report.rows));
   });
 
+  router.get('/staff/queue/export.json', security.requireRole('staff', 'admin'), (_req, res) => {
+    const report = queueService.getDailyLogReport(db);
+
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="qampus-log-${report.date}.json"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(`${JSON.stringify(report, null, 2)}\n`);
+  });
+
   router.post(
     '/staff/queue/:serviceId/call-next',
     security.requireRole('staff', 'admin'),
