@@ -59,6 +59,7 @@ Join, leave, call next, start, serve, no-show, recall, public display, and admin
 - The closing band has exactly one role-aware CTA (Create an account / Go to my queue / Open staff queue). All "see the live display" links were removed from home and footer.
 - The login page has three demo quick-fill buttons (Student, Staff, Office head) that fill the email and password fields and focus the password. They never auto-submit.
 - The error summary no longer paints a focus outline on programmatic focus; the danger rule and role="alert" carry the emphasis.
+- The 8-digit code field no longer draws a focus box around the group on click. The active slot carries a 2 px navy inset ring, the last slot stays marked when the code is full, and forced-colors mode adds a CanvasText outline.
 - The active ticket panel uses an inset box-shadow marker instead of a border-left so grid alignment is unaffected; the live card adds 16 px inline padding so the gold marker clears the text.
 - Hero content staggers in at 50/100/150 ms with the desk note at 120 ms; sections marked `data-reveal` rise 14 px once. Reduced motion covers all of it.
 - Dashboard, staff, and ticket pages had redundant "live" notes trimmed; the dashboard lede is one line.
