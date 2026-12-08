@@ -7,8 +7,8 @@ Page intent is in `03-ui-design.md`; test ids are in `05-test-plan.md`.
 ## Auth tables
 
 ```sql
-users(id, full_name, student_no UNIQUE, email UNIQUE, password_hash, role,
-      email_verified_at, session_version, created_at)
+users(id, full_name, student_no UNIQUE, email UNIQUE, email_canonical,
+      password_hash, role, email_verified_at, session_version, created_at)
 
 auth_challenges(id, user_id, purpose, code_hash, attempts, max_attempts,
                 expires_at, verified_at, consumed_at, superseded_at, created_at)
@@ -19,6 +19,14 @@ mail_outbox(id, to_email, template, subject, payload_ciphertext, payload_iv,
             payload_tag, status, attempts, next_attempt_at, last_error,
             provider_message_id, sent_at, created_at)
 ```
+
+`users.email` keeps the address as typed for delivery. `users.email_canonical`
+lowercases the address and keeps dots, because Google Workspace custom domains
+treat dots as significant. It also strips a legacy plus tag. A unique index on
+the canonical column stops case variants from holding two accounts. Every form
+rejects special symbols including `+` and `_`, so a new alias never reaches the
+table. The rule lives in `src/core/email.js`; the migration is
+`006_user_email_canonical`.
 
 `users.email_verified_at` is null until the address is proved. Seeded and
 migrated demo accounts are set verified by the migration, so the demo still
@@ -72,6 +80,13 @@ Per-account throttle windows are 3 per 15 minutes, 5 per hour, and 10 per day.
   403 and writes an audit row. Anonymous reads of `/`, `/policy`, `/display`,
   and `/api/display` skip flash and the lazy CSRF getter, so they set no cookie
   and create no session row.
+
+## Bot protection
+
+- Login and registration verify a Cloudflare Turnstile token before any account work. The widget uses managed mode with `appearance=interaction-only`, so most visitors see no widget and risky traffic gets a challenge.
+- `src/core/turnstile.js` posts the token and the client IP to siteverify with a 5 second timeout. It fails closed on a missing token, a failed check, a non-2xx reply, or a network error. The token and the secret are never logged.
+- `TURNSTILE_ENABLED` gates the whole path. `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are required when it is on in production. The script and widget render only on `/login` and `/register`.
+- CSP allows `https://challenges.cloudflare.com` in `script-src` and `frame-src`. The Turnstile Privacy Addendum is linked from `/privacy`.
 
 ## Password reset
 

@@ -80,6 +80,10 @@
   <script defer src="<%= assetUrl('/js/theme.min.js') %>"></script>
   <link rel="stylesheet" href="<%= pageStylesheet %>">
   <script defer src="<%= assetUrl('/js/app.min.js') %>"></script>
+  <% if (turnstileEnabled && (currentPath === '/login' || currentPath === '/register')) { %>
+  <link rel="preconnect" href="https://challenges.cloudflare.com">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <% } %>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>

@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { emailSchema } = require('../../core/email');
 
 const positiveId = z.coerce.number().int().positive();
 
@@ -46,13 +47,7 @@ const staffNameSchema = z
   .min(2, 'Enter the staff name.')
   .max(80, 'Full name must be 80 characters or fewer.');
 
-const staffEmailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .min(3, 'Enter an email address.')
-  .max(160, 'Email must be 160 characters or fewer.')
-  .email('Enter a valid email address.');
+const staffEmailSchema = emailSchema;
 
 const staffPasswordSchema = z
   .string()

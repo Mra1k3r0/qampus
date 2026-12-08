@@ -53,6 +53,12 @@ function seedRenderLocals(req, res) {
   if (!('publicBaseUrl' in locals)) {
     locals.publicBaseUrl = config.publicBaseUrl;
   }
+  if (!('turnstileEnabled' in locals)) {
+    locals.turnstileEnabled = Boolean(config.turnstile && config.turnstile.enabled);
+  }
+  if (!('turnstileSiteKey' in locals)) {
+    locals.turnstileSiteKey = config.turnstile ? config.turnstile.siteKey : '';
+  }
   if (!('csrfToken' in locals)) {
     locals.csrfToken = '';
   }

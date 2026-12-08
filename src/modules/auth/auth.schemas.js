@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { emailSchema } = require('../../core/email');
 
 const nameSchema = z
   .string()
@@ -12,14 +13,6 @@ const studentNoSchema = z
   .min(4, 'Enter your student number.')
   .max(20, 'Student number must be 20 characters or fewer.')
   .regex(/^[A-Za-z0-9-]+$/, 'Student number may only contain letters, numbers, and hyphens.');
-
-const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .min(3, 'Enter your email address.')
-  .max(160, 'Email must be 160 characters or fewer.')
-  .email('Enter a valid email address.');
 
 const passwordSchema = z
   .string()

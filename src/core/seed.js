@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { canonicalizeEmail } = require('./email');
 const { serviceDate } = require('./time');
 
 const BCRYPT_COST = 12;
@@ -83,13 +84,18 @@ function seedBaseDate() {
 
 function insertUser(db, user, passwordHash, createdAt) {
   db.prepare(
-    `INSERT INTO users (full_name, student_no, email, password_hash, role, email_verified_at, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(email) DO UPDATE SET email_verified_at = excluded.email_verified_at`,
+    `INSERT INTO users
+      (full_name, student_no, email, email_canonical, password_hash, role,
+       email_verified_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET
+       email_verified_at = excluded.email_verified_at,
+       email_canonical = excluded.email_canonical`,
   ).run(
     user.fullName,
     user.studentNo,
     user.email,
+    canonicalizeEmail(user.email),
     passwordHash,
     user.role,
     createdAt,

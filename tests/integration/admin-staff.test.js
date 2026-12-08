@@ -4,11 +4,13 @@ import bcrypt from 'bcryptjs';
 import dbHelper from '../helpers/db.js';
 import appHelper from '../helpers/app.js';
 import csrfHelper from '../helpers/csrf.js';
+import emailModule from '../../src/core/email.js';
 import seedModule from '../../src/core/seed.js';
 
 const { createTestDatabase } = dbHelper;
 const { createTestApp } = appHelper;
 const { getCsrf } = csrfHelper;
+const { canonicalizeEmail } = emailModule;
 const { DEMO_PASSWORD } = seedModule;
 
 const STAFF_ROUTE_CASES = [
@@ -95,10 +97,18 @@ describe('admin staff accounts', () => {
     const hash = seededStaff().password_hash;
     return db
       .prepare(
-        `INSERT INTO users (full_name, student_no, email, password_hash, role, is_active, created_at)
-         VALUES (?, ?, ?, ?, 'staff', 1, ?)`,
+        `INSERT INTO users
+          (full_name, student_no, email, email_canonical, password_hash, role, is_active, created_at)
+         VALUES (?, ?, ?, ?, ?, 'staff', 1, ?)`,
       )
-      .run('Marco Second', 'STAFF-099', 'marco.staff@my.cspc.edu.ph', hash, now).lastInsertRowid;
+      .run(
+        'Marco Second',
+        'STAFF-099',
+        'marco.staff@my.cspc.edu.ph',
+        canonicalizeEmail('marco.staff@my.cspc.edu.ph'),
+        hash,
+        now,
+      ).lastInsertRowid;
   }
 
   it('lists staff accounts with the agreed view model', async () => {
@@ -161,6 +171,26 @@ describe('admin staff accounts', () => {
     const page = await agent.get('/admin/staff');
     expect(page.status).toBe(200);
     expect(lastRender().staffCount).toBe(2);
+  });
+
+  it('rejects a staff email outside the campus domain', async () => {
+    const agent = await adminAgent();
+    const token = await getCsrf(agent, '/admin/services');
+
+    const response = await agent
+      .post('/admin/staff')
+      .type('form')
+      .send({
+        full_name: 'Outside Staff',
+        email: 'outside@gmail.com',
+        password: 'FreshStaff2026!',
+        _csrf: token,
+      });
+
+    expect(response.status).toBe(400);
+    expect(lastRender().errors.email).toBe('Use your CSPC email ending in @my.cspc.edu.ph.');
+    expect(db.prepare('SELECT id FROM users WHERE email = ?').get('outside@gmail.com'))
+      .toBeUndefined();
   });
 
   it('edits a staff account and writes an audit row', async () => {

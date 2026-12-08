@@ -43,9 +43,11 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U23 | `src/core/mailer/crypto.js`, `memory.js` | Seal and capture mail | AES-256-GCM round trips and rejects a bad tag or a key that is not 32 bytes; the memory driver records the rendered template and payload |
 | U24 | `src/core/schema.sql` migrations | Auth migration | Migration 005 applies twice with the same result, marks existing users verified with `session_version` 1, leaves later users unverified, and seeds every demo account verified |
 | U25 | `tests/unit/seed.test.js` | Demo seed times | Every seeded ticket is dated before the reset moment and carries the current Manila service date |
+| U26 | `tests/unit/turnstile.test.js` | Siteverify contract | A missing token is rejected without a call; the secret and token are posted; a public IP is sent and loopback is dropped; success, error codes, a non-2xx reply, a timeout, and the disabled flag all return the expected result |
+| U27 | `tests/unit/email.test.js`, `auth-schema.test.js` | Campus email rule and canonical migration | Case is canonicalized and dots stay significant; `+`, `_`, `-`, edge dots, double dots, a non-campus domain, and a lookalike domain are rejected with the right copy; migration 006 backfills and refuses two case variants on one canonical |
 ## 4. Integration Test Matrix
 
-I01 to I66 are in `05b-integration-tests.md`.
+I01 to I68 are in `05b-integration-tests.md`.
 
 ## 5. Manual Test Matrix
 | ID | Case | Pass condition |

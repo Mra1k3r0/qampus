@@ -1,5 +1,6 @@
-﻿const express = require('express');
+const express = require('express');
 const { validateBody } = require('../../core/validation');
+const { TURNSTILE_ERROR_MESSAGE } = require('../../core/turnstile');
 const { loginSchema } = require('./auth.schemas');
 const authService = require('./auth.service');
 const {
@@ -67,6 +68,18 @@ function createAuthRouter({ db, config, security }) {
     security.loginLimiter,
     validateBody(loginSchema, { onError: loginValidationError }),
     async (req, res, next) => {
+      const turnstile = await security.verifyTurnstile(req);
+      if (!turnstile.success) {
+        renderLogin(res, {
+          status: 400,
+          errors: { form: TURNSTILE_ERROR_MESSAGE },
+          values: loginFormValues(req.body),
+          missingFields: getMissingFields(req.body, LOGIN_REQUIRED_FIELDS),
+          nextPath: security.safeNextPath(req.body.next),
+        });
+        return;
+      }
+
       const { email, password, portal, remember, next: nextCandidate } = req.validatedBody;
       let user;
 

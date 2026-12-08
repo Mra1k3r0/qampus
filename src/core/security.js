@@ -2,6 +2,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const createError = require('http-errors');
 const { THEME_BOOTSTRAP_CSP_HASH } = require('./assets');
+const { createTurnstile } = require('./turnstile');
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_LIMIT = 10;
@@ -81,11 +82,17 @@ function createHelmet() {
       useDefaults: false,
       directives: {
         'default-src': ["'self'"],
-        'script-src': ["'self'", 'https://static.cloudflareinsights.com', THEME_BOOTSTRAP_CSP_HASH],
+        'script-src': [
+          "'self'",
+          'https://static.cloudflareinsights.com',
+          'https://challenges.cloudflare.com',
+          THEME_BOOTSTRAP_CSP_HASH,
+        ],
         'style-src': ["'self'"],
         'img-src': ["'self'", 'data:'],
         'font-src': ["'self'"],
         'connect-src': ["'self'", 'https://cloudflareinsights.com'],
+        'frame-src': ['https://challenges.cloudflare.com'],
         'form-action': ["'self'"],
         'frame-ancestors': ["'none'"],
         'base-uri': ["'self'"],
@@ -196,7 +203,7 @@ function createLimiters() {
   };
 }
 
-function createSecurity() {
+function createSecurity({ turnstile } = {}) {
   function redirectToLogin(req, res) {
     const nextPath = safeNextPath(req.originalUrl);
     const target = nextPath
@@ -244,6 +251,7 @@ function createSecurity() {
     verifyLimiter,
     resendLimiter,
   } = createLimiters();
+  const turnstileClient = createTurnstile(turnstile);
 
   return {
     helmet: createHelmet(),
@@ -257,6 +265,7 @@ function createSecurity() {
     resetLimiter,
     verifyLimiter,
     resendLimiter,
+    verifyTurnstile: turnstileClient.verify,
     isStaff,
     safeNextPath,
     homePathFor,

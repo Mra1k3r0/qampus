@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name TEXT NOT NULL,
   student_no TEXT NOT NULL UNIQUE,
   email TEXT NOT NULL UNIQUE,
+  email_canonical TEXT,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('student', 'staff', 'admin')),
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),

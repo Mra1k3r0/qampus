@@ -5,7 +5,7 @@ Purpose: prove that every rubric criterion and every requirement has a build art
 ## 1. Rules
 
 - Source of truth for requirements: `01-requirements.md`, FR-01 to FR-16 and NFR-01 to NFR-08.
-- Source of truth for test IDs: `05-test-plan.md`, U01 to U25, I01 to I66, M01 to M18, D01 to D05. FR to test mapping lives in section 5 of this file.
+- Source of truth for test IDs: `05-test-plan.md`, U01 to U27, I01 to I68, M01 to M18, D01 to D05. FR to test mapping lives in section 5 of this file.
 - Source of truth for phases: `04-sdlc-plan.md`, P0 to P13.
 - A requirement is covered only when the test exists, passes, and the evidence path is recorded in `09b-evidence-and-gaps.md` section 10.
 - Do not mark a row Done because the page renders. Mark it Done when the failure case also passes.
@@ -56,7 +56,7 @@ Purpose: prove that every rubric criterion and every requirement has a build art
 | FR-10 | Office head sets weekly windows, opens or closes a service, labels counters | `src/modules/admin/admin.service.js`, `views/pages/admin-services.ejs` | I16, I36, I38 to I41 | M14 | Built |
 | FR-11 | Public display with no PII, refreshed every 5 seconds | `src/modules/display/display.routes.js`, `display.service.js`, `public/js/display.js` | I26, I27 | M11, M12 | Built |
 | FR-12 | Staff filters by service, status, date; filters persist | `src/modules/tickets/tickets.repository.js` | I35 | M14 | Planned |
-| FR-13 | Register with full name, email, student number, hashed password; an 8-digit emailed code verifies the address before sign-in; login and logout manage a server-side session | `src/modules/auth/*`, `src/core/mailer/*`, `src/core/session-store.js` | U14, U16, U21, U24, I01, I02, I04 to I08, I62, I63, I66 | M05, M13 | Built |
+| FR-13 | Register with full name, email, student number, hashed password; an 8-digit emailed code verifies the address before sign-in; login and logout manage a server-side session | `src/modules/auth/*`, `src/core/email.js`, `src/core/mailer/*`, `src/core/session-store.js`, `src/core/turnstile.js` | U14, U16, U21, U24, U26, U27, I01, I02, I04 to I08, I62, I63, I66, I67, I68 | M05, M13 | Built |
 | FR-14 | Server-side role and ownership checks, audited | `src/core/security.js`, `src/modules/tickets/tickets.rules.js`, `src/core/audit.js` | U02, U12, U13, I09, I10, I42, I43, I44 | D05 | Built |
 | FR-15 | Student sees the last 10 finished tickets, own rows only | `src/modules/queue/queue.repository.js`, `src/modules/queue/queue.service.js`, `views/pages/queue-dashboard.ejs`, `views/partials/queue-history.ejs` | I57 | M18 | Built |
 | FR-16 | Staff and office head see the daily log and download it as CSV or JSON | `src/modules/staff/staff.routes.js`, `src/modules/queue/queue.service.js`, `src/core/csv.js`, `src/core/privacy.js`, `views/pages/staff-queue.ejs`, `views/partials/staff-log.ejs` | U19, U20, I59, I60, I61 | M17, M18 | Built |
@@ -67,7 +67,7 @@ Purpose: prove that every rubric criterion and every requirement has a build art
 | NFR | Target | Verification | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | NFR-01 | p95 under 2 seconds for join, status, staff action at 100 concurrent users; board under 50 KB | `scripts/load.js` with autocannon against a seeded database | `docs/evidence/load.txt` with p95 and error count | Planned |
-| NFR-02 | bcrypt at least 10, HttpOnly and SameSite cookie, Secure in production, CSRF via csrf-sync, helmet, login limit 10 per 15 minutes | U16, U17, I11, I12, I30, I31, header check | Test output plus `curl -i` header capture | Planned |
+| NFR-02 | bcrypt at least 10, HttpOnly and SameSite cookie, Secure in production, CSRF via csrf-sync, helmet, login limit 10 per 15 minutes, Turnstile on login and register | U16, U17, U26, I11, I12, I30, I31, I67, header check | Test output plus `curl -i` header capture | Planned |
 | NFR-03 | First join and position in under 60 seconds; SUS at least 70 | Moderated test with 5 people, task sheet, SUS form | `docs/evidence/usability.md` with scores and notes | Planned |
 | NFR-04 | WCAG 2.2 AA, axe plus keyboard and one screen reader pass | axe on 6 pages, M01 to M09, NVDA pass | axe JSON, manual checklist, 3 screenshots | Planned |
 | NFR-05 | Collect only name, email, student number, role, ticket events; tickets purged after 30 days, audit after 90 days | `scripts/db.js retention`, data inventory in `01-requirements.md` section 7 | Dry-run output and inventory table | Planned |

@@ -69,8 +69,13 @@
                 autocomplete="email"
                 inputmode="email"
                 required
-                <% if (emailError) { %>aria-describedby="<%= emailFieldId %>-error" aria-invalid="true"<% } %>
+                maxlength="160"
+                pattern="^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*@my\.cspc\.edu\.ph$"
+                title="Use a CSPC email ending in @my.cspc.edu.ph. Special symbols are not allowed."
+                aria-describedby="<%= emailFieldId %>-hint<%= emailError ? ' ' + emailFieldId + '-error' : '' %>"
+                <% if (emailError) { %>aria-invalid="true"<% } %>
               >
+              <p class="field__hint" id="<%= emailFieldId %>-hint">Use a CSPC email ending in @my.cspc.edu.ph. Special symbols are not allowed.</p>
               <% if (emailError) { %>
               <p class="field__error" id="<%= emailFieldId %>-error">
                 <%- include('./icon', { name: 'circle-alert', size: 16, title: null }) %>

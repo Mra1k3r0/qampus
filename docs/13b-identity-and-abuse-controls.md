@@ -2,8 +2,8 @@
 
 Parent: `13-round2-plan.md`. Scope index for the campus email rule, alias abuse,
 the student number format, and the account-integrity gaps found while auditing
-auth. Everything here is planned. Do not cite this file as evidence of working
-code.
+auth. `13b1` is built; `13b2` and the remaining findings are planned. Do not cite
+an unbuilt child as evidence of working code.
 
 ## 1. Children
 
@@ -16,9 +16,9 @@ code.
 
 | Rule | Today | Evidence |
 | --- | --- | --- |
-| Email syntax | Any valid address, lowercased, no domain rule | `src/modules/auth/auth.schemas.js:16` |
-| Email uniqueness | `UNIQUE` on the raw string | `src/core/schema.sql:10` |
-| Login lookup | Exact string match | `src/modules/auth/auth.repository.js:36` |
+| Email syntax | `@my.cspc.edu.ph` only, lowercased, letters, numbers, dots | `src/core/email.js` |
+| Email uniqueness | Raw `UNIQUE` plus a case canonical unique index | `src/core/schema.sql`, `src/core/db.js` |
+| Login lookup | Canonical match, so case variants share one account | `src/modules/auth/auth.repository.js` |
 | Student number | 4 to 20 chars, `[A-Za-z0-9-]`, raw and case-sensitive | `src/modules/auth/auth.schemas.js:9` |
 | Pending re-register | Replaces password and profile, then reissues a code | `src/modules/auth/auth.service.js:181` |
 | Per-IP limits | In-memory store, one process | `src/core/security.js:117` |
@@ -58,8 +58,8 @@ Verified, not findings: OTP attempts are serialized by `BEGIN IMMEDIATE`
 ## 4. Sequence
 
 1. Decide the open questions in section 5.
-2. Land AUTH-02 alone: domain rule, schema, copy, tests.
-3. Land AUTH-01: canonical column, migration, unique index, lookup, tests.
+2. Land AUTH-02 alone: domain rule, schema, copy, tests. Built.
+3. Land AUTH-01: canonical column, migration, unique index, lookup, tests. Built.
 4. Land AUTH-04 and AUTH-05: normalization and the pattern constant.
 5. Land AUTH-03: bind a challenge to the registration attempt, so only the code
    holder finalizes that attempt's password and profile. This replaces the
@@ -76,10 +76,10 @@ check in `09b-evidence-and-gaps.md`, and a row in `09-traceability.md`. Update
 
 1. Confirm the student number format with the SRRO, and whether letters and
    hyphens really occur. Until then the pattern stays permissive.
-2. Does the school ever issue a dotted address? If yes, canonicalization is the
-   only safe option; if no, dots can also be rejected at registration.
-3. Should staff and admin accounts keep a non-campus domain? Default: yes, because
-   they are provisioned, not self-registered.
+2. Answered: dots are significant for Google Workspace custom domains, so dots
+   are kept. Every special symbol, including `+` and `_`, is rejected at input.
+3. Answered: staff and admin accounts also use the campus domain. The admin
+   staff form shares the same schema.
 4. How are existing duplicate accounts resolved? Proposal: keep the oldest
    verified row and flag the rest for the office head; never auto-delete.
 5. Is a 5 attempt, 15 minute per-account login throttle acceptable, or does the

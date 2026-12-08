@@ -30,6 +30,9 @@ Stack: Express 4, EJS, better-sqlite3, express-session, bcryptjs, zod. Node 22. 
 | `OTP_TTL_MINUTES` | `10` | Verification and reset code lifetime. |
 | `OTP_MAX_ATTEMPTS` | `5` | Wrong codes before the challenge is superseded. |
 | `OTP_RESEND_COOLDOWN_SECONDS` | `60` | Wait before a new code can be requested. |
+| `TURNSTILE_ENABLED` | `false` | Turns the login and register bot check on. |
+| `TURNSTILE_SITE_KEY` | widget site key | Public key rendered in the widget; required when enabled. |
+| `TURNSTILE_SECRET_KEY` | host secret | Server key for siteverify; required when enabled. |
 
 ```dotenv
 NODE_ENV=production
@@ -48,6 +51,10 @@ AUTH_PEPPER=replace-with-32-plus-character-pepper
 # Turso fallback only
 TURSO_DATABASE_URL=
 TURSO_AUTH_TOKEN=
+# Cloudflare Turnstile on login and register
+TURNSTILE_ENABLED=false
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
 ```
 
 ## 3. Build and start

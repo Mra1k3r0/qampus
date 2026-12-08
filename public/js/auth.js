@@ -1,7 +1,11 @@
 (function () {
   'use strict';
 
-  const CLIENT_ERROR_ID = 'password-client-error';
+  const PASSWORD_CLIENT_ERROR_ID = 'password-client-error';
+  const EMAIL_CLIENT_ERROR_ID = 'email-client-error';
+  const CAMPUS_EMAIL_PATTERN = /^[a-z0-9]+(?:\.[a-z0-9]+)*@my\.cspc\.edu\.ph$/i;
+  const CSPC_EMAIL_MESSAGE = 'Use your CSPC email ending in @my.cspc.edu.ph.';
+  const EMAIL_CHARACTER_MESSAGE = 'Special symbols are not allowed. Use only letters, numbers, and dots.';
 
   function fieldLabel(input) {
     const label = input.labels && input.labels[0];
@@ -117,41 +121,30 @@
 
   document.querySelectorAll('[data-code-field]').forEach(setupCodeField);
 
-  const form = document.querySelector('form[action="/register"]');
-  if (!form) {
-    return;
-  }
-
-  const input = form.querySelector('#password');
-  const error = form.querySelector('#password-client-error');
-  if (!input || !error) {
-    return;
-  }
-
-  function isPasswordValid(value) {
-    return value.length >= 8 && /[A-Za-z]/.test(value) && /[0-9]/.test(value);
-  }
-
-  function describedByIds() {
+  function describedByIds(input) {
     return (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
   }
 
-  function showClientError() {
+  function showFieldError(input, error, errorId, message) {
+    const messageNode = error.querySelector('[data-error-message]');
+    if (messageNode && message) {
+      messageNode.textContent = message;
+    }
     error.hidden = false;
     input.setAttribute('aria-invalid', 'true');
 
-    const ids = describedByIds();
-    if (!ids.includes(CLIENT_ERROR_ID)) {
-      ids.push(CLIENT_ERROR_ID);
+    const ids = describedByIds(input);
+    if (!ids.includes(errorId)) {
+      ids.push(errorId);
       input.setAttribute('aria-describedby', ids.join(' '));
     }
   }
 
-  function clearClientError() {
+  function clearFieldError(input, error, errorId) {
     error.hidden = true;
     input.removeAttribute('aria-invalid');
 
-    const ids = describedByIds().filter((id) => id !== CLIENT_ERROR_ID);
+    const ids = describedByIds(input).filter(function (id) { return id !== errorId; });
     if (ids.length > 0) {
       input.setAttribute('aria-describedby', ids.join(' '));
       return;
@@ -159,23 +152,97 @@
     input.removeAttribute('aria-describedby');
   }
 
-  form.addEventListener('submit', (event) => {
-    const invalidFields = Array.from(form.querySelectorAll(':invalid'));
-    const isPasswordOnlyInvalid = invalidFields.length === 1 && invalidFields[0] === input;
+  function emailMessage(value) {
+    const normalized = value.trim().toLowerCase();
+    const parts = normalized.split('@');
 
-    if (isPasswordValid(input.value) || !isPasswordOnlyInvalid) {
-      clearClientError();
+    if (parts.length !== 2 || parts[1] !== 'my.cspc.edu.ph') {
+      return CSPC_EMAIL_MESSAGE;
+    }
+
+    if (!CAMPUS_EMAIL_PATTERN.test(normalized)) {
+      return EMAIL_CHARACTER_MESSAGE;
+    }
+
+    return '';
+  }
+
+  function setupEmailValidation(form) {
+    const input = form.querySelector('#email');
+    const error = form.querySelector('#email-client-error');
+    if (!input || !error) {
       return;
     }
 
-    event.preventDefault();
-    showClientError();
-    input.focus();
-  });
+    function validate() {
+      if (input.value.trim() === '') {
+        clearFieldError(input, error, EMAIL_CLIENT_ERROR_ID);
+        return true;
+      }
 
-  input.addEventListener('input', () => {
-    if (isPasswordValid(input.value)) {
-      clearClientError();
+      const message = emailMessage(input.value);
+      if (message) {
+        showFieldError(input, error, EMAIL_CLIENT_ERROR_ID, message);
+        return false;
+      }
+
+      clearFieldError(input, error, EMAIL_CLIENT_ERROR_ID);
+      return true;
     }
-  });
+
+    form.addEventListener('submit', function (event) {
+      if (validate()) {
+        return;
+      }
+      event.preventDefault();
+      input.focus();
+    });
+
+    input.addEventListener('input', function () {
+      if (!error.hidden) {
+        validate();
+      }
+    });
+  }
+
+  document
+    .querySelectorAll('form[action="/login"], form[action="/register"], form[action="/forgot-password"], form[action="/reset-password"]')
+    .forEach(setupEmailValidation);
+
+  function setupPasswordValidation(form) {
+    const input = form.querySelector('#password');
+    const error = form.querySelector('#password-client-error');
+    if (!input || !error) {
+      return;
+    }
+
+    function isPasswordValid(value) {
+      return value.length >= 8 && /[A-Za-z]/.test(value) && /[0-9]/.test(value);
+    }
+
+    form.addEventListener('submit', function (event) {
+      const invalidFields = Array.from(form.querySelectorAll(':invalid'));
+      const isPasswordOnlyInvalid = invalidFields.length === 1 && invalidFields[0] === input;
+
+      if (isPasswordValid(input.value) || !isPasswordOnlyInvalid) {
+        clearFieldError(input, error, PASSWORD_CLIENT_ERROR_ID);
+        return;
+      }
+
+      event.preventDefault();
+      showFieldError(input, error, PASSWORD_CLIENT_ERROR_ID);
+      input.focus();
+    });
+
+    input.addEventListener('input', function () {
+      if (isPasswordValid(input.value)) {
+        clearFieldError(input, error, PASSWORD_CLIENT_ERROR_ID);
+      }
+    });
+  }
+
+  const registerForm = document.querySelector('form[action="/register"]');
+  if (registerForm) {
+    setupPasswordValidation(registerForm);
+  }
 })();

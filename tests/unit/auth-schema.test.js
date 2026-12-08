@@ -7,7 +7,12 @@ import authRepository from '../../src/modules/auth/auth.repository.js';
 import seedModule from '../../src/core/seed.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const { openDatabase, migrate, AUTH_VERIFICATION_MIGRATION } = dbModule;
+const {
+  openDatabase,
+  migrate,
+  AUTH_VERIFICATION_MIGRATION,
+  USER_EMAIL_CANONICAL_MIGRATION,
+} = dbModule;
 const { seedDatabase, DEMO_ACCOUNT_EMAILS } = seedModule;
 
 const LEGACY_MIGRATIONS = [
@@ -38,6 +43,7 @@ describe('auth verification schema', () => {
     const userColumns = columnNames(db, 'users');
     expect(userColumns).toContain('email_verified_at');
     expect(userColumns).toContain('session_version');
+    expect(userColumns).toContain('email_canonical');
 
     const sessionVersion = db
       .pragma('table_info(users)')
@@ -63,6 +69,12 @@ describe('auth verification schema', () => {
       .all()
       .map((row) => row.version);
     expect(applied).toContain(AUTH_VERIFICATION_MIGRATION);
+    expect(applied).toContain(USER_EMAIL_CANONICAL_MIGRATION);
+
+    const canonicalIndex = db
+      .prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'users_email_canonical'")
+      .get();
+    expect(canonicalIndex).toBeTruthy();
 
     db.close();
   });
@@ -93,10 +105,34 @@ describe('auth verification schema', () => {
     migrate(db);
 
     const user = db
-      .prepare('SELECT email_verified_at, session_version FROM users WHERE email = ?')
+      .prepare('SELECT email_verified_at, session_version, email_canonical FROM users WHERE email = ?')
       .get('legacy@my.cspc.edu.ph');
     expect(user.email_verified_at).toBeTruthy();
     expect(user.session_version).toBe(1);
+    expect(user.email_canonical).toBe('legacy@my.cspc.edu.ph');
+
+    db.close();
+  });
+
+  it('refuses to create the canonical index when two case variants share a mailbox', () => {
+    const db = openDatabase(':memory:', { journalMode: 'DELETE' });
+    db.exec(fs.readFileSync(path.resolve(currentDir, '../../src/core/schema.sql'), 'utf8'));
+
+    const recordMigration = db.prepare(
+      'INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)',
+    );
+    for (const version of LEGACY_MIGRATIONS) {
+      recordMigration.run(version, '2026-01-01T00:00:00.000Z');
+    }
+
+    const insert = db.prepare(
+      `INSERT INTO users (full_name, student_no, email, password_hash, role, created_at)
+       VALUES (?, ?, ?, ?, 'student', ?)`,
+    );
+    insert.run('Upper User', '2025-0002', 'Juan@my.cspc.edu.ph', 'hash', '2025-01-01T00:00:00.000Z');
+    insert.run('Lower User', '2025-0003', 'juan@my.cspc.edu.ph', 'hash', '2025-01-01T00:00:00.000Z');
+
+    expect(() => migrate(db)).toThrow(/users_email_canonical/);
 
     db.close();
   });

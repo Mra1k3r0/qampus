@@ -1,3 +1,4 @@
+const { canonicalizeEmail } = require('../../core/email');
 const { avatarUrl, initials } = require('../../core/user-view');
 
 function mapUser(row) {
@@ -9,6 +10,7 @@ function mapUser(row) {
     fullName: row.full_name,
     studentNo: row.student_no,
     email: row.email,
+    emailCanonical: row.email_canonical || null,
     role: row.role,
     isActive: row.is_active === 1,
     emailVerifiedAt: row.email_verified_at || null,
@@ -23,8 +25,8 @@ function mapUser(row) {
   return user;
 }
 
-const USER_COLUMNS = 'id, full_name, student_no, email, role, is_active, email_verified_at, '
-  + 'session_version, created_at, avatar_type, avatar_value, avatar_updated_at';
+const USER_COLUMNS = 'id, full_name, student_no, email, email_canonical, role, is_active, '
+  + 'email_verified_at, session_version, created_at, avatar_type, avatar_value, avatar_updated_at';
 
 function findById(db, id) {
   const row = db
@@ -35,8 +37,8 @@ function findById(db, id) {
 
 function findByEmail(db, email) {
   const row = db
-    .prepare(`SELECT ${USER_COLUMNS}, password_hash FROM users WHERE email = ?`)
-    .get(email);
+    .prepare(`SELECT ${USER_COLUMNS}, password_hash FROM users WHERE email_canonical = ?`)
+    .get(canonicalizeEmail(email));
 
   if (!row) {
     return null;
@@ -51,10 +53,18 @@ function findByEmail(db, email) {
 function createUser(db, { fullName, studentNo, email, passwordHash, role, createdAt }) {
   const result = db
     .prepare(
-      `INSERT INTO users (full_name, student_no, email, password_hash, role, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO users (full_name, student_no, email, email_canonical, password_hash, role, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(fullName, studentNo, email, passwordHash, role, createdAt);
+    .run(
+      fullName,
+      studentNo,
+      email,
+      canonicalizeEmail(email),
+      passwordHash,
+      role,
+      createdAt,
+    );
 
   return findById(db, result.lastInsertRowid);
 }

@@ -49,6 +49,11 @@ const queueEnforceHours = process.env.QUEUE_ENFORCE_HOURS === undefined
 const passwordLeakCheck = process.env.PASSWORD_LEAK_CHECK === undefined
   ? !isTest
   : parseBoolean(process.env.PASSWORD_LEAK_CHECK);
+const turnstile = {
+  enabled: parseBoolean(process.env.TURNSTILE_ENABLED),
+  siteKey: String(process.env.TURNSTILE_SITE_KEY || '').trim(),
+  secretKey: String(process.env.TURNSTILE_SECRET_KEY || '').trim(),
+};
 
 if (isProduction && sessionSecret.length < MIN_SESSION_SECRET_LENGTH) {
   throw new Error('SESSION_SECRET must be at least 32 characters in production.');
@@ -96,6 +101,12 @@ if (isProduction) {
   if (authPepper.length < MIN_AUTH_PEPPER_LENGTH) {
     throw new Error('AUTH_PEPPER must be at least 32 characters in production.');
   }
+
+  if (turnstile.enabled && (!turnstile.siteKey || !turnstile.secretKey)) {
+    throw new Error(
+      'TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are required when TURNSTILE_ENABLED is true.',
+    );
+  }
 }
 
 const port = parseInteger(process.env.PORT || process.env.SERVER_PORT, DEFAULT_PORT);
@@ -122,6 +133,7 @@ const config = {
   cookieSecure,
   queueEnforceHours,
   passwordLeakCheck,
+  turnstile,
   mail: {
     driver: mailDriver,
     from: mailFrom,

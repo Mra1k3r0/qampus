@@ -1,5 +1,6 @@
 const express = require('express');
 const { validateBody } = require('../../core/validation');
+const { TURNSTILE_ERROR_MESSAGE } = require('../../core/turnstile');
 const { registerSchema } = require('./auth.schemas');
 const authService = require('./auth.service');
 const {
@@ -61,6 +62,17 @@ function createRegisterRouter({ db, config, security }) {
     security.registerLimiter,
     validateBody(registerSchema, { onError: registerValidationError }),
     async (req, res, next) => {
+      const turnstile = await security.verifyTurnstile(req);
+      if (!turnstile.success) {
+        renderRegister(res, {
+          status: 400,
+          errors: { form: TURNSTILE_ERROR_MESSAGE },
+          values: formValues(req.body),
+          missingFields: getMissingFields(req.body, REGISTER_REQUIRED_FIELDS),
+        });
+        return;
+      }
+
       try {
         const result = await authService.register(db, {
           ...req.validatedBody,

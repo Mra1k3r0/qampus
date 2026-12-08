@@ -97,10 +97,18 @@
           inputmode="email"
           required
           maxlength="160"
+          pattern="^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*@my\.cspc\.edu\.ph$"
+          title="Use your CSPC email ending in @my.cspc.edu.ph. Special symbols are not allowed."
           aria-describedby="email-hint<%= errorBag.email ? ' email-error' : '' %>"
           <% if (errorBag.email) { %>aria-invalid="true"<% } %>
         >
-        <p class="field__hint" id="email-hint">You will confirm this address with an 8-digit code before you can sign in.</p>
+        <p class="field__hint" id="email-hint">Use your CSPC email ending in @my.cspc.edu.ph. Special symbols are not allowed. You will confirm it with an 8-digit code before you can sign in.</p>
+        <div id="email-client-error" hidden>
+          <p class="field__error">
+            <%- include('../partials/icon', { name: 'circle-alert', size: 16, title: null }) %>
+            <span data-error-message>Special symbols are not allowed. Use only letters, numbers, and dots.</span>
+          </p>
+        </div>
         <% if (errorBag.email) { %>
         <p class="field__error" id="email-error">
           <%- include('../partials/icon', { name: 'circle-alert', size: 16, title: null }) %>
@@ -203,6 +211,10 @@
         </p>
         <% } %>
       </div>
+
+      <% if (turnstileEnabled) { %>
+      <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-appearance="interaction-only" data-size="flexible" data-theme="auto"></div>
+      <% } %>
 
       <button class="btn btn--primary btn--block" type="submit">
         <%- include('../partials/icon', { name: 'user-plus', size: 16, title: null }) %>

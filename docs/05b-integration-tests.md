@@ -1,6 +1,6 @@
 # 05b Integration Test Matrix
 
-Parent: `docs/05-test-plan.md`. Scope: I01 to I61, the HTTP and database cases behind each route and constraint.
+Parent: `docs/05-test-plan.md`. Scope: I01 to I68, the HTTP and database cases behind each route and constraint.
 
 ## 4. Integration Test Matrix
 
@@ -75,3 +75,5 @@ as passing evidence until the file exists and the run is recorded.
 | I64 | `reset.test.js` | Forgot password for known, unknown, and throttled email | Same 303 to `/forgot-password/sent`; known email queues one `reset-code`; unknown and throttled do dummy bcrypt work; no email is echoed; audit, log, and outbox ciphertext contain no raw code |
 | I65 | `reset.test.js` | Reset code, new password, expired grant, revocation, and no auto-login | Valid code opens the new form with a 10-minute grant; wrong or missing challenge gets the generic 400; the new password updates the hash, increments `session_version`, kills an earlier session, writes one audit row, queues `password-changed`, and 303s to `/login?reset=1`; an expired grant redirects to forgot; CSRF is required |
 | I66 | `verification.test.js` | Session guard for unverified or stale sessions | An unverified or stale-version session is cleared on the next request and treated as a guest; a verified login keeps working and stores the version |
+| I67 | `turnstile.test.js` | Login and register Turnstile gate | When enabled, `/login` renders the widget and script; a valid token signs the student in after one siteverify call with the secret and token; a missing token returns 400 without a call; a failed or timed-out check returns 400 with a generic message and keeps the form values; register with no token creates no account and a valid token creates it |
+| I68 | `email-policy.test.js`, `admin-staff.test.js` | Campus domain rule and canonical key | A non-campus or lookalike domain returns 400 with the domain copy and no row; `+` and `_` return 400 at register and login with the special-symbol copy; a dotted uppercase address registers and stores the lowercase form; the plain address creates a second row; a case variant signs in; a dotted alias returns 401; admin staff create with an outside domain returns 400 |

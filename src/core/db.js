@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Database = require('better-sqlite3');
+const { canonicalizeEmail } = require('./email');
 const { nowIso } = require('./time');
 
 const INITIAL_MIGRATION = '001_init';
@@ -8,6 +9,7 @@ const USER_ACTIVE_MIGRATION = '002_user_is_active';
 const USER_AVATAR_MIGRATION = '003_user_avatar';
 const TICKET_EXPIRED_MIGRATION = '004_ticket_expired_status';
 const AUTH_VERIFICATION_MIGRATION = '005_auth_email_verification';
+const USER_EMAIL_CANONICAL_MIGRATION = '006_user_email_canonical';
 const USER_ACTIVE_COLUMN = 'is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))';
 const USER_AVATAR_COLUMNS = [
   ['avatar_type', "avatar_type TEXT CHECK (avatar_type IN ('preset', 'upload'))"],
@@ -168,6 +170,37 @@ function migrateAuthVerification(db) {
     .run(nowIso());
 }
 
+function addUserEmailCanonical(db) {
+  if (!hasColumn(db, 'users', 'email_canonical')) {
+    db.exec('ALTER TABLE users ADD COLUMN email_canonical TEXT');
+  }
+
+  const users = db.prepare('SELECT id, email FROM users ORDER BY id ASC').all();
+  const seen = new Map();
+  const duplicates = [];
+
+  for (const user of users) {
+    const canonical = canonicalizeEmail(user.email);
+
+    if (seen.has(canonical)) {
+      duplicates.push({ canonical, firstId: seen.get(canonical), secondId: user.id });
+      continue;
+    }
+
+    seen.set(canonical, user.id);
+    db.prepare('UPDATE users SET email_canonical = ? WHERE id = ?').run(canonical, user.id);
+  }
+
+  if (duplicates.length > 0) {
+    const pairs = duplicates
+      .map((entry) => `users ${entry.firstId} and ${entry.secondId} share ${entry.canonical}`)
+      .join('; ');
+    throw new Error(`Cannot create users_email_canonical: ${pairs}`);
+  }
+
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_email_canonical ON users(email_canonical)');
+}
+
 const MIGRATIONS = [
   {
     version: INITIAL_MIGRATION,
@@ -190,6 +223,10 @@ const MIGRATIONS = [
   {
     version: AUTH_VERIFICATION_MIGRATION,
     up: migrateAuthVerification,
+  },
+  {
+    version: USER_EMAIL_CANONICAL_MIGRATION,
+    up: addUserEmailCanonical,
   },
 ];
 
@@ -240,4 +277,5 @@ module.exports = {
   USER_AVATAR_MIGRATION,
   TICKET_EXPIRED_MIGRATION,
   AUTH_VERIFICATION_MIGRATION,
+  USER_EMAIL_CANONICAL_MIGRATION,
 };

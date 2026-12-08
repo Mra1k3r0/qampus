@@ -78,7 +78,7 @@ function createApp({ db, config: appConfig = config, enableSweep = true, mailer 
   const app = express();
   const logger = createLogger(appConfig);
   const mailerInstance = mailer || createMailer(appConfig, { logger });
-  const security = createSecurity();
+  const security = createSecurity({ turnstile: appConfig.turnstile });
   const sessionStore = new SQLiteStore(db, {
     ttlMs: appConfig.sessionMaxAgeMs,
     rememberMaxAgeMs: appConfig.sessionRememberMaxAgeMs,
@@ -168,6 +168,8 @@ function createApp({ db, config: appConfig = config, enableSweep = true, mailer 
   });
   app.use((req, res, next) => {
     res.locals.publicBaseUrl = appConfig.publicBaseUrl;
+    res.locals.turnstileEnabled = Boolean(appConfig.turnstile && appConfig.turnstile.enabled);
+    res.locals.turnstileSiteKey = appConfig.turnstile ? appConfig.turnstile.siteKey : '';
     next();
   });
   const context = createContext({ appName: appConfig.appName });

@@ -273,7 +273,7 @@ describe('password reset routes', () => {
       .send({ email: 'not-an-email', _csrf: token });
 
     expect(response.status).toBe(400);
-    expect(response.text).toContain('Enter a valid email address.');
+    expect(response.text).toContain('Use your CSPC email');
     expect(outboxRows('not-an-email', 'reset-code')).toHaveLength(0);
   });
 

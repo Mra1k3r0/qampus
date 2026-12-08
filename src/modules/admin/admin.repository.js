@@ -1,3 +1,5 @@
+const { canonicalizeEmail } = require('../../core/email');
+
 function mapService(row) {
   if (!row) {
     return null;
@@ -81,7 +83,9 @@ function findStaffById(db, staffId) {
 }
 
 function findUserByEmail(db, email) {
-  return db.prepare('SELECT id, role FROM users WHERE email = ?').get(email);
+  return db
+    .prepare('SELECT id, role FROM users WHERE email_canonical = ?')
+    .get(canonicalizeEmail(email));
 }
 
 function nextStaffNumber(db) {
@@ -97,18 +101,30 @@ function nextStaffNumber(db) {
 function createStaff(db, { fullName, email, studentNo, passwordHash, createdAt }) {
   const result = db
     .prepare(
-      `INSERT INTO users (full_name, student_no, email, password_hash, role, is_active, email_verified_at, created_at)
-       VALUES (?, ?, ?, ?, 'staff', 1, ?, ?)`,
+      `INSERT INTO users
+        (full_name, student_no, email, email_canonical, password_hash, role, is_active,
+         email_verified_at, created_at)
+       VALUES (?, ?, ?, ?, ?, 'staff', 1, ?, ?)`,
     )
-    .run(fullName, studentNo, email, passwordHash, createdAt, createdAt);
+    .run(
+      fullName,
+      studentNo,
+      email,
+      canonicalizeEmail(email),
+      passwordHash,
+      createdAt,
+      createdAt,
+    );
 
   return findStaffById(db, result.lastInsertRowid);
 }
 
 function updateStaff(db, { staffId, fullName, email }) {
   db.prepare(
-    `UPDATE users SET full_name = ?, email = ? WHERE id = ? AND role = 'staff'`,
-  ).run(fullName, email, staffId);
+    `UPDATE users
+     SET full_name = ?, email = ?, email_canonical = ?
+     WHERE id = ? AND role = 'staff'`,
+  ).run(fullName, email, canonicalizeEmail(email), staffId);
 
   return findStaffById(db, staffId);
 }
