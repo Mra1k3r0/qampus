@@ -1,10 +1,14 @@
 # Qampus
 
-Server-rendered queueing system for the CSPC CCIT 106 midterm. Node.js 22.12 or newer, Express 4, EJS, and SQLite through better-sqlite3.
+Server-rendered queueing system for the CSPC CCIT 106 ~~midterm~~ final project. Node.js 22.12 or newer, Express 4, EJS, and SQLite through better-sqlite3.
+
+[![Node.js](https://img.shields.io/badge/node-22.12%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![CI](https://github.com/freedomsociety/qampus/actions/workflows/ci.yml/badge.svg)](https://github.com/freedomsociety/qampus/actions/workflows/ci.yml)
 
 ## Requirements
 
-- Node.js 22.12 or newer. `package.json` declares `engines.node`; there is no `.nvmrc` anymore.
+- Node.js 22.12 or newer. [`package.json`](package.json) declares `engines.node`.
 - npm 10 or newer
 
 ## Setup
@@ -16,9 +20,9 @@ npm start
 
 On the first start the app creates `data/cspc_queue.sqlite`, applies the schema, and seeds the demo data, because the server seeds whenever the services table is empty. It listens on `http://localhost:3000`, and `/health` returns `{"status":"ok","db":"ok"}`.
 
-A `.env` file is optional in development. Copy `.env.example` to `.env` when you need a different port, a real `SESSION_SECRET`, mail settings, or the hours flag below.
+A `.env` file is optional in development. Copy [`.env.example`](.env.example) to `.env` when you need a different port, a real `SESSION_SECRET`, mail settings, or the hours flag below.
 
-Account mail uses Ethereal in development and Brevo in production. Registration sends an 8-digit code, and the server log prints an Ethereal preview URL you can open to read it. Production requires the mail keys and a verified sender domain; see `docs/08-deployment.md`.
+Account mail uses Ethereal in development and Brevo in production. Registration sends an 8-digit code, and the server log prints an Ethereal preview URL you can open to read it. Production requires the mail keys and a verified sender domain; see [the deployment guide](docs/08-deployment.md).
 
 ## Environment
 
@@ -92,7 +96,7 @@ Unit tests pin the pure rules (codes, position, ETA, transitions, schemas, time)
 
 ## Continuous integration
 
-Every pull request and push to `master` runs `.github/workflows/ci.yml` on Node 22 and Node 24. Each job checks lint, tests, generated asset drift, and the demo reset and verify path. It does not deploy.
+Every pull request and push to `master` runs [the CI workflow](.github/workflows/ci.yml) on Node 22 and Node 24. Each job checks lint, tests, generated asset drift, and the demo reset and verify path. It does not deploy.
 
 ## Troubleshooting
 
@@ -123,13 +127,11 @@ scripts/          db, demo, load
 tests/            unit, integration, helpers, fixtures
 ```
 
-The full design, test plan, and traceability documents live in the repository `docs/` folder and are not part of this test bundle.
+The full design, test plan, and traceability documents live in the repository [docs](docs/) folder and are not part of this test bundle.
 
 ## Data model
 
-The entity diagram, the key constraints, and the ticket expiry sweep live in
-`docs/02b-schema-and-expiry.md`. The column list is in `docs/02-architecture.md`
-section 4.
+The entity diagram, the key constraints, and the ticket expiry sweep live in [the schema and expiry notes](docs/02b-schema-and-expiry.md). The column list is in [the architecture doc](docs/02-architecture.md), section 4.
 
 ## Security notes
 
@@ -141,6 +143,17 @@ section 4.
 - Role checks and ticket ownership run on the server. Another student's ticket returns 404, not 403.
 - Every state change writes an audit row. Time is Asia/Manila for service dates, stored as UTC ISO strings.
 
+## Authors
+
+| | Name | GitHub |
+| :---: | --- | --- |
+| [<img src="https://github.com/EC0brero03.png?size=80" width="40" height="40" alt="Emmanuelle Christian Obrero" />](https://github.com/EC0brero03) | Emmanuelle Christian Obrero | [@EC0brero03](https://github.com/EC0brero03) |
+| [<img src="https://github.com/JGBalbuena21.png?size=80" width="40" height="40" alt="John Gilbert Balbuena" />](https://github.com/JGBalbuena21) | John Gilbert Balbuena | [@JGBalbuena21](https://github.com/JGBalbuena21) |
+| [<img src="https://github.com/Mra1k3r0.png?size=80" width="40" height="40" alt="John Paul Caigas" />](https://github.com/Mra1k3r0) | John Paul Caigas | [@Mra1k3r0](https://github.com/Mra1k3r0) |
+
+> [!NOTE]
+> This is a student project for CSPC CCIT 106. It is not an official CSPC system and is not operated or endorsed by Camarines Sur Polytechnic Colleges.
+
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).
