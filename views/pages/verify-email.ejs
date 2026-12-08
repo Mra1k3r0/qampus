@@ -1,0 +1,88 @@
+<%
+  const errorBag = typeof errors !== 'undefined' && errors && typeof errors === 'object'
+    ? errors
+    : {};
+  const valuesBag = typeof values !== 'undefined' && values && typeof values === 'object'
+    ? values
+    : {};
+  const codeValue = typeof valuesBag.code === 'string' ? valuesBag.code : '';
+  const missing = typeof missingFields !== 'undefined' && Array.isArray(missingFields)
+    ? missingFields
+    : [];
+  const codeMissing = missing.includes('code');
+  const emailAddress = typeof email !== 'undefined' && typeof email === 'string'
+    ? email.trim()
+    : '';
+  const codeError = errorBag.code || (codeMissing ? 'Enter the 8-digit code from the email.' : '');
+  const token = typeof csrfToken !== 'undefined' && typeof csrfToken === 'string'
+    ? csrfToken
+    : '';
+  const summaryLines = [];
+
+  if (errorBag.form) {
+    summaryLines.push(errorBag.form);
+  }
+
+  if (codeMissing) {
+    summaryLines.push('Enter the 8-digit code from the email.');
+  } else if (errorBag.code) {
+    summaryLines.push(errorBag.code);
+  }
+%>
+<div class="auth auth--single shell">
+  <div class="auth-form">
+    <form class="form" method="post" action="/verify-email" novalidate>
+      <div class="auth-form__intro">
+        <h1 class="auth-form__title">Verify your email</h1>
+        <p class="auth-form__sub">
+          <% if (emailAddress) { %>
+          Enter the 8-digit code sent to <strong class="auth-form__email"><%= emailAddress %></strong>. It expires in 10 minutes.
+          <% } else { %>
+          Enter the 8-digit code from your email. It expires in 10 minutes.
+          <% } %>
+        </p>
+      </div>
+
+      <input type="hidden" name="_csrf" value="<%= token %>">
+
+      <%- include('../partials/error-summary', {
+        errors: errorBag,
+        lines: summaryLines,
+      }) %>
+
+      <div class="field<%= codeError ? ' field--error' : '' %>">
+        <label class="field__label" for="code">8-digit code</label>
+        <input
+          class="input auth-code__input"
+          id="code"
+          name="code"
+          type="text"
+          value="<%= codeValue %>"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          autocapitalize="off"
+          spellcheck="false"
+          maxlength="8"
+          pattern="[0-9]{8}"
+          required
+          <% if (codeError) { %>aria-describedby="code-error" aria-invalid="true"<% } %>
+        >
+        <% if (codeError) { %>
+        <p class="field__error" id="code-error">
+          <%- include('../partials/icon', { name: 'circle-alert', size: 16, title: null }) %>
+          <%= codeError %>
+        </p>
+        <% } %>
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit">Verify</button>
+    </form>
+
+    <form class="auth-resend" method="post" action="/verify-email/resend">
+      <input type="hidden" name="_csrf" value="<%= token %>">
+      <button class="auth-resend__button" type="submit">Send a new code</button>
+    </form>
+
+    <p class="form__foot">Back to <a href="/login">sign in</a>.</p>
+  </div>
+</div>

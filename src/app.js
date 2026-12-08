@@ -11,6 +11,7 @@ const { createLogger, createHttpLogger } = require('./core/logger');
 const { SQLiteStore } = require('./core/session-store');
 const { createSecurity } = require('./core/security');
 const { createContext } = require('./core/context');
+const { createMailer } = require('./core/mailer');
 const { notFoundHandler, createErrorHandler } = require('./core/errors');
 const {
   THEME_BOOTSTRAP_SCRIPT,
@@ -20,6 +21,7 @@ const {
   isVersionedRequest,
 } = require('./core/assets');
 const authRepository = require('./modules/auth/auth.repository');
+const { regenerateSession } = require('./modules/auth/auth.session');
 const { AVATAR_UPLOAD_PATH, avatarUploadPreCsrf } = require('./modules/profile/profile.upload');
 const { createDailySweep } = require('./modules/tickets/tickets.sweep');
 const { createRouter } = require('./routes');
@@ -45,6 +47,13 @@ function createAssetCacheHeaders() {
   };
 }
 
+function isSessionUserValid(user, session) {
+  return Boolean(user)
+    && user.isActive
+    && Boolean(user.emailVerifiedAt)
+    && session.sessionVersion === user.sessionVersion;
+}
+
 function loadUser(db) {
   return function loadUserMiddleware(req, _res, next) {
     if (!req.session.userId) {
@@ -54,11 +63,9 @@ function loadUser(db) {
     }
 
     const user = authRepository.findById(db, req.session.userId);
-    if (!user || !user.isActive) {
-      delete req.session.userId;
-      delete req.session.role;
+    if (!isSessionUserValid(user, req.session)) {
       req.user = null;
-      next();
+      regenerateSession(req).then(() => next(), next);
       return;
     }
 
@@ -67,9 +74,10 @@ function loadUser(db) {
   };
 }
 
-function createApp({ db, config: appConfig = config, enableSweep = true }) {
+function createApp({ db, config: appConfig = config, enableSweep = true, mailer }) {
   const app = express();
   const logger = createLogger(appConfig);
+  const mailerInstance = mailer || createMailer(appConfig, { logger });
   const security = createSecurity();
   const sessionStore = new SQLiteStore(db, {
     ttlMs: appConfig.sessionMaxAgeMs,
@@ -180,6 +188,7 @@ function createApp({ db, config: appConfig = config, enableSweep = true }) {
 
   app.locals.db = db;
   app.locals.logger = logger;
+  app.locals.mailer = mailerInstance;
   app.locals.sessionStore = sessionStore;
   app.locals.assetUrl = assetUrl;
   app.locals.themeBootstrap = THEME_BOOTSTRAP_SCRIPT;
