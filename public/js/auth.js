@@ -73,13 +73,14 @@
       const value = input.value;
       const caret = caretIndex();
       const isFocused = document.activeElement === input;
+      const activeIndex = isFocused ? Math.min(caret, boxes.length - 1) : -1;
 
       boxes.forEach(function (box, index) {
         const digit = value.charAt(index);
         box.textContent = digit;
         box.classList.toggle('is-filled', digit !== '');
         box.classList.toggle('is-empty', digit === '');
-        box.classList.toggle('is-active', isFocused && caret === index);
+        box.classList.toggle('is-active', index === activeIndex);
       });
     }
 
