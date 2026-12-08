@@ -220,9 +220,14 @@ function callNext(db, { serviceId, staffUserId, requestId }) {
       throw createError(404, 'That service window does not exist.');
     }
 
+    const desk = ticketsRepository.findDeskTicketForService(db, { serviceId, date });
+    if (desk) {
+      return { outcome: 'busy', ticket: desk };
+    }
+
     const waiting = ticketsRepository.findOldestWaitingForService(db, { serviceId, date });
     if (!waiting) {
-      return null;
+      return { outcome: 'empty', ticket: null };
     }
 
     const counter = ticketsRepository.findCounterForService(db, serviceId);
@@ -250,7 +255,7 @@ function callNext(db, { serviceId, staffUserId, requestId }) {
       requestId,
     });
 
-    return ticket;
+    return { outcome: 'called', ticket };
   });
 }
 

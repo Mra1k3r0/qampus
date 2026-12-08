@@ -5,6 +5,8 @@ const BCRYPT_COST = 12;
 const DEMO_PASSWORD = 'QueueDemo2026!';
 const OPEN_DAYS = JSON.stringify(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
 const DEFAULT_SERVICE_HOURS = Object.freeze({ opensAt: '08:00', closesAt: '17:00' });
+const MS_PER_MINUTE = 60 * 1000;
+const MANILA_OFFSET = '+08:00';
 
 const SERVICES = [
   {
@@ -73,7 +75,10 @@ const DEMO_ACCOUNT_EMAILS = Object.freeze([
 
 function seedBaseDate() {
   const today = serviceDate();
-  return new Date(`${today}T00:00:00.000Z`);
+  const startOfDay = new Date(`${today}T00:00:00${MANILA_OFFSET}`);
+  const latestTicketOffset = TICKET_PLAN.length * MS_PER_MINUTE;
+  const candidate = new Date(Date.now() - latestTicketOffset);
+  return candidate > startOfDay ? candidate : startOfDay;
 }
 
 function insertUser(db, user, passwordHash, createdAt) {

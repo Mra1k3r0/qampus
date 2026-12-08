@@ -50,16 +50,18 @@ function createStaffRouter({ db, security }) {
     validateParams(serviceParamsSchema),
     (req, res, next) => {
       try {
-        const ticket = ticketsService.callNext(db, {
+        const result = ticketsService.callNext(db, {
           serviceId: req.validatedParams.serviceId,
           staffUserId: req.user.id,
           requestId: req.id,
         });
 
-        if (!ticket) {
+        if (result.outcome === 'busy') {
+          setFlash(req, 'notice', 'That window already has a ticket at the desk. Start or serve it first.');
+        } else if (result.outcome === 'empty') {
           setFlash(req, 'notice', 'No one is waiting for that window.');
         } else {
-          setFlash(req, 'success', `Now calling ticket ${ticket.code}.`);
+          setFlash(req, 'success', `Now calling ticket ${result.ticket.code}.`);
         }
         res.redirect(303, '/staff/queue');
       } catch (err) {

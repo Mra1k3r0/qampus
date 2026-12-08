@@ -122,11 +122,34 @@ describe('staff console', () => {
     expect(ticket.call_count).toBe(2);
   });
 
-  it('reports an empty window without failing the request', async () => {
+  it('keeps the window busy instead of calling a second ticket', async () => {
     const agent = await staffAgent();
     const token = await getCsrf(agent, '/staff/queue');
 
     await agent.post(`/staff/queue/${LIBRARY_ID}/call-next`).type('form').send({ _csrf: token });
+    const busy = await agent
+      .post(`/staff/queue/${LIBRARY_ID}/call-next`)
+      .type('form')
+      .send({ _csrf: token });
+    expect(busy.status).toBe(303);
+
+    const atDesk = db
+      .prepare("SELECT COUNT(*) AS count FROM tickets WHERE service_id = ? AND status IN ('called','serving')")
+      .get(LIBRARY_ID);
+    expect(atDesk.count).toBe(1);
+
+    const page = await agent.get('/staff/queue');
+    expect(page.text).toContain('That window already has a ticket at the desk. Start or serve it first.');
+  });
+
+  it('reports an empty window without failing the request', async () => {
+    const agent = await staffAgent();
+    const token = await getCsrf(agent, '/staff/queue');
+    const now = new Date().toISOString();
+
+    db.prepare("UPDATE tickets SET status = 'served', ended_at = ?, updated_at = ? WHERE id = 4")
+      .run(now, now);
+
     const empty = await agent
       .post(`/staff/queue/${LIBRARY_ID}/call-next`)
       .type('form')

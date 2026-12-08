@@ -97,7 +97,7 @@ Rules: only the owner can leave a waiting ticket. Called and serving tickets can
 
 - `better-sqlite3` is synchronous. Wrap each transition in `db.transaction(...)` and use `BEGIN IMMEDIATE` for call-next and join.
 - Join computes `MAX(sequence) + 1` inside the transaction, inserts, and handles two conflicts separately: an active-ticket conflict returns the existing ticket, and a sequence collision recomputes once.
-- Call-next selects the oldest waiting ticket with `ORDER BY sequence ASC LIMIT 1`, updates it, and returns it. If no row is waiting, return null and show the empty state.
+- Call-next selects the oldest waiting ticket with `ORDER BY sequence ASC LIMIT 1`, updates it, and returns it. If the window already has a called or serving ticket, return busy and flash a notice; if no row is waiting, return empty and show the empty state.
 - The partial unique index prevents a double join even if the service check is bypassed. A startup sweep and the first request of a new Manila day expire earlier active tickets, each with an audit row in the same transaction; `node scripts/db.js expire` is the manual fallback.
 - WAL mode, `busy_timeout=5000`, and one process keep lock contention low.
 

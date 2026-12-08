@@ -84,7 +84,7 @@
             <% } %>
           </p>
           <p class="call-row__wait"><strong><%= service.waitingCount %></strong> waiting</p>
-          <% if (service.waitingCount > 0) { %>
+          <% if (service.waitingCount > 0 && !service.currentCode) { %>
           <form method="post" action="/staff/queue/<%= service.id %>/call-next">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button class="btn btn--primary btn--small" type="submit">
@@ -94,7 +94,7 @@
             </button>
           </form>
           <% } else { %>
-          <span class="call-row__idle">No one waiting</span>
+          <span class="call-row__idle"><%= service.currentCode ? 'At the desk' : 'No one waiting' %></span>
           <% } %>
         </li>
         <% }); %>

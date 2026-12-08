@@ -29,8 +29,8 @@ as passing evidence until the file exists and the run is recorded.
 | I18 | `queue.test.js` | Leave another student's ticket | 404; status unchanged; no ticket id leak |
 | I19 | `queue.test.js` | Leave called ticket | 409 `invalid_transition`; status remains `called` |
 | I20 | `tests/integration/staff.test.js` | `POST /staff/queue/1/call-next` | 303 to `/staff/queue`; oldest waiting becomes `called`; ticket page shows the code and student name |
-| I21 | `staff.test.js` | Call next on an empty window | 303 with flash "No one is waiting for that window."; no ticket mutated |
-| I22 | `staff.test.js` | Two staff agents call next concurrently | `Promise.all`; exactly one called ticket; the second request gets the empty-queue message |
+| I21 | `staff.test.js` | Call next while the window has a ticket at the desk | 303 with flash "That window already has a ticket at the desk. Start or serve it first."; only one called ticket |
+| I22 | `staff.test.js` | Call next after the desk ticket is served and no one waits | 303 with the empty-queue message; no ticket mutated |
 | I23 | `staff.test.js` | Start then serve a called ticket | 303 each; status `served`; redirect lands on `/staff/queue` |
 | I24 | `staff.test.js` | Mark no-show | 303; status `no_show` |
 | I25 | `staff.test.js` | Recall called ticket | 303 to the ticket page; `call_count` becomes 2 (call plus recall) |
