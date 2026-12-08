@@ -1,5 +1,6 @@
 const path = require('node:path');
 const ejs = require('ejs');
+const config = require('../../config');
 const { formatDateTime } = require('../time');
 
 const DEFAULT_VIEWS_DIR = path.join(__dirname, '..', '..', '..', 'views', 'emails');
@@ -7,21 +8,29 @@ const DEFAULT_TTL_MINUTES = 10;
 
 const TEMPLATES = Object.freeze({
   'verify-code': {
-    preheader: 'Your 8-digit code expires in 10 minutes.',
+    preheader: (data) => `Your 8-digit code expires in ${data.ttlMinutes} minutes.`,
     text: (data) => [
-      `Your Qampus verification code is ${data.code}.`,
+      'Verify your email',
       '',
-      `This code expires in 10 minutes, at ${data.expiresLabel}.`,
+      'Enter this code to finish creating your Qampus account:',
+      '',
+      data.code,
+      '',
+      `This code expires in ${data.ttlMinutes} minutes, at ${data.expiresLabel}.`,
       '',
       'If you did not create a Qampus account, you can ignore this email.',
     ].join('\n'),
   },
   'reset-code': {
-    preheader: 'Use this code to reset your password.',
+    preheader: (data) => `Use this code to reset your password. It expires in ${data.ttlMinutes} minutes.`,
     text: (data) => [
-      `Use this code to reset your Qampus password: ${data.code}.`,
+      'Reset your password',
       '',
-      `This code expires in 10 minutes, at ${data.expiresLabel}.`,
+      'Use this code to reset your Qampus password:',
+      '',
+      data.code,
+      '',
+      `This code expires in ${data.ttlMinutes} minutes, at ${data.expiresLabel}.`,
       '',
       'If you did not request a password reset, contact the office.',
     ].join('\n'),
@@ -51,7 +60,10 @@ function expiryLabel(expiresAt) {
   return `${formatDateTime(expiresAt)} PHT`;
 }
 
-function createRenderer({ viewsDir = DEFAULT_VIEWS_DIR } = {}) {
+function createRenderer({
+  viewsDir = DEFAULT_VIEWS_DIR,
+  publicBaseUrl = config.publicBaseUrl,
+} = {}) {
   return async function render({ template, data = {} }) {
     const meta = TEMPLATES[template];
     if (!meta) {
@@ -63,6 +75,9 @@ function createRenderer({ viewsDir = DEFAULT_VIEWS_DIR } = {}) {
       expiresLabel: expiryLabel(data.expiresAt),
       ttlMinutes: data.ttlMinutes || DEFAULT_TTL_MINUTES,
     };
+    const preheader = typeof meta.preheader === 'function'
+      ? meta.preheader(viewData)
+      : meta.preheader;
     const content = await ejs.renderFile(
       path.join(viewsDir, `${template}.ejs`),
       viewData,
@@ -70,7 +85,7 @@ function createRenderer({ viewsDir = DEFAULT_VIEWS_DIR } = {}) {
     );
     const html = await ejs.renderFile(
       path.join(viewsDir, 'shell.ejs'),
-      { preheader: meta.preheader, content },
+      { preheader, content, publicBaseUrl },
       { cache: false },
     );
 

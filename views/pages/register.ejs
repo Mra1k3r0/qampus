@@ -76,7 +76,7 @@
           aria-describedby="studentNo-hint<%= errorBag.studentNo ? ' studentNo-error' : '' %>"
           <% if (errorBag.studentNo) { %>aria-invalid="true"<% } %>
         >
-        <p class="field__hint" id="studentNo-hint">Find it on your ID card. Example: 2026-0001.</p>
+        <p class="field__hint" id="studentNo-hint">Find it on your ID card. Example: 221000000.</p>
         <% if (errorBag.studentNo) { %>
         <p class="field__error" id="studentNo-error">
           <%- include('../partials/icon', { name: 'circle-alert', size: 16, title: null }) %>

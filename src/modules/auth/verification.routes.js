@@ -22,11 +22,13 @@ const VERIFIED_FLASH = 'Email confirmed. Sign in to continue.';
 
 function createVerificationRouter({ db, config, security }) {
   const router = express.Router();
+  const ttlMinutes = config.mail.ttlMinutes;
 
   function renderVerify(res, { status = 200, email = '', errors = {} } = {}) {
     res.status(status).render('pages/verify-email', {
       title: 'Verify your email',
       email,
+      ttlMinutes,
       errors,
       values: {},
       missingFields: [],
@@ -57,6 +59,7 @@ function createVerificationRouter({ db, config, security }) {
     res.render('pages/check-email', {
       title: 'Check your email',
       email: req.session.pending ? req.session.pending.email : '',
+      ttlMinutes,
     });
   });
 

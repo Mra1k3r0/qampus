@@ -204,7 +204,7 @@ describe('staff daily log', () => {
     expect(response.text).toContain('CSH-001');
     expect(response.text).toContain('A... R...');
     expect(response.text).toContain('B... C...');
-    expect(response.text).toContain('2026-0001');
+    expect(response.text).toContain('D00000001');
     expect(response.text).not.toContain('Alex Reyes');
     expect(response.text).not.toContain('Bea Cruz');
     expect(response.text).toContain('Completed');
@@ -254,8 +254,8 @@ describe('staff daily log', () => {
     expect(lines[0]).toBe(
       'Ticket,Student,Student no.,Service,Status,Wait (minutes),Service time (minutes),Issued (Asia/Manila),Ended (Asia/Manila)',
     );
-    expect(lines[1]).toContain('REG-001,A... R...,2026-0001,Registrar,Completed,12,20,');
-    expect(lines[2]).toContain('CSH-001,B... C...,2026-0002,Cashier,No-show,5,,');
+    expect(lines[1]).toContain('REG-001,A... R...,D00000001,Registrar,Completed,12,20,');
+    expect(lines[2]).toContain('CSH-001,B... C...,D00000002,Cashier,No-show,5,,');
     expect(response.text).not.toContain('Alex Reyes');
     expect(lines[1]).toContain('"');
   });
@@ -289,7 +289,7 @@ describe('staff daily log', () => {
     expect(report.tickets[0]).toMatchObject({
       ticket: 'REG-001',
       student: 'A... R...',
-      studentNo: '2026-0001',
+      studentNo: 'D00000001',
       service: 'Registrar',
       status: 'served',
       waitMinutes: 12,

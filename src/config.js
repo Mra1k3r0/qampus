@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const path = require('node:path');
 const dotenv = require('dotenv');
+const { normalizeBaseUrl } = require('./core/base-url');
 
 const projectRoot = path.resolve(__dirname, '..');
 
@@ -98,7 +99,7 @@ if (isProduction) {
 }
 
 const port = parseInteger(process.env.PORT || process.env.SERVER_PORT, DEFAULT_PORT);
-const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/+$/, '');
+const publicBaseUrl = normalizeBaseUrl(process.env.PUBLIC_BASE_URL || `http://localhost:${port}`);
 
 const config = {
   appName: 'Qampus',

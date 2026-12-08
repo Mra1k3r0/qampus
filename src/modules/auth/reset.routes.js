@@ -9,13 +9,18 @@ const {
   saveSession,
   setReset,
   clearReset,
+  setResetRequest,
+  getResetRequestEmail,
+  clearResetRequest,
   clearPending,
 } = require('./auth.session');
 
-const RESET_SESSION_MINUTES = 10;
 const MS_PER_MINUTE = 60 * 1000;
 const CODE_FAILURE_MESSAGE = 'That code is incorrect or expired.';
 const PASSWORD_UPDATED_FLASH = 'Password updated. Sign in with your new password.';
+const RESEND_FLASH = 'A new code is on the way.';
+const RESEND_COOLDOWN_FLASH = 'Wait before requesting another code.';
+const DEFAULT_TTL_MINUTES = 10;
 const RESET_REQUIRED_FIELDS = ['password', 'confirmPassword'];
 
 function getMissingFields(body, fieldNames) {
@@ -25,6 +30,7 @@ function getMissingFields(body, fieldNames) {
 
 function createResetRouter({ db, config, security }) {
   const router = express.Router();
+  const ttlMinutes = config.mail.ttlMinutes || DEFAULT_TTL_MINUTES;
 
   function renderForgot(res, { status = 200, errors = {}, values = {}, missingFields = [] } = {}) {
     res.status(status).render('pages/forgot-password', {
@@ -39,6 +45,7 @@ function createResetRouter({ db, config, security }) {
     res.status(status).render('pages/reset-password', {
       title: 'Reset password',
       email,
+      ttlMinutes,
       errors,
       values,
       missingFields,
@@ -125,16 +132,41 @@ function createResetRouter({ db, config, security }) {
         requestId: req.id,
         mailConfig: config.mail,
       });
+      setResetRequest(req, { email: req.validatedBody.email });
+      await saveSession(req);
       res.redirect(303, '/forgot-password/sent');
     },
   );
 
   router.get('/forgot-password/sent', security.requireGuest, (_req, res) => {
-    res.render('pages/forgot-sent', { title: 'Check your email' });
+    res.render('pages/forgot-sent', { title: 'Check your email', ttlMinutes });
   });
 
-  router.get('/reset-password', security.requireGuest, (_req, res) => {
-    renderReset(res, { email: '' });
+  router.post(
+    '/forgot-password/resend',
+    security.requireGuest,
+    security.resendLimiter,
+    async (req, res) => {
+      const email = getResetRequestEmail(req);
+      if (!email) {
+        res.redirect(303, '/forgot-password');
+        return;
+      }
+
+      const result = await resetService.requestPasswordReset(db, {
+        email,
+        requestId: req.id,
+        mailConfig: config.mail,
+      });
+
+      setFlash(req, 'success', result.sent ? RESEND_FLASH : RESEND_COOLDOWN_FLASH);
+      await saveSession(req);
+      res.redirect(303, '/forgot-password/sent');
+    },
+  );
+
+  router.get('/reset-password', security.requireGuest, (req, res) => {
+    renderReset(res, { email: getResetRequestEmail(req) });
   });
 
   router.post(
@@ -157,10 +189,11 @@ function createResetRouter({ db, config, security }) {
         return;
       }
 
-      const expiresAt = new Date(Date.parse(now) + RESET_SESSION_MINUTES * MS_PER_MINUTE).toISOString();
+      const expiresAt = new Date(Date.parse(now) + ttlMinutes * MS_PER_MINUTE).toISOString();
       await regenerateSession(req);
       setReset(req, { userId: result.userId, verifiedAt: now, expiresAt });
       clearPending(req);
+      clearResetRequest(req);
       req.csrfToken(true);
       await saveSession(req);
       res.redirect(303, '/reset-password/new');
@@ -192,6 +225,7 @@ function createResetRouter({ db, config, security }) {
       });
 
       clearReset(req);
+      clearResetRequest(req);
       setFlash(req, 'success', PASSWORD_UPDATED_FLASH);
       await saveSession(req);
       res.redirect(303, '/login?reset=1');

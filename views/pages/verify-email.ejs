@@ -17,6 +17,7 @@
   const token = typeof csrfToken !== 'undefined' && typeof csrfToken === 'string'
     ? csrfToken
     : '';
+  const ttl = typeof ttlMinutes === 'number' && ttlMinutes > 0 ? ttlMinutes : 10;
   const summaryLines = [];
 
   if (errorBag.form) {
@@ -36,9 +37,9 @@
         <h1 class="auth-form__title">Verify your email</h1>
         <p class="auth-form__sub">
           <% if (emailAddress) { %>
-          Enter the 8-digit code sent to <strong class="auth-form__email"><%= emailAddress %></strong>. It expires in 10 minutes.
+          Enter the 8-digit code sent to <strong class="auth-form__email"><%= emailAddress %></strong>. It expires in <%= ttl %> minutes.
           <% } else { %>
-          Enter the 8-digit code from your email. It expires in 10 minutes.
+          Enter the 8-digit code from your email. It expires in <%= ttl %> minutes.
           <% } %>
         </p>
       </div>
@@ -52,21 +53,24 @@
 
       <div class="field<%= codeError ? ' field--error' : '' %>">
         <label class="field__label" for="code">8-digit code</label>
-        <input
-          class="input auth-code__input"
-          id="code"
-          name="code"
-          type="text"
-          value="<%= codeValue %>"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          autocapitalize="off"
-          spellcheck="false"
-          maxlength="8"
-          pattern="[0-9]{8}"
-          required
-          <% if (codeError) { %>aria-describedby="code-error" aria-invalid="true"<% } %>
-        >
+        <div class="code-field" data-code-field>
+          <input
+            class="input auth-code__input"
+            id="code"
+            name="code"
+            type="text"
+            value="<%= codeValue %>"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="8"
+            pattern="[0-9]{8}"
+            enterkeyhint="done"
+            required
+            <% if (codeError) { %>aria-describedby="code-error" aria-invalid="true"<% } %>
+          >
+        </div>
         <% if (codeError) { %>
         <p class="field__error" id="code-error">
           <%- include('../partials/icon', { name: 'circle-alert', size: 16, title: null }) %>

@@ -57,6 +57,24 @@ function clearReset(req) {
   delete req.session.reset;
 }
 
+function setResetRequest(req, resetRequest) {
+  req.session.resetRequest = {
+    email: resetRequest.email,
+  };
+}
+
+function getResetRequestEmail(req) {
+  const resetRequest = req.session.resetRequest;
+  if (!resetRequest || typeof resetRequest.email !== 'string') {
+    return '';
+  }
+  return resetRequest.email.trim();
+}
+
+function clearResetRequest(req) {
+  delete req.session.resetRequest;
+}
+
 module.exports = {
   regenerateSession,
   saveSession,
@@ -65,4 +83,7 @@ module.exports = {
   clearPending,
   setReset,
   clearReset,
+  setResetRequest,
+  getResetRequestEmail,
+  clearResetRequest,
 };

@@ -4,10 +4,12 @@ import dbHelper from '../helpers/db.js';
 import appHelper from '../helpers/app.js';
 import config from '../../src/config.js';
 import assets from '../../src/core/assets.js';
+import baseUrl from '../../src/core/base-url.js';
 
 const { createTestDatabase } = dbHelper;
 const { createTestApp } = appHelper;
 const { assetUrl } = assets;
+const { normalizeBaseUrl } = baseUrl;
 
 const LOC_PATTERN = /<loc>([^<]+)<\/loc>/g;
 
@@ -106,6 +108,23 @@ describe('discovery routes', () => {
     expect(sitemapLocations(response.text).every(
       (location) => location.startsWith('https://queue.example.edu'),
     )).toBe(true);
+  });
+
+  it('adds https when the configured base URL has no scheme', async () => {
+    const configuredApp = createTestApp(db, { publicBaseUrl: 'qampus.site/' }).app;
+    const response = await request(configuredApp).get('/');
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('<link rel="canonical" href="https://qampus.site/">');
+    expect(response.text).toContain('property="og:url" content="https://qampus.site/"');
+    expect(response.text).toContain('property="og:image" content="https://qampus.site/images/cspc/seal-512.png');
+  });
+
+  it('normalizes a base URL that is missing its scheme', () => {
+    expect(normalizeBaseUrl('qampus.site/')).toBe('https://qampus.site');
+    expect(normalizeBaseUrl('localhost:3000')).toBe('http://localhost:3000');
+    expect(normalizeBaseUrl('https://qampus.site/')).toBe('https://qampus.site');
+    expect(normalizeBaseUrl('')).toBe('');
   });
 
   it('keeps a local test host on http', async () => {
