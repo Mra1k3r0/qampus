@@ -37,13 +37,15 @@ TURSO_AUTH_TOKEN=
 
 ## 3. Build and start
 
-Railway (Nixpacks) reads `engines.node` or `.nvmrc`; pin Node 22.
+Railway (Nixpacks) reads `engines.node` in `package.json`; pin Node 22. There is no `.nvmrc`, so the `engines` field is the only version source.
 
 ```text
-Build:  npm ci
+Build:      npm ci && npm run build
 Pre-deploy: npm run db:migrate
-Start:  npm start
+Start:      npm start
 ```
+
+`npm start` also runs `prestart`, which rebuilds the asset bundles. Keep `npm run build` in the build step so a failed asset build fails the deploy before promotion.
 
 Render free uses the same commands. Set build to `npm ci`, start to `npm start`, health check path to `/health`.
 
@@ -123,26 +125,4 @@ curl.exe -fsS https://HOST/api/display
 
 ## 10. Local fallback runbook
 
-Use if both hosted options fail. The laptop becomes the server on the venue LAN.
-
-```dotenv
-NODE_ENV=production
-PORT=8080
-DATABASE_PATH=./data/app.db
-SESSION_SECRET=local-demo-secret-32-bytes-minimum
-APP_BASE_URL=http://192.168.1.10:8080
-COOKIE_SECURE=false
-TRUST_PROXY=0
-TZ=Asia/Manila
-```
-
-```text
-npm ci
-npm run db:migrate && npm run db:seed
-npm start
-ipconfig   # note the IPv4 address, update APP_BASE_URL
-```
-
-Open `http://<laptop-ip>:8080/health` from a phone on the same network. Allow Node through Windows Firewall on private networks. Keep the laptop plugged in, disable sleep, and do not close the terminal. If the LAN blocks client isolation, use a phone hotspot and share that URL.
-
-`COOKIE_SECURE=false` is allowed only for this HTTP LAN fallback. It is a local exception, not the public deployment. Do not use the LAN mode with real student data, and rotate `SESSION_SECRET` after the demo.
+If both hosted options fail, the laptop becomes the server on the venue LAN. The environment, start commands, and the development-mode exception are in `08b-local-lan-fallback.md`.

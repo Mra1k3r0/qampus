@@ -4,30 +4,32 @@ Status: open. Do not change the landing layout without a fresh visual review at 
 
 ## Current landing state
 
-- Hero is one column below 1024px. The live strip ("Today at the office") sits inline below the call to action.
-- From 1024px up, the hero is a 7/5 grid. The live strip is the right column, aligned with the top of the hero content.
-- Type scale and section rhythm are back to the original values: display type maxes at 4.5rem and section rhythm at 96px.
-- A compact pass (smaller type, 64px rhythm, tighter cards) was rejected. It made sections feel cramped and lost the intended vertical rhythm.
+- Hero is one column below 1024px. The desk note ("Today at the desk") sits inline below the call to action.
+- From 1024px up, the hero is a 7/5 grid (`hero-stage`). The desk note is the right column, aligned with the top of the hero content, over a faint navy grid, with no rule under the hero stage.
+- Each landing band carries one faint texture from the `.texture` set: grid on the hero, dots on the steps band, diagonal hatch on the closing band. The service directory stays plain paper. Textures are static, masked, and token-derived. The auth mesh is fixed to the viewport, clear of the page transform, in three patches: the largest at the right bottom reaching into the form, one at the top middle, and one from the very top left corner.
+- Type scale and section rhythm are `clamp(2.6rem, 1.5rem + 3.6vw, 4.75rem)` for display and `clamp(44px, 7vw, 84px)` for section rhythm, set in the 2026 design pass.
+- The steps are three scene cards (ticket issued, place in line, now serving) inside a `steps-band`, not numbered text rows.
+- The campus band keeps the latest-commit copy ("Synced from your phone to the lobby screen.") and its hover ease to 1.02, with the "Open lobby display" button removed; the one display link sits in the desk note.
 
 ## Open issue
 
-The desktop home still needs a final pass. Check the hero, service section, steps, closing band, and footer at 1440 by 900 and 1920 by 1010. Confirm section heights look intentional and the page does not feel sparse on the right side of the hero.
+The desktop home still needs a final pass. Check the hero, service section, steps, campus band, closing band, and footer at 1440 by 900 and 1920 by 1010. Confirm section heights look intentional and the page does not feel sparse on the right side of the hero.
 
 ## Decisions to keep
 
-- Below 1024px, the live strip stays inline below the hero actions.
-- From 1024px up, the existing live strip is the right hero column. It is not a separate floating card.
+- Below 1024px, the desk note stays inline below the hero actions.
+- From 1024px up, the desk note is the right hero column. It is not a separate floating card.
 - Keep one h1 and a left-aligned editorial hero.
 - Section rhythm stays at the documented scale unless the team explicitly approves a global density change.
 - No ad hoc density edits per page. Change tokens only when the whole system moves together.
 
 ## Approved radius decision
 
-- Approved 20 October 2026: 4 px controls, 8 px isolated panels, 0 structural surfaces, 999 px status pills.
-- `--radius-sm` is a temporary alias for `--radius-control`; it has no remaining uses and can be retired in the next pass.
-- The live strip uses a 1 px full border and an inset 4 px signal marker so the accent follows the 8 px corner.
-- Tables, queue rows, service grids, full-bleed bands, and the board overlay stay square.
-- No shadows, gradients, or new colors were added.
+- Superseded on 7 December 2026 by the card system in `79bd115`: 8 px controls, 12 px cards, 16 px large panels, 999 px status pills and dots. See `03-ui-design.md`.
+- Restored on 8 December 2026: the gold dash kicker, the boxed status pill, the card-free auth form, and the top-aligned auth panel. The card system does not apply to auth.
+- The 20 October decision was 4 px controls, 8 px isolated panels, and 0 structural surfaces. That is history; do not apply it. The 999 px pill radius is the one part that returned.
+- Radii now come from `--radius-control`, `--radius-card`, and `--radius-panel`. Tables, queue rows, full-bleed bands, and the board floor stay square.
+- Raised surfaces use `--shadow-surface` and `--shadow-surface-hover`; no new hues were added beyond the token set.
 
 ## Related work landed in the same pass
 
@@ -39,7 +41,7 @@ The desktop home still needs a final pass. Check the hero, service section, step
 ## Mobile landing and menu
 
 - Below 768px, the hero, service section, and steps fill the viewport with `100svh`. They use safe centering and 48px block padding, so content taller than the viewport grows instead of overlapping the section above.
-- From 768px up, the steps section also fills the viewport, subtracting the header height. It centers its content and drops the section gap, so the previous section is not visible when the section is aligned. The service section keeps the normal 96px rhythm.
+- From 768px up, the steps section also fills the viewport, subtracting the header height. It centers its content and drops the section gap, so the previous section is not visible when the section is aligned. The service section keeps the normal section rhythm (`clamp(44px, 7vw, 84px)`).
 - Direct links to `#how-it-works` use the header height as the top offset, so the full-height section starts under the header instead of showing the extra 24px of the section above.
 - The closing band is content-sized. It is not full height and its copy is not centered. It uses 32px block padding and sits flush against the footer, with no page padding below it.
 - Long descriptions use justified text from 360px up: hero lede, section ledes, and empty-state copy. Service-card blurbs and step text stay left aligned because their narrow columns create rivers and one-word lines when justified. Below 360px all body copy stays left aligned.
@@ -58,7 +60,7 @@ Join, leave, call next, start, serve, no-show, recall, public display, and admin
 - The login page has three demo quick-fill buttons (Student, Staff, Office head) that fill the email and password fields and focus the password. They never auto-submit.
 - The error summary no longer paints a focus outline on programmatic focus; the danger rule and role="alert" carry the emphasis.
 - The active ticket panel uses an inset box-shadow marker instead of a border-left so grid alignment is unaffected; the live card adds 16 px inline padding so the gold marker clears the text.
-- Hero content staggers in at 70/140/210 ms; called and serving pill dots soft-pulse at 2.4 s. Reduced motion covers all of it.
+- Hero content staggers in at 50/100/150 ms with the desk note at 120 ms; sections marked `data-reveal` rise 14 px once. Reduced motion covers all of it.
 - Dashboard, staff, and ticket pages had redundant "live" notes trimmed; the dashboard lede is one line.
 - Login keeps the "Keep me signed in" checkbox and the "Forgot password?" link on one wrapping row; the row splits below 390px.
 - `/forgot-password` is office-assisted: an information page with a four-step procedure, no form, and no email flow.

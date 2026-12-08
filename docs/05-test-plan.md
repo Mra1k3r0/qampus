@@ -38,6 +38,9 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U18 | `src/core/time.js` | Day boundary | `2026-10-20T16:30:00Z` is `2026-10-21` in Asia/Manila; `15:59Z` is `2026-10-20` |
 ## 4. Integration Test Matrix
 
+Rows marked `planned` name a test file that is not written yet. Do not cite them
+as passing evidence until the file exists and the run is recorded.
+
 | ID | File | Case | Assertion |
 |----|------|------|-----------|
 | I01 | `tests/integration/auth.test.js` | `POST /register` valid | 302 to `/login`; users row role `student`; stored hash is not plaintext |
@@ -67,8 +70,8 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | I25 | `staff.test.js` | Recall called ticket | 303 to the ticket page; `call_count` becomes 2 (call plus recall) |
 | I26 | `tests/integration/display.test.js` | `GET /display` and `GET /api/display` | 200 with `Cache-Control: no-store`; board shows service names; neither HTML nor JSON contains a student name, email, or student number |
 | I27 | `display.test.js` | Display unknown service | 404 JSON `{error:"service_not_found"}` |
-| I28 | `tests/integration/errors.test.js` | `GET /nope` | 404 renders `views/pages/404.ejs`; no stack trace |
-| I29 | `errors.test.js` | Forced handler failure | 500; generic message; stack logged server-side only |
+| I28 | `errors.test.js` (planned) | `GET /nope` | 404 renders `views/pages/404.ejs`; no stack trace |
+| I29 | `errors.test.js` (planned) | Forced handler failure | 500; generic message; stack logged server-side only |
 | I30 | `tests/integration/security.test.js` | 11 rapid `POST /login` | 429 with `Retry-After`; no credential check on 11th |
 | I31 | `security.test.js` | `GET /` headers | CSP present, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, no `X-Powered-By` |
 | I32 | `security.test.js` | Direct second active insert | Throws `SQLITE_CONSTRAINT_UNIQUE` |
@@ -76,7 +79,7 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | I34 | `security.test.js` | Ticket with unknown service id | Throws `SQLITE_CONSTRAINT_FOREIGNKEY` |
 | I35 | `staff.test.js` | Filter by service and status | 200; every row matches both filters; filter values persist in the session |
 | I36 | `queue.test.js` | Join outside the service window | 409 `service_closed`; no ticket |
-| I37 | `audit.test.js` | Join, call, and serve | At least three audit rows with actor, action, before and after; no password or token |
+| I37 | `admin.test.js`, `admin-staff.test.js`; join, call, serve rows planned | Join, call, and serve | At least three audit rows with actor, action, before and after; no password or token |
 | I38 | `tests/integration/admin.test.js` | Staff opens `/admin/services` | 403; no form rendered |
 | I39 | `admin.test.js` | Office head updates a window | 303 to `/admin/services`; new name on the page; one `service.update` audit row |
 | I40 | `admin.test.js` | Invalid average wait | 400 re-render with the field error; no service row changed |
@@ -131,11 +134,11 @@ Severity: S1 demo blocker or data loss, S2 major flow broken, S3 minor with work
 
 All commands run from the repo root on a clean clone. Any failure blocks the demo.
 
-1. `npm ci` and `npm run lint` exit 0.
+1. `npm ci`, `npm run build`, and `npm run lint` exit 0.
 2. `npx vitest run --coverage` exits 0 with zero failed, zero skipped, and thresholds from section 7 enforced.
 3. `grep -rn "\.only(\|test\.skip\|it\.skip\|describe\.skip" tests src` returns nothing.
 4. Fresh DB: `npm run demo:reset` exits 0; `npm run demo:verify` confirms 4 services, 1 staff, 1 admin, 6 students, and 6 waiting tickets.
-5. `npm start` with `NODE_ENV=production`, then `curl -i localhost:3000/health` returns 200 and section 4 security headers.
+5. `npm start` with `NODE_ENV=production`, then `curl -i localhost:3000/health` returns 200, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, and a `Set-Cookie` with `HttpOnly` and `SameSite=Lax` after login.
 6. `curl -s localhost:3000/api/display` returns valid JSON matching the display contract.
 7. Manual M01 to M16 signed off in the defect log; no open S1 or S2 defects; every S3 has an owner and workaround.
 8. `git status` clean except the tagged release commit; demo database and `.env` not committed.
@@ -143,7 +146,7 @@ All commands run from the repo root on a clean clone. Any failure blocks the dem
 
 | ID | Drill | Expected behavior | Proof |
 |----|-------|-------------------|-------|
-| D01 | Database locked: hold a write transaction 6 seconds, then join | Request waits up to `busy_timeout`, then returns 503 JSON or error page; no partial ticket | `tests/integration/drills.test.js`, manual log |
+| D01 | Database locked: hold a write transaction 6 seconds, then join | Request waits up to `busy_timeout`, then returns 503 JSON or error page; no partial ticket | `drills.test.js` (planned), manual log |
 | D02 | Session store down: swap store methods to throw | Login returns 503 with retry message; no cookie issued; app stays up | Drill test plus `/health` check |
 | D03 | Invalid status: POST serve on a `left` ticket | 409 `invalid_transition`, DB unchanged; CHECK constraint as backstop | U10, U11, I19, I33 |
 | D04 | Duplicate submit: double POST join with same session and token | First 302, second 409 or idempotent redirect; one active ticket | I14, M16 |

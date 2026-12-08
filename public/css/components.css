@@ -226,7 +226,7 @@
   width: 100%;
   min-width: 0;
   min-height: var(--control-height);
-  padding: 0 var(--space-3-5, 14px);
+  padding: 0 var(--space-3);
   background-color: var(--color-paper-raised);
   border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-control);
@@ -629,33 +629,31 @@
   text-underline-offset: 3px;
 }
 
-/* Status indicator: word plus dot, unboxed editorial typography */
+/* Status indicator: boxed label with a state dot */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  min-height: 22px;
-  padding: 0;
-  background-color: transparent;
-  border: 0;
+  height: var(--pill-height);
+  padding: 0 var(--space-2-5);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
   color: var(--color-ink);
-  font-family: var(--font-body);
-  font-size: var(--text-small);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
   font-weight: 600;
-  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
+  line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .pill__dot {
-  width: 7px;
-  height: 7px;
+  width: var(--space-1-5);
+  height: var(--space-1-5);
   flex-shrink: 0;
   border-radius: 50%;
   background-color: var(--status-closed);
-}
-
-.pill--open {
-  color: var(--status-open);
 }
 
 .pill--open .pill__dot {
@@ -663,47 +661,29 @@
 }
 
 .pill--closed {
-  color: var(--color-ink-muted);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
+  background-color: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
 }
 
 .pill--closed .pill__dot {
   background-color: var(--color-danger);
 }
 
-.pill--waiting {
-  color: var(--color-ink-muted);
-}
-
 .pill--waiting .pill__dot {
   background-color: var(--status-waiting);
-}
-
-.pill--called {
-  color: var(--color-gold-ink);
 }
 
 .pill--called .pill__dot {
   background-color: var(--status-called);
 }
 
-.pill--serving {
-  color: var(--color-navy);
-}
-
 .pill--serving .pill__dot {
   background-color: var(--status-serving);
 }
 
-.pill--completed {
-  color: var(--status-completed);
-}
-
 .pill--completed .pill__dot {
   background-color: var(--status-completed);
-}
-
-.pill--noshow {
-  color: var(--status-noshow);
 }
 
 .pill--noshow .pill__dot {
@@ -782,42 +762,85 @@
   box-shadow: var(--shadow-surface);
 }
 
+/* Section textures: one faint motif per band, token-derived and static */
+.texture {
+  --texture-line: var(--color-grid-line);
+  position: relative;
+  isolation: isolate;
+}
+
+.texture::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+  background-image: var(--texture-image);
+  background-position: center;
+  background-size: var(--texture-size);
+  mask-image: var(--texture-mask);
+  -webkit-mask-image: var(--texture-mask);
+}
+
+.texture--grid {
+  --texture-image:
+    linear-gradient(to right, var(--texture-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--texture-line) 1px, transparent 1px);
+  --texture-size: 48px 48px;
+  --texture-mask: radial-gradient(ellipse 85% 90% at 50% 35%, #000 35%, transparent 100%);
+}
+
+.texture--dots {
+  --texture-image: radial-gradient(var(--texture-line) 1.2px, transparent 1.6px);
+  --texture-size: 22px 22px;
+  --texture-mask: radial-gradient(ellipse 75% 85% at 50% 45%, #000 30%, transparent 100%);
+}
+
+.texture--hatch {
+  --texture-image: repeating-linear-gradient(
+    -45deg,
+    var(--texture-line) 0 1px,
+    transparent 1px 14px
+  );
+  --texture-size: 100% 100%;
+  --texture-mask: radial-gradient(ellipse 90% 100% at 50% 50%, #000 40%, transparent 100%);
+}
+
+/* Today at the desk: paper stationery in the hero */
 .desk-note {
   display: grid;
   gap: var(--space-4);
-  padding: clamp(22px, 3.2vw, 32px);
-  background: linear-gradient(155deg, var(--color-board) 0%, var(--color-board-deep) 100%);
-  color: var(--color-board-ink);
-  border: 1px solid var(--color-board-rule-soft);
-  border-top: 3px solid var(--color-board-rule);
+  padding: var(--component-pad);
+  background-color: var(--color-paper-raised);
+  border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-card);
-  box-shadow: 0 16px 36px rgb(0 26 77 / 18%);
-  transition:
-    transform var(--duration-panel) var(--ease-spring),
-    box-shadow var(--duration-panel) var(--ease-spring);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .desk-note:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 22px 44px rgb(0 26 77 / 24%);
-  }
 }
 
 .desk-note__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.desk-note__seal {
+  width: var(--space-16);
+  height: auto;
+}
+
+.desk-note__meta {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: end;
+  text-align: right;
 }
 
 .desk-note__label {
-  font-family: var(--font-mono);
-  font-size: var(--text-eyebrow);
+  font-size: var(--text-small);
   font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-signal-bright);
-  text-transform: uppercase;
+  color: var(--color-ink-muted);
 }
 
 .desk-note__status {
@@ -828,7 +851,7 @@
   font-size: var(--text-meta);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
-  color: var(--color-board-muted);
+  color: var(--color-ink-muted);
   text-transform: uppercase;
 }
 
@@ -836,23 +859,21 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--color-board-rule);
+  background-color: var(--color-rule-strong);
 }
 
 .desk-note__status.is-open {
-  color: #84D39C;
+  color: var(--color-success);
 }
 
 .desk-note__status.is-open .desk-note__dot {
-  background-color: #84D39C;
+  background-color: var(--color-success);
 }
 
 .desk-note__title {
-  max-width: 18ch;
-  font-family: var(--font-display);
+  max-width: 16ch;
   font-size: var(--text-panel-title);
-  line-height: 1.15;
-  color: var(--color-board-ink);
+  line-height: 1.1;
 }
 
 .desk-note__facts {
@@ -866,7 +887,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--color-board-rule-soft);
+  border-top: 1px solid var(--color-rule);
 }
 
 .desk-note__link,
@@ -879,22 +900,11 @@
   font-weight: 700;
 }
 
-.desk-note__link {
-  margin-top: var(--space-1);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-board-rule-soft);
-  color: var(--color-signal-bright);
-}
-
 .desk-note__link .icon {
   transition: transform var(--duration-hover) var(--ease-spring);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .desk-note__link:hover {
-    color: var(--color-board-ink);
-  }
-
   .desk-note__link:hover .icon {
     transform: translateX(4px);
   }
@@ -909,10 +919,6 @@
   color: var(--color-ink-muted);
 }
 
-.desk-note__facts dt {
-  color: var(--color-board-muted);
-}
-
 .desk-note__facts dd,
 .service-row__meta dd,
 .ledger dd,
@@ -924,7 +930,7 @@
 }
 
 .desk-note__facts dd {
-  color: var(--color-board-ink);
+  color: var(--color-ink);
   font-weight: 700;
   text-align: right;
 }
@@ -1109,11 +1115,10 @@
 .scene-card {
   width: 100%;
   max-width: 15.5rem;
-  padding: var(--space-3-5) var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background-color: var(--color-paper-raised);
   border: 1px solid color-mix(in srgb, var(--color-rule) 85%, transparent);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-surface);
   transition:
     transform var(--duration-panel) var(--ease-spring),
     border-color var(--duration-hover) var(--ease-exit);

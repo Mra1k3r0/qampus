@@ -1,45 +1,45 @@
 # 03b Responsive Behavior Contract
 
-Scope: every screen of Qampus must look deliberate at every width, not merely survive. This contract is testable: each rule names a breakpoint, a size, or a check. Visual truth: 03-ui-design.md. Base unit 4 px. No horizontal scroll at any width in section 1, including 200 percent zoom and 200 percent text spacing. All widths below are CSS px; supported range is 320 to 3840, and below 320 the page may reflow but is not tested. The header is 56 px below 768 and 64 px above, sticky, and never changes height on scroll.
+Scope: every screen of Qampus must look deliberate at every width, not merely survive. This contract is testable: each rule names a breakpoint, a size, or a check. Visual truth: 03-ui-design.md. Base unit 4 px. No horizontal scroll at any width in section 1, including 200 percent zoom and 200 percent text spacing. All widths below are CSS px; supported range is 320 to 3840, and below 320 the page may reflow but is not tested. The header is 60 px below 768 and 64 px above, sticky, and never changes height on scroll.
 
 ## 1. Viewport contract
 
 | Viewport | Context | Required behavior |
 | --- | --- | --- |
-| 320 | Smallest phone portrait, 200 percent zoom and text spacing target | Single column, 16 px margins, 288 px content, buttons full width, board code 56 px, no fixed element wider than 288 px |
+| 320 | Smallest phone portrait, 200 percent zoom and text spacing target | Single column, 16 px margins, 288 px content, buttons full width, board code about 42 px, no fixed element wider than 288 px |
 | 360 | Android baseline portrait | Single column, 16 px margins, 328 px content, 20 px component padding, same stacking as 320 |
 | 390 | iPhone 12 to 15 portrait | Single column, 20 px margins, 350 px content, join preview collapses to one summary line |
 | 414 | Large phone portrait | Single column, 20 px margins, 374 px content, auth buttons side by side at 44 px |
 | 480 | First breakpoint | Single column, 20 px margins, 440 px content, stats strip becomes 3 columns, section rhythm 48 px |
-| 568x320 | Phone landscape | Header 48 px, single column, bottom action bar 56 px, board code 56 px minimum, vertical scroll only |
+| 568x320 | Phone landscape | Header 60 px, single column, bottom action bar 56 px, board code about 42 px, vertical scroll only |
 | 768 | Tablet portrait, breakpoint | 12 columns, 16 px gutter, 736 px content, auth and join forms cap at 420 px, queue table becomes a real table |
 | 820 | iPad Air portrait | 12 columns, 788 px content, staff action bar moves from fixed bottom to top bar |
-| 844x390 | Large phone landscape | As 568x320, header 48 px, board code 64 px minimum, next-up beside the tile only if each column stays 380 px or wider |
+| 844x390 | Large phone landscape | As 568x320, header 60 px, board code about 56 px, next-up hidden below 1024 |
 | 1024 | Tablet landscape and small laptop, breakpoint | 12 columns, 24 px gutter, 976 px content, staff right rail 280 px appears, landing 7/5 |
 | 1280 | Laptop, breakpoint | Content max 1200 px, 24 px gutter, page margins 40 px, full 7-column queue table |
 | 1440 | Desktop | Shell max 1440 px, header 64 px, page margins 64 px, board full bleed |
-| 1920 | Projector 16:9 | Content 1200 px centred, board code at least 144 px, 3 m readability check applies |
+| 1920 | Projector 16:9 | Content 1200 px centred, board code about 86 px (8 vh cap), 3 m readability check applies |
 | 2560 | Large monitor | Content 1200 px centred, board content max 1600 px, code capped at 208 px |
 | 3840 | 4K signage | Content 1200 px centred, board tile 1600 px centred, code 208 px cap, board labels at least 32 px |
 
 ## 2. Fluid type and spacing
 
-- Ticket numeral: clamp(3.5rem, 10vw, 9rem) at line height 0.86. Board code: clamp(3.5rem, min(13vw, 16vh), 13rem), floor 56 px, ceiling 208 px.
-- Display: clamp(2.25rem, 5vw, 4.5rem). Auth h1 1.75rem below 480. Error numeral clamp(6rem, 30vw, 12rem) below 768, clamp(6rem, 18vw, 12rem) above.
-- H2 clamp(1.5rem, 2.4vw, 2.125rem), body 1.0625rem at 1.6, meta 0.875rem, eyebrow 0.75rem. Inputs and selects never below 16 px, which prevents iOS focus zoom.
-- Spacing: page margin clamp(20px, 5vw, 64px), section rhythm clamp(48px, 8vw, 96px), gutter 16 px below 768 and 24 px above, component padding clamp(16px, 2vw, 24px), stack gap clamp(12px, 1.5vw, 24px).
-- vw units are used only above 768. Below 768 the px minimum wins inside every clamp, so 200 percent zoom cannot shrink text below 16 px body or 56 px board code.
+- Ticket numeral: clamp(3.5rem, 10vw, 9rem) at line height 0.86. Board code: clamp(2.5rem, min(6.5vw, 8vh), 5.5rem), floor 40 px, ceiling 88 px.
+- Display: clamp(2.6rem, 1.5rem + 3.6vw, 4.75rem). Auth h1 clamp(1.75rem, 2.6vw, 2.35rem). Error numeral clamp(6rem, 30vw, 12rem) below 768, clamp(6rem, 18vw, 12rem) above.
+- H2 clamp(1.5rem, 2.2vw, 2.125rem), body 1.0625rem at 1.6, meta 0.75rem, eyebrow 0.8125rem. Inputs and selects never below 16 px, which prevents iOS focus zoom.
+- Spacing: page margin clamp(20px, 5vw, 64px), section rhythm clamp(44px, 7vw, 84px), gutter 16 px below 768 and 24 px above, component padding clamp(18px, 2.4vw, 28px), stack gap clamp(12px, 1.5vw, 22px).
+- vw units are used only above 768. Below 768 the px minimum wins inside every clamp, so 200 percent zoom cannot shrink text below 16 px body or 40 px board code.
 - Measure: body 34rem maximum, about 60 characters; display 18ch; h2 24ch; table cell 28ch; hint 50ch. No paragraph spans the full 1200 px. Fixed widths are written min(320px, 100%), min(420px, 100%), min(480px, 100%); the only fixed width above 100 percent is 0.
 - Long strings: email wraps anywhere with no ellipsis and may break after the at sign (64 characters fit 288 px in 3 lines); service names take 2 lines in a row then ellipsis, full text in the ticket h1 and open select; codes are 5 to 8 characters, nowrap, never truncated, 8ch reserved (269 px at 56 px mono).
 - At 200 percent text spacing (line height 1.5, paragraph 2em, letter 0.12em, word 0.16em) labels wrap to at most 3 lines, controls grow in height, nothing clips.
 
 ## 3. Grid behavior per page
 
-- Landing. Below 480: one column, order header, kicker, h1, primary, live strip, three numbered steps; strip stays after the hero actions. 480 to 767: same order, steps become 3 rows at 64 px. 768 to 1023: one column, strip stays inline below the hero actions. 1024+: 12 columns, headline 7, live strip 5, steps 3 columns of 4 between hairlines. Above the fold at 320: header, kicker, h1, primary; at 1440: header, kicker, h1, primary, strip.
-- Auth (login and register). Brand mark at the top left with no header bar at every width. Below 768: form only, editorial panel hidden, h1 1.75rem, inputs full width, summary above the first field. 768+: 5/7 grid, form max 420 px, panel left. Above the fold at 320: h1 and first field.
-- Dashboard. Below 480: one column, code 3.5rem on top, position and wait in 2 columns, joined time below, sticky bottom bar. 480 to 767: status band in 3 columns. 768+: band plus ticket panel 8/4. Above the fold at 320: code, position, wait, primary action.
+- Landing. Below 480: one column, order header, kicker, h1, primary, desk note, service directory, three scene cards, campus band, closing band; the desk note follows the hero actions. 480 to 767: same order, scene cards stack at full width. 768 to 1023: one column, desk note stays inline below the hero actions, campus band keeps a 22 rem minimum height. 1024+: 12 columns, headline 7, desk note 5, scene cards 3 columns, campus band full bleed. Above the fold at 320: header, kicker, h1, primary; at 1440: header, kicker, h1, primary, desk note.
+- Auth (login and register). Brand mark at the top left with no header bar at every width. Below 768: form only, editorial panel hidden, h1 1.75rem, inputs full width, summary above the first field; the mesh patches and orbs stay behind the page. 768+: 5/7 grid, form max 440 px with no card, panel left and top-aligned, serif display line. Above the fold at 320: h1 and first field.
+- Dashboard. Below 480: one column, code 2.5rem on top, position and wait in 2 columns, joined time below, sticky bottom bar. 480 to 767: status band in 3 columns. 768+: band plus ticket panel 8/4. Above the fold at 320: code, position, wait, primary action.
 - Join. Below 768: one column, preview collapses to a 48 px summary line directly above the button, select and button full width. 768 to 1023: form 7 columns, preview 5 columns below it. 1024+: 7/5 side by side, preview sticky at 96 px. Above the fold at 320: h1, service select, summary line, primary.
-- Ticket detail. Below 480: code 3.5rem, meta stacks to 1 column, short labeled actions wrap with 44 px targets, no shadow, no raised edge. 480 to 767: meta 2 columns. 768+: 8/4 with help in the right column, panel max 720 px. Above the fold at 320: code, status, window, leave action.
+- Ticket detail. Below 480: code 3rem, meta stacks to 1 column, short labeled actions wrap with 44 px targets, shadow stays but the edge does not lift. 480 to 767: meta 2 columns. 768+: 8/4 with help in the right column, panel max 720 px. Above the fold at 320: code, status, window, leave action.
 - Staff console. Below 480: stats 1 column, filters wrap to 2 lines, rows stacked. 480 to 767: stats 3 columns, rows stacked, call next fixed bottom. 768 to 1023: real table, call next in a 56 px sticky top bar. 1024+: table full width, call next in the header. Above the fold at 320: call next bar, filter tabs, first 2 rows.
 - Staff ticket detail. Below 768: facts stack, action bar fixed bottom, audit after facts. 768 to 1023: 7-column header, action top bar. 1024+: 8/4, action rail 280 px sticky at 96 px. Above the fold at 320: code, status, wait, primary action.
 - Board. Below 768: tile full width, next 2 tickets stacked below, join URL hidden, clock 0.75rem. 768 to 1023: tile 100 percent width, next-up right column 240 px. 1024+: 72/28 split, next-up 4 rows, clock bottom right, content max 1600 px. Above the fold at 320: label, code, station, elapsed.

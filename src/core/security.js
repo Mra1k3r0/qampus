@@ -67,11 +67,6 @@ function safeNextPath(candidate) {
 }
 
 function createHelmet() {
-  const isTestEnv = process.env.NODE_ENV === 'test';
-  const frameAncestors = isTestEnv
-    ? ["'none'"]
-    : ["'self'", 'https://aistudio.google.com', 'https://*.google.com', 'https://*.googleusercontent.com'];
-
   const middleware = helmet({
     contentSecurityPolicy: {
       useDefaults: false,
@@ -83,14 +78,14 @@ function createHelmet() {
         'font-src': ["'self'"],
         'connect-src': ["'self'", 'https://cloudflareinsights.com'],
         'form-action': ["'self'"],
-        'frame-ancestors': frameAncestors,
+        'frame-ancestors': ["'none'"],
         'base-uri': ["'self'"],
         'object-src': ["'none'"],
         'require-trusted-types-for': ["'script'"],
         'trusted-types': ['qampus-html'],
       },
     },
-    frameguard: isTestEnv ? { action: 'deny' } : false,
+    frameguard: { action: 'deny' },
     hsts: {
       maxAge: HSTS_MAX_AGE_SECONDS,
       includeSubDomains: true,

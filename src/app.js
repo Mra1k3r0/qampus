@@ -131,7 +131,6 @@ function createApp({ db, config: appConfig = config, enableSweep = true }) {
       const forwardedProto = (req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
       if (req.secure || forwardedProto === 'https') {
         req.session.cookie.secure = true;
-        req.session.cookie.sameSite = 'none';
       }
     }
     next();
