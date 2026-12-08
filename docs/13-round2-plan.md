@@ -14,7 +14,7 @@ as evidence of working code.
   records.
 - QR check-in is not planned. The desk types the ticket code, and the office
   does not issue a paper ticket to scan.
-- The full suite is 286 tests; the auth manual pass is recorded in
+- The full suite is 288 tests; the auth manual pass is recorded in
   `docs/evidence/auth/manual-pass.md`.
 
 ## 2. What is on master
@@ -25,7 +25,7 @@ as evidence of working code.
 | History, daily log, CSV and JSON | `b86c1f6`, `c4a2764` | Merged, I57 to I61 |
 | Auth schema and mail delivery | `059d79e` | Merged, U21 to U24 |
 | Verification and reset flows | `9796c80` | Merged, I62 to I66 |
-| Auth tests | `8f8cffa` | Merged, 284 tests |
+| Auth tests | `8f8cffa` | Merged, 284 tests at that commit |
 | Auth docs | `1864cbc` | Merged, `02c` and `02d` splits |
 | Round 2 tracker | `7eadca0` | Merged |
 | Branch spec and plan | In the branch | Kept in `docs/superpowers/` |
