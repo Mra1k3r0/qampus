@@ -41,7 +41,7 @@ Use these exact paths. Do not create parallel modules or alternate views. `publi
 | Data and time | `src/core/schema.sql`, `src/core/db.js`, `src/core/time.js`, `src/core/audit.js` |
 | CSS entry | `public/css/main.css` imports `public/css/display.css`; shared styles stay in `public/css/tokens.css`, `public/css/base.css`, `public/css/layout.css`, `public/css/components.css`; generated `public/css/page-*.min.css` is built by `scripts/build-assets.js` |
 | Tests | `tests/integration/queue.test.js`, `tests/integration/display.test.js`, `tests/integration/staff.test.js`, `tests/integration/admin.test.js`, `tests/integration/security.test.js`, `tests/unit/tickets.test.js` |
-| Docs to update | `docs/02-architecture.md`, `docs/03-ui-design.md`, `docs/03b-responsive.md`, `docs/05-test-plan.md`, `docs/07-demo-script.md`, `docs/09-traceability.md` |
+| Docs to update | `docs/02-architecture.md`, `docs/02b-schema-and-expiry.md`, `docs/03-ui-design.md`, `docs/03b-responsive.md`, `docs/05-test-plan.md`, `docs/07-demo-script.md`, `docs/09-traceability.md`, and the map in `docs/README.md` |
 
 Public `GET /display` and `GET /api/display` contain ticket code, service, counter, waiting count, and updated time only. Student ticket reads and writes check ownership in `tickets.service`. Staff and admin routes use `requireRole`.
 
@@ -154,7 +154,20 @@ If the comment would not help a tired teammate at 2 a.m., delete it.
 
 Default cap: 150 lines per document. Keep docs tight, specific, and free of lorem ipsum.
 
-The only exception is `docs/02a-code-tree-full.md`. It is a reference tree and may exceed 150 lines. Do not split it just to satisfy the cap. Every other doc that passes 150 lines must be split or trimmed.
+The only exception is `docs/02a-code-tree-full.md`. It is a reference tree and may exceed 150 lines. Do not split it just to satisfy the cap.
+
+When a document passes 150 lines, split it by concern. Do not trim content to fit. A finding, a test row, or a requirement is never deleted to save lines.
+
+Split rules:
+
+- The parent stays as an index: what the family covers, a child table with a one-line scope and phase range, and the shared map.
+- A child extends the parent number: `11b` becomes `11b1`, `11b2`. One concern per child.
+- A child starts with `Parent: <file>` and a scope line.
+- Repeating the same rule in three docs is a sign to make a shared doc, not to copy it.
+
+`docs/README.md` is the document map. Every new doc gets a row or a tree line there in the same branch.
+
+Every path and file name in a doc must exist. Check it before committing. Do not cite a planned file as if it were built; mark it `planned`.
 
 When behavior changes, update the matching doc and `docs/09-traceability.md` in the same branch. A stale doc is worse than no doc.
 

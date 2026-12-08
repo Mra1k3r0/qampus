@@ -35,25 +35,25 @@ const SERVICES = [
 
 const STAFF = {
   fullName: 'Liza Fernandez',
-  studentNo: 'STAFF-001',
+  studentNo: 'D00000007',
   email: 'staff@my.cspc.edu.ph',
   role: 'staff',
 };
 
 const ADMIN = {
   fullName: 'Ramon Dela Cruz',
-  studentNo: 'ADMIN-001',
+  studentNo: 'D00000008',
   email: 'admin@my.cspc.edu.ph',
   role: 'admin',
 };
 
 const STUDENTS = [
-  { fullName: 'Alex Reyes', studentNo: '2026-0001', email: 'student1@my.cspc.edu.ph' },
-  { fullName: 'Bea Cruz', studentNo: '2026-0002', email: 'student2@my.cspc.edu.ph' },
-  { fullName: 'Carlo Mendoza', studentNo: '2026-0003', email: 'student3@my.cspc.edu.ph' },
-  { fullName: 'Dana Lim', studentNo: '2026-0004', email: 'student4@my.cspc.edu.ph' },
-  { fullName: 'Elio Garcia', studentNo: '2026-0005', email: 'student5@my.cspc.edu.ph' },
-  { fullName: 'Faith Navarro', studentNo: '2026-0006', email: 'student6@my.cspc.edu.ph' },
+  { fullName: 'Alex Reyes', studentNo: 'D00000001', email: 'student1@my.cspc.edu.ph' },
+  { fullName: 'Bea Cruz', studentNo: 'D00000002', email: 'student2@my.cspc.edu.ph' },
+  { fullName: 'Carlo Mendoza', studentNo: 'D00000003', email: 'student3@my.cspc.edu.ph' },
+  { fullName: 'Dana Lim', studentNo: 'D00000004', email: 'student4@my.cspc.edu.ph' },
+  { fullName: 'Elio Garcia', studentNo: 'D00000005', email: 'student5@my.cspc.edu.ph' },
+  { fullName: 'Faith Navarro', studentNo: 'D00000006', email: 'student6@my.cspc.edu.ph' },
 ];
 
 const TICKET_PLAN = [

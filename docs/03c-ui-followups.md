@@ -87,10 +87,13 @@ Join, leave, call next, start, serve, no-show, recall, public display, and admin
 
 ## Called-ticket alert
 
-- Call sound starts off. The queue pages show an inline "Enable sound" prompt until the student enables it; the stored choice survives a reload, so the prompt does not return. After a reload, the first pointer or key press resumes the audio context without asking again.
+- The call chime unlocks on the first pointer or key press on the page. There
+  is no enable prompt or toggle; the listener stays attached so a suspended
+  context resumes on the next tap after a tab switch. A fresh page load needs
+  one interaction again, which the browser autoplay rule requires.
 - The in-page call banner uses the navy fill, a gold signal rule, and a bell icon, so a called ticket reads as an alert rather than a quiet note.
 - The call dialog is a native `alertdialog` with a gold top rule, an 8 px panel radius, and a bell badge. It opens when the page loads with a called ticket, and again only when the call count rises. It does not reopen for the same count.
-- Without JavaScript the banner still carries the call; the sound prompt and dialog stay hidden.
+- Without JavaScript the banner still carries the call; the dialog stays hidden and no chime plays.
 
 ## Profile photo crop
 

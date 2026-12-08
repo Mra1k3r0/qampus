@@ -1,8 +1,16 @@
 const HOST_PATTERN = /^[a-z0-9.-]+(:[0-9]+)?$/i;
+const SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:\/\//i;
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1']);
 
 function normalizeBaseUrl(value) {
-  return String(value || '').replace(/\/+$/, '');
+  const trimmed = String(value || '').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return '';
+  }
+  if (SCHEME_PATTERN.test(trimmed)) {
+    return trimmed;
+  }
+  return `${isLocalHost(trimmed) ? 'http' : 'https'}://${trimmed}`;
 }
 
 function firstHeaderValue(value) {
@@ -68,5 +76,6 @@ function resolvePublicBaseUrl(req, config) {
 }
 
 module.exports = {
+  normalizeBaseUrl,
   resolvePublicBaseUrl,
 };

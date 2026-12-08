@@ -43,6 +43,79 @@
 
   document.querySelectorAll('[data-password-toggle]').forEach(setupPasswordToggle);
 
+  const CODE_LENGTH = 8;
+
+  function setupCodeField(wrapper) {
+    const input = wrapper.querySelector('input[name="code"]');
+    if (!input || wrapper.querySelector('.code-field__box')) {
+      return;
+    }
+
+    const boxes = [];
+    const fragment = document.createDocumentFragment();
+
+    for (let index = 0; index < CODE_LENGTH; index += 1) {
+      const box = document.createElement('span');
+      box.className = 'code-field__box';
+      box.setAttribute('aria-hidden', 'true');
+      fragment.appendChild(box);
+      boxes.push(box);
+    }
+
+    wrapper.insertBefore(fragment, input);
+    wrapper.classList.add('is-enhanced');
+
+    function caretIndex() {
+      return typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+    }
+
+    function sync() {
+      const value = input.value;
+      const caret = caretIndex();
+      const isFocused = document.activeElement === input;
+
+      boxes.forEach(function (box, index) {
+        const digit = value.charAt(index);
+        box.textContent = digit;
+        box.classList.toggle('is-filled', digit !== '');
+        box.classList.toggle('is-empty', digit === '');
+        box.classList.toggle('is-active', isFocused && caret === index);
+      });
+    }
+
+    function indexFromPoint(clientX) {
+      for (let index = 0; index < boxes.length; index += 1) {
+        if (clientX < boxes[index].getBoundingClientRect().right) {
+          return index;
+        }
+      }
+      return boxes.length;
+    }
+
+    wrapper.addEventListener('click', function (event) {
+      const position = Math.min(indexFromPoint(event.clientX), input.value.length);
+      input.focus();
+      input.setSelectionRange(position, position);
+      sync();
+    });
+
+    input.addEventListener('input', sync);
+    input.addEventListener('keyup', sync);
+    input.addEventListener('focus', sync);
+    input.addEventListener('blur', sync);
+    input.addEventListener('select', sync);
+
+    document.addEventListener('selectionchange', function () {
+      if (document.activeElement === input) {
+        sync();
+      }
+    });
+
+    sync();
+  }
+
+  document.querySelectorAll('[data-code-field]').forEach(setupCodeField);
+
   const form = document.querySelector('form[action="/register"]');
   if (!form) {
     return;

@@ -65,8 +65,12 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="<%= pageUrl %>">
   <meta property="og:image" content="<%= socialImage %>">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="CSPC seal">
   <meta property="og:site_name" content="Qampus">
   <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="<%= socialImage %>">
   <link rel="manifest" href="/site.webmanifest">
   <script type="application/ld+json"><%- JSON.stringify(structuredData) %></script>
   <link rel="icon" href="<%= assetUrl('/favicon.ico') %>" sizes="any">
@@ -113,6 +117,7 @@
         currentPath === '/login'
         || currentPath === '/register'
         || isVerificationPage
+        || currentPath === '/reset-password'
         || currentPath === '/reset-password/new'
       ) {
         activePageScript = '/js/auth.min.js';
@@ -124,9 +129,7 @@
   <% if (isAuthPage) { %>
   <div class="auth-mark shell">
     <a class="brand" href="/">
-      <% if (!isVerificationPage) { %>
       <img class="brand__seal" src="<%= assetUrl('/images/cspc/seal-64.webp') %>" srcset="<%= assetUrl('/images/cspc/seal-64.webp') %> 64w, <%= assetUrl('/images/cspc/seal-128.webp') %> 128w" sizes="(min-width: 768px) 42px, 38px" alt="" width="120" height="125">
-      <% } %>
       <span class="brand__text">
         <span class="brand__name">Qampus</span>
         <span class="brand__meta">CCIT Service Desk</span>
@@ -301,7 +304,7 @@
     </div>
     <div class="shell footer__base">
       <div class="footer__base-start">
-        <p>&copy; 2026 qampus.dpdns.org</p>
+        <p class="footer__credit">&copy; 2026 <span class="footer__credit-org">Freedom Society</span>. All rights reserved.</p>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Current theme: Light. Activate to switch to Dark.">
           <span class="theme-toggle__icon theme-toggle__icon--sun">
             <%- include('../partials/icon', { name: 'sun', size: 16, title: null }) %>

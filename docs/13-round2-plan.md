@@ -12,23 +12,26 @@ as evidence of working code.
   masked names, and CSV and JSON export are all on `master`.
 - Production mail is not proven yet: no real Brevo send, no SPF, DKIM, or DMARC
   records.
-- QR check-in is still out of scope and is the next feature.
-- The full suite is 284 tests; the auth manual pass is recorded in
+- QR check-in is not planned. The desk types the ticket code, and the office
+  does not issue a paper ticket to scan.
+- The full suite is 286 tests; the auth manual pass is recorded in
   `docs/evidence/auth/manual-pass.md`.
 
 ## 2. What is on master
 
 | Work | Commits | State |
 | --- | --- | --- |
-| UI consistency pass | `363c70c` | Squashed, tested |
-| History, daily log, CSV and JSON | `e6435bf`, `81b6e0d`, `9a93046` | Merged, I57 to I61 |
-| Auth schema and mail delivery | `b93e817` | Merged, U21 to U24 |
-| Verification and reset flows | `eebea22` | Merged, I62 to I66 |
-| Auth tests | `e2f594d` | Merged, 284 tests |
-| Auth docs | `a956b13` | Merged, `02c` and `02d` splits |
-| Branch spec and plan | On the same port | Kept in `docs/superpowers/` |
+| UI consistency pass | `79bd115`, `95cfe49` | Merged |
+| History, daily log, CSV and JSON | `b86c1f6`, `c4a2764` | Merged, I57 to I61 |
+| Auth schema and mail delivery | `059d79e` | Merged, U21 to U24 |
+| Verification and reset flows | `9796c80` | Merged, I62 to I66 |
+| Auth tests | `8f8cffa` | Merged, 284 tests |
+| Auth docs | `1864cbc` | Merged, `02c` and `02d` splits |
+| Round 2 tracker | `7eadca0` | Merged |
+| Branch spec and plan | In the branch | Kept in `docs/superpowers/` |
 
-Nothing is pushed yet; `master` is 8 commits ahead of `origin/master`.
+`master`, `origin/master`, and the branch all carry `7eadca0`. The Round 2 polish
+is on `feat/round2-polish` behind PR #11. It is not merged until the PR closes.
 
 ## 3. Mail provider decision
 
@@ -61,17 +64,10 @@ Nothing is pushed yet; `master` is 8 commits ahead of `origin/master`.
 
 ## 5. QR tickets
 
-- Scope: a student shows a QR on the ticket page. Staff scan or type the token to
-  open the ticket. No public kiosk and no camera library on the shared desk PC.
-- Token: 128 random bits stored hashed on the ticket, never the ticket code. The
-  QR encodes a URL with the token and carries no name, email, or student number.
-- Desk: a keyboard-wedge USB scanner types the token into a staff lookup field. A
-  phone camera is optional, not required.
-- Fallback: manual ticket code entry always works, so the desk is never blocked.
-- Data: one nullable token hash column plus an index on `tickets`, added by an
-  idempotent migration.
-- Acceptance: a scan opens the right ticket, a used or expired token fails
-  closed, and a screenshot replayed after the ticket closes fails.
+Dropped. The office does not hand out a paper ticket at a counter, so a scan
+adds a step to a flow that already works: the student reads the code and the
+desk types it. A second channel would need a scanner, a camera, a token, and
+its own failure modes for no measured gain. Manual code entry stays.
 
 ## 6. Backlog from earlier suggestions
 
@@ -90,24 +86,26 @@ Nothing is pushed yet; `master` is 8 commits ahead of `origin/master`.
 
 ## 7. Sequence and gates
 
-1. Refresh the docs that still describe the pre-merge state.
-2. Push `master` and open a PR for the peer review the repo rules require.
+1. Refresh the docs that still describe the pre-merge state. Done.
+2. Push the branch and open a PR for the peer review the repo rules require.
+   Done; PR #11 is open.
 3. Verify production mail on a real domain, sending to Gmail and Outlook, and
    record SPF, DKIM, and DMARC.
-4. Add the QR token and the staff lookup.
-5. Add multi-day reporting and the audit viewer.
-6. Close the quality gates.
+4. Add multi-day reporting and the audit viewer.
+5. Close the quality gates.
 
 Every step ends with `npm run lint`, `npm test`, `npm run demo:verify`, and one
 manual check recorded in `09b-evidence-and-gaps.md`.
 
 ## 8. Open questions
 
+The email and student number decisions are worked through in
+`13b-identity-and-abuse-controls.md` and its two children.
+
 - Which sending domain, and who owns its DNS?
 - Is Brevo branding acceptable for a school deployment?
 - Any email with proof, or only `my.cspc.edu.ph`?
 - Who validates the student number format?
-- QR at the desk, on the student phone, or both?
 - What retention window applies to finished tickets and auth challenges?
 - Does the office head need a multi-day report in Round 2?
 
@@ -119,6 +117,6 @@ manual check recorded in `09b-evidence-and-gaps.md`.
 | Email verification | Merged | `master`, I62, I63, I66, M19 | None |
 | Password reset | Merged | `master`, I64, I65, M19 | None |
 | Production mail | Planned | Brevo adapter exists | Verified domain and one real send |
-| QR tickets | Planned | This file, section 5 | Schema change and staff lookup |
+| QR tickets | Dropped | This file, section 5 | None |
 | Multi-day report | Planned | This file, section 6 | Decide with the office head |
 | Audit viewer | Planned | Audit rows exist | Read-only screen |

@@ -52,7 +52,7 @@ describe('public display', () => {
 
     expect(response.text).not.toContain('Alex Reyes');
     expect(response.text).not.toContain('student1@my.cspc.edu.ph');
-    expect(response.text).not.toContain('2026-0001');
+    expect(response.text).not.toContain('D00000001');
   });
 
   it('serves the same board as JSON with only codes, counters, and counts', async () => {

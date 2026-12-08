@@ -1010,6 +1010,48 @@
   transform: translateY(-50%);
 }
 
+.footer__credit {
+  color: var(--color-ink-muted);
+  line-height: 1.55;
+}
+
+.footer__credit-org {
+  position: relative;
+  display: inline-block;
+  font-weight: 600;
+  color: var(--color-ink);
+  transition: color var(--duration-hover) var(--ease-exit);
+}
+
+.footer__credit-org::after {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background-image: linear-gradient(90deg, var(--color-navy), var(--color-gold));
+  content: '';
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--duration-panel) var(--ease-spring);
+}
+
+.footer__credit-org:hover {
+  color: var(--color-navy);
+}
+
+.footer__credit-org:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer__credit-org,
+  .footer__credit-org::after {
+    transition: none;
+  }
+}
+
 .theme-toggle {
   position: relative;
   display: none;

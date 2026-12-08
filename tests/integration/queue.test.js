@@ -63,6 +63,8 @@ describe('queue read model', () => {
     expect(response.text).not.toContain('data-called-sound');
     expect(response.text).not.toContain('data-sound-toggle');
     expect(response.text).not.toContain('aria-label="Turn off call sound"');
+    expect(response.text).not.toContain('data-call-sound-prompt');
+    expect(response.text).not.toContain('Enable sound');
     expect(response.text).not.toContain('data-call-count=');
   });
 

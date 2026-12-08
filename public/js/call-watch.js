@@ -4,7 +4,6 @@
   const POLL_MS = 10000;
   const CHIME_MS = 4000;
   const STORAGE_PREFIX = 'qampus.called.';
-  const SOUND_STORAGE_KEY = 'qampus.sound.enabled';
   const AUDIO_URL = '/audio/called.mp3';
   const DEFAULT_COUNTER = 'the counter';
 
@@ -21,8 +20,6 @@
   const counterNode = root.querySelector('[data-call-counter]');
   const openLink = root.querySelector('[data-call-open]');
   const dismissButton = root.querySelector('[data-call-dismiss]');
-  const soundPrompt = document.querySelector('[data-call-sound-prompt]');
-  const soundEnableButton = document.querySelector('[data-call-sound-enable]');
 
   if (!statusUrl || !dialog) {
     return;
@@ -36,7 +33,6 @@
   let audioBuffer = null;
   let isLoadingAudio = false;
   let chimeTimer = null;
-  let memorySoundChoice = false;
 
   function ignore() {}
 
@@ -66,47 +62,6 @@
     } catch {
       // Storage can be blocked, so the in-memory value still prevents repeats.
     }
-  }
-
-  function readSoundChoice() {
-    try {
-      return window.localStorage.getItem(SOUND_STORAGE_KEY) === 'true';
-    } catch {
-      return memorySoundChoice;
-    }
-  }
-
-  function storeSoundChoice() {
-    memorySoundChoice = true;
-    try {
-      window.localStorage.setItem(SOUND_STORAGE_KEY, 'true');
-    } catch {
-      // Storage can be blocked, so memory keeps the choice for this page.
-    }
-  }
-
-  function showSoundPrompt() {
-    if (soundPrompt) {
-      soundPrompt.hidden = false;
-    }
-  }
-
-  function hideSoundPrompt() {
-    if (soundPrompt) {
-      soundPrompt.hidden = true;
-    }
-  }
-
-  function syncSoundPrompt() {
-    if (!soundPrompt || !audioContext) {
-      return;
-    }
-    // A stored choice survives reload even while the new context is suspended.
-    if (readSoundChoice() || audioContext.state === 'running') {
-      hideSoundPrompt();
-      return;
-    }
-    showSoundPrompt();
   }
 
   function normalizeTicket(ticket) {
@@ -223,7 +178,6 @@
       audioContext = null;
       return null;
     }
-    audioContext.addEventListener('statechange', syncSoundPrompt);
     return audioContext;
   }
 
@@ -243,50 +197,34 @@
     return Promise.resolve();
   }
 
-  async function unlockAudio(playOnce) {
+  function unlockAudio() {
     if (!createAudioContext()) {
-      return;
+      return Promise.resolve();
     }
-    await resumeAudioContext();
-    await loadAudio();
-    syncSoundPrompt();
-    if (!audioContext || audioContext.state !== 'running') {
-      return;
-    }
-    if (playOnce) {
-      playChime();
-    }
-    maybeStartChime();
+    return resumeAudioContext()
+      .then(loadAudio)
+      .then(function () {
+        if (!audioContext || audioContext.state !== 'running') {
+          return;
+        }
+        if (chimeTimer === null) {
+          maybeStartChime();
+        }
+      })
+      .catch(ignore);
   }
 
-  function handleUnlockGesture(event) {
-    const target = event && event.target;
-    if (soundEnableButton && target && typeof target.closest === 'function' && target.closest('[data-call-sound-enable]')) {
-      return;
-    }
-    document.removeEventListener('pointerdown', handleUnlockGesture);
-    document.removeEventListener('keydown', handleUnlockGesture);
-    unlockAudio(false).catch(ignore);
-  }
-
-  function handleSoundEnable() {
-    document.removeEventListener('pointerdown', handleUnlockGesture);
-    document.removeEventListener('keydown', handleUnlockGesture);
-    if (!readSoundChoice()) {
-      storeSoundChoice();
-    }
-    unlockAudio(true).catch(ignore);
+  function handleUnlockGesture() {
+    unlockAudio().catch(ignore);
   }
 
   function primeAudio() {
     if (!createAudioContext()) {
       return;
     }
-    syncSoundPrompt();
     loadAudio().catch(ignore);
     resumeAudioContext()
       .then(function () {
-        syncSoundPrompt();
         maybeStartChime();
       })
       .catch(ignore);
@@ -416,16 +354,14 @@
     }
   }
 
+  // The listeners stay for the whole page life: a tab switch can suspend the
+  // context, and the next tap has to resume it without asking again.
   document.addEventListener('pointerdown', handleUnlockGesture);
   document.addEventListener('keydown', handleUnlockGesture);
   dialog.addEventListener('close', handleDialogClose);
 
   if (dismissButton) {
     dismissButton.addEventListener('click', closeDialog);
-  }
-
-  if (soundEnableButton) {
-    soundEnableButton.addEventListener('click', handleSoundEnable);
   }
 
   dialog.addEventListener('click', function (event) {
@@ -439,6 +375,7 @@
       stopPolling();
       return;
     }
+    resumeAudioContext().catch(ignore);
     poll().catch(ignore);
   });
 

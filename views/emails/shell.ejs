@@ -4,38 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <meta name="x-apple-disable-message-reformatting">
   <title>Qampus</title>
   <style>
-    .qampus-code {
-      font-size: 44px;
-      letter-spacing: 0.14em;
-    }
-    @media only screen and (max-width: 360px) {
+    @media only screen and (min-width: 520px) {
+      .qampus-pad {
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+      }
       .qampus-code {
-        font-size: 36px;
+        font-size: 44px !important;
       }
     }
   </style>
 </head>
 <body style="margin:0;padding:0;background:#F7F4EC;color:#172033;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;"><%= preheader %></div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F7F4EC;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;"><%= preheader %></div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F7F4EC" style="border-collapse:collapse;background:#F7F4EC;">
     <tr>
-      <td align="center" style="padding:32px 16px;">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FDFBF4;border-top:2px solid #B7791F;border-radius:4px;">
+      <td align="center" bgcolor="#F7F4EC" style="padding:24px 12px;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FDFBF4" style="border-collapse:collapse;width:100%;max-width:600px;background:#FDFBF4;border-top:2px solid #B7791F;border-radius:4px;">
           <tr>
-            <td style="padding:28px 32px 4px;">
-              <p style="margin:0;font-size:14px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#002A7A;">Qampus</p>
+            <td class="qampus-pad" style="padding:24px 16px 18px;border-bottom:1px solid #B7791F;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                <tr>
+                  <td valign="middle" style="padding:0 14px 0 0;">
+                    <img src="<%= publicBaseUrl %>/images/cspc/seal-180.png" alt="CSPC seal" width="60" height="60" style="display:block;width:60px;height:60px;border:0;outline:none;text-decoration:none;font-size:11px;line-height:1.2;color:#5B6472;">
+                  </td>
+                  <td valign="middle">
+                    <p style="margin:0;font-size:15px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#002A7A;">Qampus</p>
+                    <p style="margin:3px 0 0;font-size:12px;letter-spacing:0.02em;color:#5B6472;">CCIT Service Desk</p>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
-            <td style="padding:12px 32px 32px;font-size:17px;line-height:1.55;color:#172033;">
+            <td class="qampus-pad" style="padding:22px 16px 26px;font-size:17px;line-height:1.55;color:#172033;">
               <%- content %>
             </td>
           </tr>
           <tr>
-            <td style="padding:0 32px 24px;font-size:12px;line-height:1.5;color:#5B6472;">
-              Qampus service desk. This message was sent because of an account action.
+            <td class="qampus-pad" style="padding:16px 16px 22px;border-top:1px solid #DDD5C4;font-size:12px;line-height:1.5;color:#5B6472;">
+              Qampus, CCIT Service Desk, Camarines Sur Polytechnic Colleges.<br>
+              This message was sent because of an account action.
             </td>
           </tr>
         </table>
