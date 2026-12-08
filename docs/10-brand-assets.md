@@ -29,7 +29,10 @@ The seal reads **1983**. The seal page prose says 1985. Do not alter the year or
 | File | Size | Use |
 | --- | --- | --- |
 | `public/images/cspc/seal.png` | 120x125, 24 KB | Header mark at 32px and favicon. Downscaled from the official 500x519 raster without cropping. |
-| `public/images/cspc/campus-globe.jpg` | 2560x1711, 315 KB | Landing campus band, full width under a navy scrim with an inverse display action. Served only by the home page. |
+| `public/images/cspc/campus-globe-960.webp` | 960x642, 26 KB | Landing campus band, smallest `srcset` step. |
+| `public/images/cspc/campus-globe-1440.webp` | 1440x962, 48 KB | Landing campus band at 1440 px. |
+| `public/images/cspc/campus-globe-1920.webp` | 1920x1283, 74 KB | Landing campus band at 1920 px. |
+| `public/images/cspc/campus-globe-2560.webp` | 2560x1711, 115 KB | Landing campus band at 2x desktop. Original JPEG kept as the source, not served. |
 | `public/audio/called.mp3` | 1.25 s, 16 KB | Call alert on the student ticket page. Two chimes, mono 44.1 kHz at 96 kbps. |
 
 The header uses the seal at 32px with the text `Qampus`. The favicon now points at the same file; the old custom SVG favicon was removed. `called.mp3` is BigSoundBank sound 2066, "Notification, LaSoLisa #4" by Joseph SARDIN, https://bigsoundbank.com/lasolisa-4-s2066.html, released CC0 (public domain, no attribution required). The chime repeats after 450 ms and is levelled to -15 LUFS; it is served from `public/`, never hotlinked.

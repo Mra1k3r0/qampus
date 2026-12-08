@@ -53,6 +53,12 @@ Plan:
   band, so it is no longer a removal candidate. Recompress it to WebP or AVIF
   and keep the delivered file under 200 KiB instead.
 
+Done for the campus band: four WebP steps (960, 1440, 1920, 2560) at 26, 48,
+74, and 115 KB, selected by `srcset` with `sizes="100vw"`. A 412 px viewport
+fetches the 960 file. The 2560 step is 115 KB, under the 200 KiB ceiling. The
+manifest PNG icons still stand; converting them to WebP is untested on install
+prompts and not worth the risk before the demo.
+
 The estimated 8 KiB saving is modest, but the change is isolated and easy to
 measure.
 
