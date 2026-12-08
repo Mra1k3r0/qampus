@@ -37,7 +37,7 @@ as evidence of working code.
 | Footer credit and touch feedback | `79c138a` | Merged, PR #13 |
 | Demo reset and call-next safety | `2d4b2b5` | Merged, PR #14 |
 
-`master` and `origin/master` are `2d4b2b5`. Every Round 2 PR used a merge commit,
+`master` carries these merges. Every Round 2 PR used a merge commit,
 none were squashed. The live process still runs `7eadca0` until the deploy in
 `08-deployment.md`.
 
