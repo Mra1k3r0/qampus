@@ -12,8 +12,9 @@ as evidence of working code.
   masked names, and CSV and JSON export are all on `master`.
 - Production mail is not proven yet: no real Brevo send, no SPF, DKIM, or DMARC
   records.
-- QR check-in is still out of scope and is the next feature.
-- The full suite is 284 tests; the auth manual pass is recorded in
+- QR check-in is not planned. The desk types the ticket code, and the office
+  does not issue a paper ticket to scan.
+- The full suite is 286 tests; the auth manual pass is recorded in
   `docs/evidence/auth/manual-pass.md`.
 
 ## 2. What is on master
@@ -61,10 +62,10 @@ Nothing is pushed yet; `master` is 8 commits ahead of `origin/master`.
 
 ## 5. QR tickets
 
-Planned in `14-qr-ticket-plan.md`. A student shows a signed QR on the ticket
-page, staff scan or type the token, and manual code entry stays. The earlier
-hash-at-rest idea is replaced there because a hash cannot rebuild the QR on
-every view.
+Dropped. The office does not hand out a paper ticket at a counter, so a scan
+adds a step to a flow that already works: the student reads the code and the
+desk types it. A second channel would need a scanner, a camera, a token, and
+its own failure modes for no measured gain. Manual code entry stays.
 
 ## 6. Backlog from earlier suggestions
 
@@ -87,9 +88,8 @@ every view.
 2. Push `master` and open a PR for the peer review the repo rules require.
 3. Verify production mail on a real domain, sending to Gmail and Outlook, and
    record SPF, DKIM, and DMARC.
-4. Add the QR token and the staff lookup.
-5. Add multi-day reporting and the audit viewer.
-6. Close the quality gates.
+4. Add multi-day reporting and the audit viewer.
+5. Close the quality gates.
 
 Every step ends with `npm run lint`, `npm test`, `npm run demo:verify`, and one
 manual check recorded in `09b-evidence-and-gaps.md`.
@@ -103,7 +103,6 @@ The email and student number decisions are worked through in
 - Is Brevo branding acceptable for a school deployment?
 - Any email with proof, or only `my.cspc.edu.ph`?
 - Who validates the student number format?
-- QR at the desk, on the student phone, or both?
 - What retention window applies to finished tickets and auth challenges?
 - Does the office head need a multi-day report in Round 2?
 
@@ -115,6 +114,6 @@ The email and student number decisions are worked through in
 | Email verification | Merged | `master`, I62, I63, I66, M19 | None |
 | Password reset | Merged | `master`, I64, I65, M19 | None |
 | Production mail | Planned | Brevo adapter exists | Verified domain and one real send |
-| QR tickets | Planned | `14-qr-ticket-plan.md` | QR route and staff lookup |
+| QR tickets | Dropped | This file, section 5 | None |
 | Multi-day report | Planned | This file, section 6 | Decide with the office head |
 | Audit viewer | Planned | Audit rows exist | Read-only screen |
