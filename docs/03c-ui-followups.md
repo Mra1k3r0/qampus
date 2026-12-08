@@ -90,10 +90,18 @@ Join, leave, call next, start, serve, no-show, recall, public display, and admin
 
 ## Called-ticket alert
 
-- The call chime unlocks on the first pointer or key press on the page. There
-  is no enable prompt or toggle; the listener stays attached so a suspended
-  context resumes on the next tap after a tab switch. A fresh page load needs
-  one interaction again, which the browser autoplay rule requires.
+- The call chime unlocks on the first pointer or key press on the page. The same
+  gesture asks for notification permission once when the browser has not
+  answered yet; the answer lives in the browser, not in localStorage. The
+  listener stays attached so a suspended audio context resumes on the next tap
+  after a tab switch. A fresh page load needs one interaction again for audio,
+  which the browser autoplay rule requires.
+- When the tab is hidden and permission is granted, a call or recall raises a
+  system notification tagged per ticket, so a recall replaces the same
+  notification instead of stacking. Clicking it opens the ticket. The service
+  worker at `/sw.js` only handles the click and never caches or intercepts a
+  request. A hidden tab polls every 20 seconds; browsers may stretch that to
+  about a minute.
 - The in-page call banner uses the navy fill, a gold signal rule, and a bell icon, so a called ticket reads as an alert rather than a quiet note.
 - The call dialog is a native `alertdialog` with a gold top rule, an 8 px panel radius, and a bell badge. It opens when the page loads with a called ticket, and again only when the call count rises. It does not reopen for the same count.
 - Without JavaScript the banner still carries the call; the dialog stays hidden and no chime plays.

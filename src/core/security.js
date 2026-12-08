@@ -29,6 +29,7 @@ const PERMISSIONS_POLICY = [
   'gyroscope=()',
   'magnetometer=()',
   'microphone=()',
+  'notifications=(self)',
   'payment=()',
   'usb=()',
 ].join(', ');
@@ -90,6 +91,7 @@ function createHelmet() {
         ],
         'style-src': ["'self'"],
         'img-src': ["'self'", 'data:'],
+        'worker-src': ["'self'"],
         'font-src': ["'self'"],
         'connect-src': ["'self'", 'https://cloudflareinsights.com'],
         'frame-src': ['https://challenges.cloudflare.com'],

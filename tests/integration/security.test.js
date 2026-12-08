@@ -72,6 +72,7 @@ describe('security', () => {
     expect(response.status).toBe(200);
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com");
+    expect(csp).toContain("worker-src 'self'");
     expect(csp).toContain("require-trusted-types-for 'script'");
     expect(csp).toContain('trusted-types qampus-html');
     expect(response.headers['strict-transport-security']).toContain('preload');
@@ -88,12 +89,22 @@ describe('security', () => {
     expect(policy).toContain('autoplay=(self)');
     expect(policy).toContain('camera=()');
     expect(policy).toContain('microphone=()');
+    expect(policy).toContain('notifications=(self)');
     expect(policy).toContain('geolocation=()');
     expect(policy).toContain('payment=()');
     expect(policy).not.toContain('autoplay=()');
     expect(policy).not.toContain('*');
     expect(response.headers['strict-transport-security'])
       .toBe('max-age=63072000; includeSubDomains; preload');
+  });
+
+  it('serves the notification service worker without caching it', async () => {
+    const response = await request(app).get('/sw.js');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('javascript');
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.text).toContain('notificationclick');
   });
 
   it('allows only the hashed inline theme bootstrap in script-src', async () => {
