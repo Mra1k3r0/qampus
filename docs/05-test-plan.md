@@ -67,6 +67,7 @@ I01 to I66 are in `05b-integration-tests.md`.
 | M16 | Double click join | Rapid double click creates one ticket and one confirmation |
 | M17 | Daily log download | The CSV opens in a spreadsheet and the JSON parses in a viewer with one entry per finished ticket, Manila or ISO 8601 times, and human status labels; a student has no link and gets 403 |
 | M18 | History and log at 320 px | Recent tickets and today's log stack as lists with no horizontal scroll, and the CSV and JSON links keep 44 px targets |
+| M19 | Email verification and reset | Register sends an 8-digit code to the Ethereal preview; the code verifies the account and lands on `/login?verified=1` with "Email confirmed"; forgot password shows the same generic sent page for a known address; the reset code opens the new-password form, the change lands on `/login?reset=1`, the old password fails with the generic error, the new password signs in, and every screen stays a single narrow column at 320 px |
 ## 6. Defect Log Template
 | ID | Severity | Steps | Expected | Actual | Evidence | Owner | Status |
 |----|----------|-------|----------|--------|----------|-------|--------|
