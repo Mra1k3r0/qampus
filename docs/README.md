@@ -63,6 +63,7 @@ docs/
   11c2-render-and-runtime.md       PERF-03, 05, 06, 08
   11d-remediation-plan.md          ordered fixes, acceptance tests, commands
   12-deployment-review.md          live checks, risks before submission, verdict
+  13-round2-plan.md                auth, mail, QR, and backlog tracker, planned items
   evidence/                        screenshots and command output, not prose
 ```
 
