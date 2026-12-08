@@ -180,6 +180,20 @@ function findOldestWaitingForService(db, { serviceId, date }) {
   return mapTicket(row);
 }
 
+function findDeskTicketForService(db, { serviceId, date }) {
+  const row = db
+    .prepare(
+      `SELECT t.*
+       FROM tickets t
+       WHERE t.service_id = ? AND t.service_date = ?
+         AND t.status IN ('called', 'serving')
+       ORDER BY CASE t.status WHEN 'serving' THEN 0 ELSE 1 END, t.sequence ASC
+       LIMIT 1`,
+    )
+    .get(serviceId, date);
+  return mapTicket(row);
+}
+
 function findStaleActiveTickets(db, { beforeDate }) {
   return db
     .prepare(
@@ -272,6 +286,7 @@ module.exports = {
   insertTicket,
   findTicketById,
   findOldestWaitingForService,
+  findDeskTicketForService,
   findStaleActiveTickets,
   expireTicket,
   findCounterForService,

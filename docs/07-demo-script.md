@@ -14,7 +14,7 @@ Passwords are demo-only, are not reused anywhere, and are rotated after the show
 
 ## 2. Pre-demo checklist, T-30 minutes
 
-1. Run `npm run demo:reset` and `npm run demo:verify`. Confirm 4 services, 6 demo students, 6 waiting tickets, and every demo account verified. Outside 08:00-16:30 Manila time, start the server with `QUEUE_ENFORCE_HOURS=false` or the join buttons will refuse: the join cutoff is 30 minutes before the 17:00 close.
+1. Stop the server (Ctrl-C), then run `npm run demo:reset` and `npm run demo:verify`. Confirm 4 services, 6 demo students, 6 waiting tickets, and every demo account verified. Start the server with `QUEUE_ENFORCE_HOURS=false` when the demo is outside 08:00-16:30 Manila time, or the join buttons will refuse: the join cutoff is 30 minutes before the 17:00 close. Windows cannot delete the database while it is open, so the reset must run before the server starts.
 2. Run `npm test`. Keep the passing output in a terminal tab. In development, account mail opens an Ethereal preview URL in the server log; keep that tab ready for the verification beat.
 3. Open these tabs in order: `/display`, `/login` in a normal window, `/login` in a private window, `/rules`, the GitHub issue board, the latest merged PR, and the test output.
 4. Restart the server after any rehearsal. Auth rate limits are in memory, so a fresh process clears them; then confirm one login still works.

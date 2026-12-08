@@ -22,8 +22,18 @@ function removeDatabaseFiles() {
 
   for (const suffix of suffixes) {
     const filename = `${config.databasePath}${suffix}`;
-    if (fs.existsSync(filename)) {
+    if (!fs.existsSync(filename)) {
+      continue;
+    }
+    try {
       fs.unlinkSync(filename);
+    } catch (error) {
+      if (error.code === 'EBUSY' || error.code === 'EPERM') {
+        throw new Error(
+          'The server still has the database open. Stop it (Ctrl-C), then run npm run demo:reset.',
+        );
+      }
+      throw error;
     }
   }
 }
