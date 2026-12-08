@@ -280,6 +280,14 @@
   animation: overlay-in var(--duration-panel) var(--ease-exit);
 }
 
+/* backdrop-filter makes the header the containing block for fixed children,
+   which clipped the overlay to the header. Drop it while the drawer is open
+   so the dim covers the whole viewport. */
+body:has(.mobile-menu[open]) .site-header {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .mobile-menu.is-closing .mobile-menu__panel {
   animation: menu-out var(--duration-hover) var(--ease-exit) forwards;
   pointer-events: none;

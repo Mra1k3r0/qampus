@@ -46,7 +46,8 @@ The desktop home still needs a final pass. Check the hero, service section, step
 - The closing band is content-sized. It is not full height and its copy is not centered. It uses 32px block padding and sits flush against the footer, with no page padding below it.
 - Long descriptions use justified text from 360px up: hero lede, section ledes, and empty-state copy. Service-card blurbs and step text stay left aligned because their narrow columns create rivers and one-word lines when justified. Below 360px all body copy stays left aligned.
 - Days and hours are separate blocks everywhere: hero strip, drawer note, and footer. The hours never render inline after the days.
-- The menu is a full-height right drawer over a dimmed overlay. The close button sits in the burger slot, and the CSPC seal plus a named office note fill the panel.
+- The menu is a full-height right drawer over a dimmed overlay that covers the whole viewport, header included. The header drops its backdrop blur while the drawer is open, because the blur made the header the containing block and clipped the fixed overlay to the header. The close button sits in the burger slot, and the CSPC seal plus a named office note fill the panel.
+- On mobile, each service row pins the open or closed pill to the right edge and keeps the code on the left. From 768px up the code and pill stay stacked at the start of the cell.
 - Open and close use a short slide and fade. Reduced motion closes immediately. Focus returns to the menu button, and the page does not scroll while the drawer is open.
 - Verified at 320 by 568 and 390 by 844: no horizontal scroll, close button aligned to the burger, note visible at the panel foot.
 
