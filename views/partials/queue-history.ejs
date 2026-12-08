@@ -1,0 +1,45 @@
+<%
+  const historyTickets = Array.isArray(tickets) ? tickets : [];
+  const labels = statusLabels || {};
+  const classes = statusClasses || {};
+%>
+<% if (historyTickets.length === 0) { %>
+<div class="empty-state empty-state--inline">
+  <p class="empty-state__numeral" aria-hidden="true">0</p>
+  <h3>No finished tickets yet</h3>
+  <p>Completed, left, and missed tickets appear here after a queue ends.</p>
+</div>
+<% } else { %>
+<p class="queue-table__caption" id="history-caption"><%= historyTickets.length === 1 ? 'Last finished ticket' : 'Last ' + historyTickets.length + ' finished tickets' %></p>
+<table class="queue-table" aria-labelledby="history-caption">
+  <thead>
+    <tr>
+      <th scope="col">Ticket</th>
+      <th scope="col">Service</th>
+      <th scope="col">Status</th>
+      <th scope="col">Wait</th>
+      <th scope="col">Service time</th>
+      <th scope="col">Issued</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% historyTickets.forEach(function (ticket) { %>
+    <tr>
+      <th scope="row" data-label="Ticket">
+        <a class="queue-table__code" href="/queue/tickets/<%= ticket.id %>"><%= ticket.code %></a>
+      </th>
+      <td data-label="Service"><%= ticket.serviceName %></td>
+      <td data-label="Status">
+        <p class="pill pill--<%= classes[ticket.status] || 'left' %>">
+          <span class="pill__dot" aria-hidden="true"></span>
+          <%= labels[ticket.status] || ticket.status %>
+        </p>
+      </td>
+      <td data-label="Wait"><%= ticket.waitMinutes === null ? '-' : ticket.waitMinutes + ' min' %></td>
+      <td data-label="Service time"><%= ticket.serviceMinutes === null ? '-' : ticket.serviceMinutes + ' min' %></td>
+      <td data-label="Issued"><time datetime="<%= ticket.createdAt %>"><%= ticket.issuedLabel %></time></td>
+    </tr>
+    <% }); %>
+  </tbody>
+</table>
+<% } %>

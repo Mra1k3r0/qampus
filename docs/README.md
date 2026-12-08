@@ -43,13 +43,15 @@ docs/
   03b-responsive.md                320px to 3840px contract, tables, touch
   03c-ui-followups.md              landed UI decisions and open issues
   04-sdlc-plan.md                  ranked phases, lanes, gates, risks
-  05-test-plan.md                  unit, integration, manual, drill matrices
+  05-test-plan.md                  test strategy, unit, manual, drill matrices
+  05b-integration-tests.md         I01 to I60, the HTTP and database matrix
   06-git-and-ai.md                 branching, commits, PRs, review, licence, AI log
   07-demo-script.md                run of show, accounts, fallbacks, Q&A
   08-deployment.md                 hosting options, env vars, local LAN, rollback
   08a-pterodactyl-tunnel.md        the live host: Pterodactyl, cloudflared, DNS
   08b-local-lan-fallback.md        offline LAN runbook, development-mode exception
-  09-traceability.md               requirement to code to test to evidence
+  09-traceability.md               requirement to code to test
+  09b-evidence-and-gaps.md         security checklist, evidence index, gaps, sign-off
   10-brand-assets.md               CSPC seal and photo sources, usage rules
   11-security-perf-audit.md        audit index, finding table, verified controls
   11a-security-findings.md         SEC-01 to SEC-08
@@ -74,7 +76,7 @@ For a teammate starting code:
 1. `04-sdlc-plan.md` sections 2 to 5. Know the phase order and your lane.
 2. `02-architecture.md` sections 2 to 8. Know the module layout, schema, and request flow.
 3. `01-requirements.md` sections 4 to 6. Know the requirement ids you are implementing.
-4. `05-test-plan.md` sections 3 and 4. Know the test ids that must pass.
+4. `05-test-plan.md` sections 3 and 4, plus `05b-integration-tests.md`. Know the test ids that must pass.
 5. `03-ui-design.md` and `03b-responsive.md` before writing a template.
 
 For the evaluator:
@@ -140,5 +142,5 @@ minimum set is `PORT`, `NODE_ENV`, `SESSION_SECRET`, `DATABASE_PATH`, and
 
 The documents describe built behavior and open findings. They are not proof that
 the application works. Proof is a passing command, a screenshot, or a deployed
-URL, recorded in `09-traceability.md` section 10. If something is not built, say
+URL, recorded in `09b-evidence-and-gaps.md` section 10. If something is not built, say
 so in the showcase and list it under future work.

@@ -153,3 +153,156 @@ describe('staff console', () => {
     expect(response.status).toBe(403);
   });
 });
+
+describe('staff daily log', () => {
+  let db;
+  let app;
+  let cleanup;
+
+  beforeAll(() => {
+    const testDb = createTestDatabase({ includeTickets: true });
+    db = testDb.db;
+    cleanup = testDb.cleanup;
+    app = createTestApp(db).app;
+
+    const served = db.prepare('SELECT created_at FROM tickets WHERE id = ?').get(1);
+    const servedAt = (minutes) => new Date(Date.parse(served.created_at) + minutes * 60000).toISOString();
+    db.prepare(
+      `UPDATE tickets
+       SET status = 'served', called_at = ?, started_at = ?, ended_at = ?, updated_at = ?
+       WHERE id = ?`,
+    ).run(servedAt(12), servedAt(13), servedAt(33), servedAt(33), 1);
+
+    const missed = db.prepare('SELECT created_at FROM tickets WHERE id = ?').get(2);
+    const missedAt = (minutes) => new Date(Date.parse(missed.created_at) + minutes * 60000).toISOString();
+    db.prepare(
+      `UPDATE tickets
+       SET status = 'no_show', called_at = ?, started_at = NULL, ended_at = ?, updated_at = ?
+       WHERE id = ?`,
+    ).run(missedAt(5), missedAt(6), missedAt(6), 2);
+  });
+
+  afterAll(() => {
+    cleanup();
+  });
+
+  async function login(agent, email) {
+    const token = await getCsrf(agent, '/login');
+    return agent.post('/login').type('form').send({ email, password: DEMO_PASSWORD, _csrf: token });
+  }
+
+  it('lists served and no-show tickets with wait and service time', async () => {
+    const agent = request.agent(app);
+    await login(agent, 'staff@my.cspc.edu.ph');
+
+    const response = await agent.get('/staff/queue');
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('Finished tickets');
+    expect(response.text).toContain('2 finished today: 1 served, 1 no-show, 0 left.');
+    expect(response.text).toContain('REG-001');
+    expect(response.text).toContain('CSH-001');
+    expect(response.text).toContain('A... R...');
+    expect(response.text).toContain('B... C...');
+    expect(response.text).toContain('2026-0001');
+    expect(response.text).not.toContain('Alex Reyes');
+    expect(response.text).not.toContain('Bea Cruz');
+    expect(response.text).toContain('Completed');
+    expect(response.text).toContain('No-show');
+    expect(response.text).toContain('12 min');
+    expect(response.text).toContain('20 min');
+    expect(response.text).toContain('5 min');
+  });
+
+  it('shows an empty log before any ticket finishes', async () => {
+    const testDb = createTestDatabase({ includeTickets: true });
+    try {
+      const freshApp = createTestApp(testDb.db).app;
+      const agent = request.agent(freshApp);
+      const token = await getCsrf(agent, '/login');
+      await agent.post('/login').type('form').send({
+        email: 'staff@my.cspc.edu.ph',
+        password: DEMO_PASSWORD,
+        _csrf: token,
+      });
+
+      const response = await agent.get('/staff/queue');
+
+      expect(response.status).toBe(200);
+      expect(response.text).toContain('No tickets finished yet');
+    } finally {
+      testDb.cleanup();
+    }
+  });
+
+  it('downloads the finished tickets as a CSV attachment', async () => {
+    const agent = request.agent(app);
+    await login(agent, 'staff@my.cspc.edu.ph');
+
+    const response = await agent.get('/staff/queue/export.csv');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('text/csv');
+    expect(response.headers['content-disposition']).toMatch(
+      /^attachment; filename="qampus-log-\d{4}-\d{2}-\d{2}\.csv"$/,
+    );
+
+    const lines = response.text.split('\r\n');
+    expect(lines[0]).toBe(
+      'Ticket,Student,Student no.,Service,Status,Wait (minutes),Service time (minutes),Issued (Asia/Manila),Ended (Asia/Manila)',
+    );
+    expect(lines[1]).toContain('REG-001,A... R...,2026-0001,Registrar,Completed,12,20,');
+    expect(lines[2]).toContain('CSH-001,B... C...,2026-0002,Cashier,No-show,5,,');
+    expect(response.text).not.toContain('Alex Reyes');
+    expect(lines[1]).toContain('"');
+  });
+
+  it('lists the newest finished ticket first in the download', async () => {
+    const agent = request.agent(app);
+    await login(agent, 'staff@my.cspc.edu.ph');
+
+    const response = await agent.get('/staff/queue/export.csv');
+
+    expect(response.text.indexOf('REG-001')).toBeLessThan(response.text.indexOf('CSH-001'));
+  });
+
+  it('returns 403 when a student downloads the daily log', async () => {
+    const agent = request.agent(app);
+    await login(agent, 'student1@my.cspc.edu.ph');
+
+    const response = await agent.get('/staff/queue/export.csv');
+
+    expect(response.status).toBe(403);
+  });
+
+  it('lets an admin download the daily log', async () => {
+    const agent = request.agent(app);
+    await login(agent, 'admin@my.cspc.edu.ph');
+
+    const response = await agent.get('/staff/queue/export.csv');
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('Ticket,Student,Student no.,Service,Status');
+  });
+
+  it('downloads a header-only file when nothing has finished', async () => {
+    const testDb = createTestDatabase({ includeTickets: true });
+    try {
+      const freshApp = createTestApp(testDb.db).app;
+      const agent = request.agent(freshApp);
+      const token = await getCsrf(agent, '/login');
+      await agent.post('/login').type('form').send({
+        email: 'staff@my.cspc.edu.ph',
+        password: DEMO_PASSWORD,
+        _csrf: token,
+      });
+
+      const response = await agent.get('/staff/queue/export.csv');
+
+      expect(response.status).toBe(200);
+      expect(response.text.trim().split('\r\n')).toHaveLength(1);
+    } finally {
+      testDb.cleanup();
+    }
+  });
+});

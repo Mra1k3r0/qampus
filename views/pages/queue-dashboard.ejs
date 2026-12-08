@@ -222,4 +222,17 @@
       <% } %>
     </section>
   </div>
+
+  <section class="section" aria-labelledby="history-title">
+    <div class="section__head">
+      <p class="eyebrow">Recent</p>
+      <h2 id="history-title">Your recent tickets</h2>
+      <p class="section__lede">Finished tickets from your last visits, newest first.</p>
+    </div>
+    <%- include('../partials/queue-history', {
+      tickets: recentTickets,
+      statusLabels: statusLabels,
+      statusClasses: statusClasses,
+    }) %>
+  </section>
 </div>

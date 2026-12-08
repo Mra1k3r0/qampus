@@ -2,8 +2,14 @@ const createError = require('http-errors');
 const config = require('../../config');
 const queueRepository = require('./queue.repository');
 const ticketsService = require('../tickets/tickets.service');
-const { manilaNowParts, nowIso, serviceDate, serviceDateLabel } = require('../../core/time');
-const { estimateWaitMinutes, toServiceView, toTicketView } = require('../tickets/tickets.rules');
+const { manilaNowParts, nowIso, serviceDate, serviceDateLabel, dateTimeLabel } = require('../../core/time');
+const { maskFullName } = require('../../core/privacy');
+const {
+  estimateWaitMinutes,
+  statusLabel,
+  toServiceView,
+  toTicketView,
+} = require('../tickets/tickets.rules');
 
 function nowContext() {
   const now = nowIso();
@@ -34,6 +40,37 @@ function withWait(tickets, now = nowIso()) {
       }),
     };
   });
+}
+
+const MINUTE_MS = 60 * 1000;
+
+function minutesBetween(startIso, endIso) {
+  if (!startIso || !endIso) {
+    return null;
+  }
+  const start = Date.parse(startIso);
+  const end = Date.parse(endIso);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
+    return null;
+  }
+  return Math.round((end - start) / MINUTE_MS);
+}
+
+function toHistoryView(ticket) {
+  return {
+    ...ticket,
+    issuedLabel: dateTimeLabel(ticket.createdAt),
+    endedLabel: ticket.endedAt ? dateTimeLabel(ticket.endedAt) : null,
+    waitMinutes: minutesBetween(ticket.createdAt, ticket.calledAt),
+    serviceMinutes: minutesBetween(ticket.startedAt, ticket.endedAt),
+  };
+}
+
+function toLogView(ticket) {
+  return {
+    ...toHistoryView(ticket),
+    studentLabel: maskFullName(ticket.studentName) || 'Removed',
+  };
 }
 
 function listServices(db) {
@@ -77,6 +114,9 @@ function getStudentDashboard(db, userId, date = serviceDate()) {
 
   return {
     tickets,
+    recentTickets: queueRepository
+      .listFinishedTicketsForUser(db, { userId })
+      .map(toHistoryView),
     services,
     todayLabel: serviceDateLabel(),
     openCount,
@@ -142,12 +182,23 @@ function getServiceDetail(db, { userId, serviceId, date = serviceDate() }) {
 function getStaffConsole(db, date = serviceDate()) {
   const tickets = withWait(queueRepository.listActiveTicketsForDate(db, date))
     .map((ticket) => toTicketView(ticket));
+  const logTickets = queueRepository
+    .listFinishedTicketsForDate(db, date)
+    .map(toLogView);
   const services = queueRepository.listServicesWithStatus(db, date)
     .map((service) => toServiceView(service));
   const counts = queueRepository.countTicketsByStatus(db, date);
 
   return {
     tickets,
+    logTickets,
+    logSummary: {
+      total: logTickets.length,
+      served: counts.served || 0,
+      noShow: counts.no_show || 0,
+      left: counts.left || 0,
+      expired: counts.expired || 0,
+    },
     services,
     counts: {
       waiting: counts.waiting || 0,
@@ -156,7 +207,43 @@ function getStaffConsole(db, date = serviceDate()) {
     },
     todayLabel: serviceDateLabel(),
     hasTickets: tickets.length > 0,
+    hasLogTickets: logTickets.length > 0,
     hasServices: services.length > 0,
+  };
+}
+
+const LOG_EXPORT_HEADERS = Object.freeze([
+  'Ticket',
+  'Student',
+  'Student no.',
+  'Service',
+  'Status',
+  'Wait (minutes)',
+  'Service time (minutes)',
+  'Issued (Asia/Manila)',
+  'Ended (Asia/Manila)',
+]);
+
+function toLogExportRow(ticket) {
+  return [
+    ticket.code,
+    ticket.studentLabel,
+    ticket.studentNo || '',
+    ticket.serviceName,
+    statusLabel(ticket.status),
+    ticket.waitMinutes === null ? '' : ticket.waitMinutes,
+    ticket.serviceMinutes === null ? '' : ticket.serviceMinutes,
+    ticket.issuedLabel,
+    ticket.endedLabel,
+  ];
+}
+
+function getDailyLogExport(db, date = serviceDate()) {
+  const tickets = queueRepository.listFinishedTicketsForDate(db, date).map(toLogView);
+
+  return {
+    filename: `qampus-log-${date}.csv`,
+    rows: [LOG_EXPORT_HEADERS, ...tickets.map(toLogExportRow)],
   };
 }
 
@@ -183,5 +270,6 @@ module.exports = {
   getStudentCallStatus,
   getServiceDetail,
   getStaffConsole,
+  getDailyLogExport,
   getDisplayBoard,
 };

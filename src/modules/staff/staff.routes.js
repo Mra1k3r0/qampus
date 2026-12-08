@@ -3,6 +3,7 @@ const queueService = require('../queue/queue.service');
 const ticketsService = require('../tickets/tickets.service');
 const { validateParams } = require('../../core/validation');
 const { setFlash } = require('../../core/context');
+const { toCsv } = require('../../core/csv');
 const { ticketParamsSchema, serviceParamsSchema } = require('../tickets/tickets.schemas');
 
 function createStaffRouter({ db, security }) {
@@ -14,12 +15,24 @@ function createStaffRouter({ db, security }) {
     res.render('pages/staff-queue', {
       title: 'Staff queue',
       tickets: queue.tickets,
+      logTickets: queue.logTickets,
+      logSummary: queue.logSummary,
       services: queue.services,
       counts: queue.counts,
       todayLabel: queue.todayLabel,
       hasTickets: queue.hasTickets,
+      hasLogTickets: queue.hasLogTickets,
       hasServices: queue.hasServices,
     });
+  });
+
+  router.get('/staff/queue/export.csv', security.requireRole('staff', 'admin'), (_req, res) => {
+    const report = queueService.getDailyLogExport(db);
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${report.filename}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(toCsv(report.rows));
   });
 
   router.post(

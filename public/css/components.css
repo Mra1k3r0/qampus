@@ -1881,6 +1881,7 @@ html.is-reveal-ready .steps-band.is-revealed .step:nth-child(3) {
 }
 
 .queue-table__caption {
+  margin-top: var(--space-3);
   margin-bottom: var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--text-meta);

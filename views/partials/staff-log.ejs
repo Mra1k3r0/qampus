@@ -1,0 +1,59 @@
+<%
+  const logList = Array.isArray(tickets) ? tickets : [];
+  const logCounts = summary || { total: 0, served: 0, noShow: 0, left: 0, expired: 0 };
+  const labels = statusLabels || {};
+  const classes = statusClasses || {};
+  const summaryParts = [
+    logCounts.served + ' served',
+    logCounts.noShow + ' no-show',
+    logCounts.left + ' left',
+  ];
+  if (logCounts.expired > 0) {
+    summaryParts.push(logCounts.expired + ' expired');
+  }
+%>
+<% if (logList.length === 0) { %>
+<div class="empty-state empty-state--inline">
+  <p class="empty-state__numeral" aria-hidden="true">0</p>
+  <h3>No tickets finished yet</h3>
+  <p>Served, left, and no-show tickets appear here as the day goes on.</p>
+</div>
+<% } else { %>
+<p class="section__lede"><%= logCounts.total %> finished today: <%= summaryParts.join(', ') %>.</p>
+<p class="queue-table__caption" id="log-caption">Today's finished tickets</p>
+<table class="queue-table" aria-labelledby="log-caption">
+  <thead>
+    <tr>
+      <th scope="col">Ticket</th>
+      <th scope="col">Student</th>
+      <th scope="col">Student no.</th>
+      <th scope="col">Service</th>
+      <th scope="col">Status</th>
+      <th scope="col">Wait</th>
+      <th scope="col">Service time</th>
+      <th scope="col">Ended</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% logList.forEach(function (ticket) { %>
+    <tr>
+      <th scope="row" data-label="Ticket">
+        <a class="queue-table__code" href="/staff/tickets/<%= ticket.id %>"><%= ticket.code %></a>
+      </th>
+      <td data-label="Student"><%= ticket.studentLabel %></td>
+      <td data-label="Student no."><span class="mono"><%= ticket.studentNo || '-' %></span></td>
+      <td data-label="Service"><%= ticket.serviceName %></td>
+      <td data-label="Status">
+        <p class="pill pill--<%= classes[ticket.status] || 'left' %>">
+          <span class="pill__dot" aria-hidden="true"></span>
+          <%= labels[ticket.status] || ticket.status %>
+        </p>
+      </td>
+      <td data-label="Wait"><%= ticket.waitMinutes === null ? '-' : ticket.waitMinutes + ' min' %></td>
+      <td data-label="Service time"><%= ticket.serviceMinutes === null ? '-' : ticket.serviceMinutes + ' min' %></td>
+      <td data-label="Ended"><time datetime="<%= ticket.endedAt %>"><%= ticket.endedLabel %></time></td>
+    </tr>
+    <% }); %>
+  </tbody>
+</table>
+<% } %>

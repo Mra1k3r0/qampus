@@ -1,6 +1,6 @@
 # Test and Verification Plan: Student Queueing System
 
-Stack: Express 4, EJS, better-sqlite3, express-session, bcryptjs, zod, Vitest, Supertest. Scope: FR-01 to FR-14, routes under /register, /login, /queue, /staff/queue, /admin/services, /api/display, plus SQLite constraints. Test IDs: U unit, I integration, M manual, D failure drill.
+Stack: Express 4, EJS, better-sqlite3, express-session, bcryptjs, zod, Vitest, Supertest. Scope: FR-01 to FR-16, routes under /register, /login, /queue, /staff/queue, /admin/services, /api/display, plus SQLite constraints. Test IDs: U unit, I integration, M manual, D failure drill.
 ## 1. Test Strategy
 
 Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests pin pure rules (codes, position, ETA, transitions, schemas) in milliseconds. Integration tests prove routing, sessions, CSRF, authorization, and database constraints through Supertest against the real app and a real SQLite file. Manual tests cover keyboard, screen reader, zoom, mobile width, projector, and judgment calls a DOM assertion cannot make. No browser E2E suite in this phase; Supertest plus manual covers the demo risk.
@@ -36,69 +36,12 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U16 | `src/modules/auth/auth.service.js` | Hash and verify | Hash starts `$2`, cost 12, verify true for match, false for wrong, plaintext absent |
 | U17 | `src/core/security.js` | Open redirect guard | Accepts local paths; rejects absolute, protocol-relative, backslash, and control-character paths |
 | U18 | `src/core/time.js` | Day boundary | `2026-10-20T16:30:00Z` is `2026-10-21` in Asia/Manila; `15:59Z` is `2026-10-20` |
+| U19 | `src/core/csv.js` | CSV cell escaping | A comma, quote, or newline forces quotes; a cell that opens with `=`, `+`, `-`, or `@` gains a leading quote; null renders empty; rows end with CRLF |
+| U20 | `src/core/privacy.js` | Name masking | `Steve Jobs` becomes `S... J...`; extra whitespace collapses; a single name keeps one initial; a missing name is empty |
 ## 4. Integration Test Matrix
 
-Rows marked `planned` name a test file that is not written yet. Do not cite them
-as passing evidence until the file exists and the run is recorded.
+I01 to I60 are in `05b-integration-tests.md`.
 
-| ID | File | Case | Assertion |
-|----|------|------|-----------|
-| I01 | `tests/integration/auth.test.js` | `POST /register` valid | 302 to `/login`; users row role `student`; stored hash is not plaintext |
-| I02 | `auth.test.js` | `POST /register` duplicate email | 409; register view error; user count stays 1 |
-| I03 | `auth.test.js` | `POST /register` and `POST /login` invalid payload | 400; auth summary is short and label-free; inline field errors remain; no user row |
-| I04 | `auth.test.js` | `POST /login` valid | 302 to `/queue`; `Set-Cookie` contains `cspc_queue.sid` |
-| I05 | `auth.test.js` | `POST /login` wrong password | 401; generic message; no `req.session.user` |
-| I06 | `auth.test.js` | `POST /login` unknown email | 401; same message and timing shape as I05 |
-| I07 | `auth.test.js` | `POST /logout` | 302 `/login`; next `GET /queue` redirects to login |
-| I08 | `auth.test.js` | Session persistence | Agent keeps session; `GET /queue` 200 contains student name |
-| I09 | `auth.test.js` | Student `GET /staff/queue` | 403; no queue rows rendered |
-| I10 | `auth.test.js` | Anonymous `GET /staff/queue` | 302 to `/login?next=/staff/queue` |
-| I11 | `tests/integration/queue.test.js` | Join without CSRF token | 403; no ticket created |
-| I12 | `queue.test.js` | Join with mismatched token | 403; error page; no ticket created |
-| I13 | `queue.test.js` | `POST /queue/1/join` | 302 `/queue/1`; active ticket with code, position 1 |
-| I14 | `queue.test.js` | Duplicate active join same service and day | 303 to the existing ticket with a flash; exactly one active ticket remains |
-| I15 | `queue.test.js` | Join unknown service `POST /queue/999/join` | 404; no ticket |
-| I16 | `queue.test.js` | Join inactive service | 409 `service_closed`; no ticket |
-| I17 | `queue.test.js` | Leave own waiting ticket | 302; status `left`; position list shrinks |
-| I18 | `queue.test.js` | Leave another student's ticket | 404; status unchanged; no ticket id leak |
-| I19 | `queue.test.js` | Leave called ticket | 409 `invalid_transition`; status remains `called` |
-| I20 | `tests/integration/staff.test.js` | `POST /staff/queue/1/call-next` | 303 to `/staff/queue`; oldest waiting becomes `called`; ticket page shows the code and student name |
-| I21 | `staff.test.js` | Call next on an empty window | 303 with flash "No one is waiting for that window."; no ticket mutated |
-| I22 | `staff.test.js` | Two staff agents call next concurrently | `Promise.all`; exactly one called ticket; the second request gets the empty-queue message |
-| I23 | `staff.test.js` | Start then serve a called ticket | 303 each; status `served`; redirect lands on `/staff/queue` |
-| I24 | `staff.test.js` | Mark no-show | 303; status `no_show` |
-| I25 | `staff.test.js` | Recall called ticket | 303 to the ticket page; `call_count` becomes 2 (call plus recall) |
-| I26 | `tests/integration/display.test.js` | `GET /display` and `GET /api/display` | 200 with `Cache-Control: no-store`; board shows service names; neither HTML nor JSON contains a student name, email, or student number |
-| I27 | `display.test.js` | Display unknown service | 404 JSON `{error:"service_not_found"}` |
-| I28 | `errors.test.js` (planned) | `GET /nope` | 404 renders `views/pages/404.ejs`; no stack trace |
-| I29 | `errors.test.js` (planned) | Forced handler failure | 500; generic message; stack logged server-side only |
-| I30 | `tests/integration/security.test.js` | 11 rapid `POST /login` | 429 with `Retry-After`; no credential check on 11th |
-| I31 | `security.test.js` | `GET /` headers | CSP present, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, no `X-Powered-By` |
-| I32 | `security.test.js` | Direct second active insert | Throws `SQLITE_CONSTRAINT_UNIQUE` |
-| I33 | `security.test.js` | Direct bogus status update | Throws `SQLITE_CONSTRAINT_CHECK` |
-| I34 | `security.test.js` | Ticket with unknown service id | Throws `SQLITE_CONSTRAINT_FOREIGNKEY` |
-| I35 | `staff.test.js` | Filter by service and status | 200; every row matches both filters; filter values persist in the session |
-| I36 | `queue.test.js` | Join outside the service window | 409 `service_closed`; no ticket |
-| I37 | `admin.test.js`, `admin-staff.test.js`; join, call, serve rows planned | Join, call, and serve | At least three audit rows with actor, action, before and after; no password or token |
-| I38 | `tests/integration/admin.test.js` | Staff opens `/admin/services` | 403; no form rendered |
-| I39 | `admin.test.js` | Office head updates a window | 303 to `/admin/services`; new name on the page; one `service.update` audit row |
-| I40 | `admin.test.js` | Invalid average wait | 400 re-render with the field error; no service row changed |
-| I41 | `admin.test.js` | Admin POST without CSRF token | 403; service unchanged |
-| I42 | `tests/integration/queue.test.js` | Anonymous `GET /queue` | 302 to `/login?next=/queue` |
-| I43 | `queue.test.js` | Student opens another student ticket | 404; no ticket data leaked |
-| I44 | `tests/integration/staff.test.js` | Staff opens unknown ticket id and POSTs without CSRF | 404 for `GET /staff/tickets/99999`; 403 for the tokenless POST |
-| I45 | `tests/integration/queue-policy.test.js` | Join inside the 30-minute cutoff, and a third active ticket across services | 409 `outside_window` with no ticket; 409 `active_cap` with no third ticket |
-| I46 | `queue-policy.test.js` | Second join inside the 60-second cooldown, and a join after two no-shows | 429 `cooldown` with no second ticket; 409 `no_show_block` with no ticket |
-| I47 | `display.test.js` | Anonymous `GET /display` and `GET /api/display` | 200; no session cookie; `sessions` row count unchanged |
-| I48 | `tests/integration/policy.test.js` | Anonymous and signed-in `GET /rules`; old `GET /policy` | 200 with the window, cap, cooldown, and no-show rules; no student PII; no session minted for anonymous readers; signed-in layout keeps the sign-out control; old path returns 301 to `/rules` |
-| I49 | `auth.test.js` | Each portal with a matching role, and a portal that does not match | Matching portal lands on the role home; mismatch returns the same 401 as a bad password |
-| I50 | `tests/integration/admin-staff.test.js` | Office head lists, creates, edits, resets a password, deactivates, and reactivates staff; staff and students try every route; a deactivated account signs in | 303 and an audit row per mutation, 403 for non-admins, 400 on duplicate email, 404 on admin ids, generic 401 and dead session after deactivation, password never rendered |
-| I51 | `queue.test.js` | Global call watcher markup and the alert asset | `GET /queue/tickets/1` contains one `data-call-watch` with `data-status-url`, `data-call-code`, service, counter, open, and dismiss controls, loads `/js/call-watch.js`, keeps the ticket live region with `data-ticket-status`, and has exactly one dialog outside the live region; the old `data-called-sound`, `data-sound-toggle`, and `Turn off call sound` label are absent; a staff page has no watcher or script; `GET /audio/called.mp3` returns 200 with `audio/mpeg` |
-| I52 | `queue.test.js`, `tickets.test.js` | Schedule-derived window state at 17:38, 16:45, 10:00, before 08:00, and a non-open day | At 17:38 PHT the home page, dashboard, and service page show zero open windows and a red Closed pill; at 16:45 the window is still open for display but joins are denied by the 30-minute cutoff; at 10:00 it is open; before 08:00 and on a non-open day it is closed; a manual close stays closed inside the schedule; demo mode keeps the schedule from closing the display |
-| I53 | `seo.test.js` | Public origin for sitemap, robots, canonical, and social tags | A forwarded host and protocol produce the matching absolute origin; an explicit `PUBLIC_BASE_URL` wins; a local test host stays on http; a hostile forwarded host is rejected and falls back without a redirect; rendered pages are `no-store` |
-| I54 | `seo.test.js` | Versioned asset cache policy | A versioned stylesheet and script return a long-lived immutable cache; the same paths without a version require revalidation; the home and display pages reference the versioned URLs and the right-sized seal |
-| I55 | `security.test.js` | Permissions-Policy and HSTS | `autoplay=(self)` is present for the same-origin call chime; camera, microphone, geolocation, payment, and USB stay denied; the policy has no wildcard; HSTS is `max-age=63072000; includeSubDomains; preload`; the only inline script is the hashed theme bootstrap |
-| I56 | `expiry.test.js` | Stale tickets across the Manila day boundary | Prior-day waiting, called, and serving tickets become `expired` with one system audit row each and a request id; today and served tickets stay unchanged, and today starts at sequence 1; a second run and dry-run are safe; a direct read shows Expired and transitions are rejected; the first request of a new day sweeps; migration 004 rebuilds the status CHECK and preserves rows; `node scripts/db.js expire` is the manual fallback |
 ## 5. Manual Test Matrix
 | ID | Case | Pass condition |
 |----|------|----------------|
@@ -118,6 +61,8 @@ as passing evidence until the file exists and the run is recorded.
 | M14 | Staff filters | Filter by service and status combines correctly and survives refresh |
 | M15 | Error recovery | 500 page offers safe back link; no raw SQL or stack visible |
 | M16 | Double click join | Rapid double click creates one ticket and one confirmation |
+| M17 | Daily log download | The CSV opens in a spreadsheet with one row per finished ticket, Manila timestamps, and human status labels; a student has no link and gets 403 |
+| M18 | History and log at 320 px | Recent tickets and today's log stack as lists with no horizontal scroll, and the CSV link keeps a 44 px target |
 ## 6. Defect Log Template
 | ID | Severity | Steps | Expected | Actual | Evidence | Owner | Status |
 |----|----------|-------|----------|--------|----------|-------|--------|
