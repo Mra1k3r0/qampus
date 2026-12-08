@@ -27,7 +27,7 @@ const { createDailySweep } = require('./modules/tickets/tickets.sweep');
 const { createRouter } = require('./routes');
 
 const PUBLIC_BOARD_PATHS = new Set(['/display', '/api/display']);
-const ANONYMOUS_READ_PATHS = new Set(['/', '/rules', '/policy', '/display', '/api/display']);
+const ANONYMOUS_READ_PATHS = new Set(['/', '/rules', '/policy', '/privacy', '/display', '/api/display']);
 const STATIC_CACHE_METHODS = new Set(['GET', 'HEAD']);
 const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 const REVALIDATE_CACHE = 'no-cache';
