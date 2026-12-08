@@ -97,10 +97,10 @@ function nextStaffNumber(db) {
 function createStaff(db, { fullName, email, studentNo, passwordHash, createdAt }) {
   const result = db
     .prepare(
-      `INSERT INTO users (full_name, student_no, email, password_hash, role, is_active, created_at)
-       VALUES (?, ?, ?, ?, 'staff', 1, ?)`,
+      `INSERT INTO users (full_name, student_no, email, password_hash, role, is_active, email_verified_at, created_at)
+       VALUES (?, ?, ?, ?, 'staff', 1, ?, ?)`,
     )
-    .run(fullName, studentNo, email, passwordHash, createdAt);
+    .run(fullName, studentNo, email, passwordHash, createdAt, createdAt);
 
   return findStaffById(db, result.lastInsertRowid);
 }
@@ -115,7 +115,7 @@ function updateStaff(db, { staffId, fullName, email }) {
 
 function updateStaffPassword(db, { staffId, passwordHash }) {
   db.prepare(
-    `UPDATE users SET password_hash = ? WHERE id = ? AND role = 'staff'`,
+    `UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE id = ? AND role = 'staff'`,
   ).run(passwordHash, staffId);
 }
 

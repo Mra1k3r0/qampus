@@ -150,6 +150,12 @@ describe('admin staff accounts', () => {
     expect(row.password_hash).not.toBe(password);
     expect(bcrypt.getRounds(row.password_hash)).toBe(12);
     await expect(bcrypt.compare(password, row.password_hash)).resolves.toBe(true);
+    expect(row.email_verified_at).toBeTruthy();
+
+    const newAgent = request.agent(app);
+    const signIn = await login(newAgent, 'nora.staff@my.cspc.edu.ph', password);
+    expect(signIn.status).toBe(303);
+    expect(signIn.headers.location).toBe('/staff/queue');
     expect(auditCount('staff_create', row.id)).toBe(1);
 
     const page = await agent.get('/admin/staff');
@@ -191,6 +197,9 @@ describe('admin staff accounts', () => {
     const token = await getCsrf(agent, '/admin/services');
     const staff = seededStaff();
     const password = 'ResetStaff2026!';
+    const beforeVersion = db
+      .prepare('SELECT session_version FROM users WHERE id = ?')
+      .get(staff.id).session_version;
 
     const response = await agent
       .post(`/admin/staff/${staff.id}/password`)
@@ -201,9 +210,10 @@ describe('admin staff accounts', () => {
     expect(response.headers.location).toBe('/admin/staff');
     expect(response.text).not.toContain(password);
 
-    const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(staff.id);
+    const row = db.prepare('SELECT password_hash, session_version FROM users WHERE id = ?').get(staff.id);
     await expect(bcrypt.compare(password, row.password_hash)).resolves.toBe(true);
     expect(bcrypt.getRounds(row.password_hash)).toBe(12);
+    expect(row.session_version).toBe(beforeVersion + 1);
     expect(auditCount('staff_password_reset', staff.id)).toBe(1);
 
     await agent.get('/admin/staff');

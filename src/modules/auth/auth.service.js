@@ -208,16 +208,12 @@ async function register(db, {
   return { user, isVerified: false, challengeError };
 }
 
-async function login(db, { email, password, portal, requestId }) {
+async function login(db, { email, password, requestId }) {
   const user = authRepository.findByEmail(db, email);
   const hash = user ? user.passwordHash : DUMMY_HASH;
   const passwordMatches = await verifyPassword(password, hash);
 
   if (!user || !passwordMatches || !user.isActive || !user.emailVerifiedAt) {
-    throw createError(401, 'Email or password is incorrect.');
-  }
-
-  if (portal && portal !== user.role) {
     throw createError(401, 'Email or password is incorrect.');
   }
 
