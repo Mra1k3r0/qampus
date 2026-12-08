@@ -263,8 +263,11 @@
     if (!('serviceWorker' in navigator)) {
       return Promise.resolve(null);
     }
+    const scriptUrl = typeof window.qampusTrustedScriptUrl === 'function'
+      ? window.qampusTrustedScriptUrl('/sw.js')
+      : '/sw.js';
     swRegistrationPromise = navigator.serviceWorker
-      .register('/sw.js')
+      .register(scriptUrl)
       .then(function () {
         return navigator.serviceWorker.ready;
       })
