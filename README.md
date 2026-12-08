@@ -6,6 +6,8 @@ Server-rendered queueing system for the CSPC CCIT 106 ~~midterm~~ final project.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![CI](https://github.com/freedomsociety/qampus/actions/workflows/ci.yml/badge.svg)](https://github.com/freedomsociety/qampus/actions/workflows/ci.yml)
 
+Live site: <https://qampus.site>
+
 ## Requirements
 
 - Node.js 22.12 or newer. [`package.json`](package.json) declares `engines.node`.

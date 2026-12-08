@@ -10,11 +10,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mra1k3r0/qampus.git"
+    "url": "git+https://github.com/freedomsociety/qampus.git"
   },
-  "homepage": "https://github.com/mra1k3r0/qampus#readme",
+  "homepage": "https://qampus.site",
   "bugs": {
-    "url": "https://github.com/mra1k3r0/qampus/issues"
+    "url": "https://github.com/freedomsociety/qampus/issues"
   },
   "main": "src/server.js",
   "engines": {
