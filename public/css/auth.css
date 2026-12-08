@@ -80,15 +80,43 @@
   }
 }
 
-/* Animated architectural canvas behind sign-in and account creation */
+/* Architectural mesh patches behind sign-in and account creation:
+   left top, top middle, and right bottom, so the field is not fully covered */
 body:has(.auth),
 body:has(.auth--single) {
   position: relative;
   overflow-x: hidden;
+}
+
+/* The main entrance leaves a transform behind, which would trap the fixed mesh inside the page box. Fade only, so the mesh stays anchored to the viewport. */
+body:has(.auth) .site-main,
+body:has(.auth--single) .site-main {
+  animation-name: fade-in;
+}
+
+.auth::before,
+.auth--single::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
   background-image:
     linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
+    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--color-grid-line) 50%, transparent calc(50% + 1px)),
+    linear-gradient(-45deg, transparent calc(50% - 1px), var(--color-grid-line) 50%, transparent calc(50% + 1px));
+  background-size: 56px 56px, 56px 56px, 112px 112px, 112px 112px;
+  -webkit-mask-image:
+    radial-gradient(ellipse 32% 26% at 0% 0%, #000 0%, rgb(0 0 0 / 55%) 45%, transparent 74%),
+    radial-gradient(ellipse 28% 22% at 52% -6%, #000 0%, rgb(0 0 0 / 55%) 45%, transparent 74%),
+    radial-gradient(ellipse 56% 48% at 100% 100%, #000 0%, rgb(0 0 0 / 55%) 42%, transparent 76%);
+  mask-image:
+    radial-gradient(ellipse 32% 26% at 0% 0%, #000 0%, rgb(0 0 0 / 55%) 45%, transparent 74%),
+    radial-gradient(ellipse 28% 22% at 52% -6%, #000 0%, rgb(0 0 0 / 55%) 45%, transparent 74%),
+    radial-gradient(ellipse 56% 48% at 100% 100%, #000 0%, rgb(0 0 0 / 55%) 42%, transparent 76%);
+  mask-composite: add;
+  -webkit-mask-composite: source-over;
 }
 
 body:has(.auth)::before,

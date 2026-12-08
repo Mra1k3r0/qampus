@@ -599,26 +599,9 @@
   margin-top: calc(var(--space-fluid-md) * -1);
   padding-top: var(--space-fluid-md);
   padding-bottom: var(--space-10);
-  border-bottom: 1px solid var(--color-rule);
-}
-
-.hero-stage::before {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  content: '';
-  background-image:
-    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 85% 90% at 50% 35%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 35%, #000 35%, transparent 100%);
-  pointer-events: none;
 }
 
 .hero {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--stack-gap);
@@ -634,15 +617,14 @@
 .hero__kicker {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .hero__kicker::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  width: var(--space-8);
+  height: 2px;
   content: '';
-  background-color: var(--color-navy);
+  background-color: var(--color-gold);
 }
 
 .hero__title {
@@ -699,12 +681,6 @@
 .auth-form {
   width: 100%;
   max-width: var(--auth-width);
-  padding: clamp(22px, 4vw, 34px);
-  background-color: var(--color-paper-raised);
-  border: 1px solid var(--color-rule);
-  border-top: 3px solid var(--color-navy);
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-surface);
 }
 
 .auth-form__intro {
@@ -870,12 +846,9 @@
   line-height: var(--leading-body);
 }
 
-.campus-band__actions {
-  margin-top: var(--space-2);
-}
-
 /* Closing band: deep CSPC navy architectural close */
 .closing-band {
+  --texture-line: color-mix(in srgb, var(--color-on-banner) 9%, transparent);
   position: relative;
   background: linear-gradient(145deg, var(--color-banner) 0%, var(--color-board-deep) 100%);
   color: var(--color-on-banner);
@@ -1187,12 +1160,10 @@
   .auth {
     grid-template-columns: 5fr 7fr;
     gap: var(--space-12);
-    align-items: center;
   }
 
   .auth-panel {
-    position: relative;
-    padding: var(--space-8) var(--space-10) var(--space-8) 0;
+    padding: 0 var(--space-8) 0 0;
     border-right: 1px solid var(--color-rule);
   }
 

@@ -1,6 +1,6 @@
 # 10 Brand Assets: CSPC
 
-Status: logo integrated, photo reserved. Source files are official but carry no reuse licence.
+Status: logo integrated, campus photo placed on the landing page. Source files are official but carry no reuse licence.
 
 ## 1. Official sources
 
@@ -29,10 +29,10 @@ The seal reads **1983**. The seal page prose says 1985. Do not alter the year or
 | File | Size | Use |
 | --- | --- | --- |
 | `public/images/cspc/seal.png` | 120x125, 24 KB | Header mark at 32px and favicon. Downscaled from the official 500x519 raster without cropping. |
-| `public/images/cspc/campus-globe.jpg` | 2560x1711, 315 KB | Reserved campus photo. Not placed on a page yet. |
+| `public/images/cspc/campus-globe.jpg` | 2560x1711, 315 KB | Landing campus band, full width under a navy scrim with an inverse display action. Served only by the home page. |
 | `public/audio/called.mp3` | 1.25 s, 16 KB | Call alert on the student ticket page. Two chimes, mono 44.1 kHz at 96 kbps. |
 
-The header uses the seal at 32px with the text `Qampus`. The favicon now points at the same file. The old custom `public/favicon.svg` was removed. `called.mp3` is BigSoundBank sound 2066, "Notification, LaSoLisa #4" by Joseph SARDIN, https://bigsoundbank.com/lasolisa-4-s2066.html, released CC0 (public domain, no attribution required). The chime repeats after 450 ms and is levelled to -15 LUFS; it is served from `public/`, never hotlinked.
+The header uses the seal at 32px with the text `Qampus`. The favicon now points at the same file; the old custom SVG favicon was removed. `called.mp3` is BigSoundBank sound 2066, "Notification, LaSoLisa #4" by Joseph SARDIN, https://bigsoundbank.com/lasolisa-4-s2066.html, released CC0 (public domain, no attribution required). The chime repeats after 450 ms and is levelled to -15 LUFS; it is served from `public/`, never hotlinked.
 
 ## 4. Photo findings
 
@@ -72,6 +72,6 @@ Do not replace the project palette with these. Use them only for the mark and an
 - The site is a student project. If it is shared publicly, request written permission and add a credit line in the footer.
 - Do not hotlink `cspc.edu.ph`. Copy assets into `public/` and serve them locally.
 
-## 7. Next use
+## 7. Campus photo placement
 
-The reserved campus photo fits a single full-width band between the steps and the closing call to action, with a short caption. Do not put it behind the hero title; the landmark detail and the seal both lose legibility. Compress to WebP or AVIF and keep the delivered file under 200 KB before placing it.
+The campus photo is placed as a single full-width band between the steps and the closing call to action, with a short caption and an inverse "Open lobby display" action. It sits under a navy scrim and never behind the hero title; the landmark detail and the seal both lose legibility there. It is served from `public/`, not hotlinked. The delivered file is still 315 KB JPEG; a WebP or AVIF pass is open work, and the target is under 200 KB.

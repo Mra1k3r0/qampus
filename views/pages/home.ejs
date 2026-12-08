@@ -35,7 +35,7 @@
   const hasOpenService = openCount > 0;
   const deskTitle = hasOpenService ? 'The desk is open.' : 'The desk is closed for now.';
 %>
-<div class="hero-stage">
+<div class="hero-stage texture texture--grid">
   <section class="hero shell">
     <div class="hero__content">
       <p class="eyebrow hero__kicker">CSPC CCIT service desk</p>
@@ -69,11 +69,14 @@
 
     <aside class="desk-note hero__strip" aria-labelledby="desk-note-title">
       <div class="desk-note__top">
-        <p class="desk-note__label">Today at the desk</p>
-        <span class="desk-note__status<%= hasOpenService ? ' is-open' : '' %>">
-          <span class="desk-note__dot" aria-hidden="true"></span>
-          <%= hasOpenService ? 'Open' : 'Standby' %>
-        </span>
+        <img class="desk-note__seal" src="<%= assetUrl('/images/cspc/seal-64.webp') %>" srcset="<%= assetUrl('/images/cspc/seal-64.webp') %> 64w, <%= assetUrl('/images/cspc/seal-128.webp') %> 128w" sizes="64px" alt="" width="64" height="67">
+        <div class="desk-note__meta">
+          <p class="desk-note__label">Today at the desk</p>
+          <span class="desk-note__status<%= hasOpenService ? ' is-open' : '' %>">
+            <span class="desk-note__dot" aria-hidden="true"></span>
+            <%= hasOpenService ? 'Open' : 'Standby' %>
+          </span>
+        </div>
       </div>
       <h2 class="desk-note__title" id="desk-note-title"><%= deskTitle %></h2>
       <dl class="desk-note__facts">
@@ -160,7 +163,7 @@
   <% } %>
 </section>
 
-<section class="steps-band" id="how-it-works" aria-labelledby="steps-title" data-reveal>
+<section class="steps-band texture texture--dots" id="how-it-works" aria-labelledby="steps-title" data-reveal>
   <div class="shell">
     <div class="section__head">
       <p class="eyebrow">How it works</p>
@@ -260,17 +263,11 @@
       <p class="eyebrow campus-band__eyebrow">Camarines Sur Polytechnic Colleges</p>
       <h2 class="campus-band__title" id="campus-title">Synced from your phone to the lobby screen.</h2>
       <p class="campus-band__lede">Every ticket call updates the lobby console in real time during campus service hours in Nabua.</p>
-      <div class="campus-band__actions">
-        <a class="btn btn--inverse" href="/display">
-          Open lobby display
-          <%- include('../partials/icon', { name: 'arrow-right', size: 16, title: null }) %>
-        </a>
-      </div>
     </div>
   </div>
 </section>
 
-<section class="closing-band" data-reveal>
+<section class="closing-band texture texture--hatch" data-reveal>
   <div class="shell closing-band__inner">
     <div>
       <p class="eyebrow closing-band__eyebrow">At the counter</p>

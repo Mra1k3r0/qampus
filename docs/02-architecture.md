@@ -43,7 +43,7 @@ Routes own the HTTP handlers. Split a controller out only when a route file pass
 
 ## 3. Request lifecycle
 
-1. `helmet`, `pino-http`, `express.urlencoded({ extended: false, limit: '16kb' })`, and static files from `public/`. `scripts/build-assets.js` builds the route-specific `page-*.min.css` bundles and minified JS before the server starts.
+1. `helmet`, `pino-http`, `express.urlencoded({ extended: false, limit: '16kb' })`, and static files from `public/`. `npm run build` (alias `build:assets`) runs `scripts/build-assets.js` to build the route-specific `page-*.min.css` bundles and minified JS before the server starts; `npm start` triggers it through `prestart`.
 2. Session middleware reads `cspc_queue.sid`; `loadUser` sets `req.user`, and `locals` exposes `user`, `csrfToken`, `flash`, `currentPath`, and `appName`.
 3. Route guard checks authentication and role. Validation parses params, query, and body into typed data.
 4. Service layer runs one transaction for each state change.
@@ -64,7 +64,7 @@ sessions(sid PRIMARY KEY, sess, expires_at)
 schema_migrations(version PRIMARY KEY, applied_at)
 ```
 
-`users.role` is CHECKed to `student`, `staff`, or `admin`. `tickets.status` is CHECKed to `waiting`, `called`, `serving`, `served`, `left`, `no_show`, or `expired`.
+`users.role` is CHECKed to `student`, `staff`, or `admin`. `tickets.status` is CHECKed to `waiting`, `called`, `serving`, `served`, `left`, `no_show`, or `expired`. The entity diagram, the uniqueness constraints, and the expiry sweep are in `02b-schema-and-expiry.md`.
 
 The partial unique index below enforces one active ticket per student per service per day. It is the last line of defence when two requests race.
 
