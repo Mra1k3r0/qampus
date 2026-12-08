@@ -14,8 +14,11 @@ as evidence of working code.
   records.
 - QR check-in is not planned. The desk types the ticket code, and the office
   does not issue a paper ticket to scan.
-- The full suite is 288 tests; the auth manual pass is recorded in
+- The full suite is 290 tests; the auth manual pass is recorded in
   `docs/evidence/auth/manual-pass.md`.
+- A 2026-12-08 sweep fixed the admin open state, branded error pages, login
+  landing, staff verification, footer weight, touch feedback, demo reset, seed
+  times, and the call-next guard.
 
 ## 2. What is on master
 
@@ -29,9 +32,14 @@ as evidence of working code.
 | Auth docs | `1864cbc` | Merged, `02c` and `02d` splits |
 | Round 2 tracker | `7eadca0` | Merged |
 | Branch spec and plan | In the branch | Kept in `docs/superpowers/` |
+| Round 2 polish | `13e1f99` | Merged, PR #11 |
+| Admin open state and error pages | `206ce79` | Merged, PR #12 |
+| Footer credit and touch feedback | `79c138a` | Merged, PR #13 |
+| Demo reset and call-next safety | `2d4b2b5` | Merged, PR #14 |
 
-`master`, `origin/master`, and the branch all carry `7eadca0`. The Round 2 polish
-is on `feat/round2-polish` behind PR #11. It is not merged until the PR closes.
+`master` and `origin/master` are `2d4b2b5`. Every Round 2 PR used a merge commit,
+none were squashed. The live process still runs `7eadca0` until the deploy in
+`08-deployment.md`.
 
 ## 3. Mail provider decision
 
@@ -88,7 +96,7 @@ its own failure modes for no measured gain. Manual code entry stays.
 
 1. Refresh the docs that still describe the pre-merge state. Done.
 2. Push the branch and open a PR for the peer review the repo rules require.
-   Done; PR #11 is open.
+   Done; PR #11 merged as `13e1f99` with a merge commit.
 3. Verify production mail on a real domain, sending to Gmail and Outlook, and
    record SPF, DKIM, and DMARC.
 4. Add multi-day reporting and the audit viewer.
@@ -117,6 +125,9 @@ The email and student number decisions are worked through in
 | Email verification | Merged | `master`, I62, I63, I66, M19 | None |
 | Password reset | Merged | `master`, I64, I65, M19 | None |
 | Production mail | Planned | Brevo adapter exists | Verified domain and one real send |
+| Admin open state, errors, auth landing | Merged | `206ce79`, PR #12 | None |
+| Footer credit and touch feedback | Merged | `79c138a`, PR #13 | None |
+| Demo reset and call-next guard | Merged | `2d4b2b5`, PR #14 | None |
 | QR tickets | Dropped | This file, section 5 | None |
 | Multi-day report | Planned | This file, section 6 | Decide with the office head |
 | Audit viewer | Planned | Audit rows exist | Read-only screen |

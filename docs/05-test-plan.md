@@ -42,6 +42,7 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U22 | `challenges.service.js` | Verify and throttle | The right code consumes the challenge; a wrong code increments attempts and the fifth supersedes; an expired code fails; resend inside the cooldown and past the per-account limit return distinct reasons |
 | U23 | `src/core/mailer/crypto.js`, `memory.js` | Seal and capture mail | AES-256-GCM round trips and rejects a bad tag or a key that is not 32 bytes; the memory driver records the rendered template and payload |
 | U24 | `src/core/schema.sql` migrations | Auth migration | Migration 005 applies twice with the same result, marks existing users verified with `session_version` 1, leaves later users unverified, and seeds every demo account verified |
+| U25 | `tests/unit/seed.test.js` | Demo seed times | Every seeded ticket is dated before the reset moment and carries the current Manila service date |
 ## 4. Integration Test Matrix
 
 I01 to I66 are in `05b-integration-tests.md`.

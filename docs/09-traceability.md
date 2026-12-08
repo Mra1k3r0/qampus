@@ -5,7 +5,7 @@ Purpose: prove that every rubric criterion and every requirement has a build art
 ## 1. Rules
 
 - Source of truth for requirements: `01-requirements.md`, FR-01 to FR-16 and NFR-01 to NFR-08.
-- Source of truth for test IDs: `05-test-plan.md`, U01 to U19, I01 to I61, M01 to M18, D01 to D05. FR to test mapping lives in section 5 of this file.
+- Source of truth for test IDs: `05-test-plan.md`, U01 to U25, I01 to I66, M01 to M18, D01 to D05. FR to test mapping lives in section 5 of this file.
 - Source of truth for phases: `04-sdlc-plan.md`, P0 to P13.
 - A requirement is covered only when the test exists, passes, and the evidence path is recorded in `09b-evidence-and-gaps.md` section 10.
 - Do not mark a row Done because the page renders. Mark it Done when the failure case also passes.
