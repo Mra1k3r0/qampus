@@ -532,7 +532,11 @@
       schedulePoll();
       return;
     }
-    resumeAudioContext().catch(ignore);
+    resumeAudioContext()
+      .then(function () {
+        maybeStartChime();
+      })
+      .catch(ignore);
     poll().catch(ignore);
   });
 
