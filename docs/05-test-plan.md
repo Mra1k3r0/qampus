@@ -45,6 +45,7 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U25 | `tests/unit/seed.test.js` | Demo seed times | Every seeded ticket is dated before the reset moment and carries the current Manila service date |
 | U26 | `tests/unit/turnstile.test.js` | Siteverify contract | A missing token is rejected without a call; the secret and token are posted; a public IP is sent and loopback is dropped; success, error codes, a non-2xx reply, a timeout, and the disabled flag all return the expected result |
 | U27 | `tests/unit/email.test.js`, `auth-schema.test.js` | Campus email rule and canonical migration | Case is canonicalized and dots stay significant; `+`, `_`, `-`, edge dots, double dots, a non-campus domain, and a lookalike domain are rejected with the right copy; migration 006 backfills and refuses two case variants on one canonical |
+| U28 | `tests/unit/trusted-types.test.js` | Trusted Types script URL policy | `/sw.js` becomes a trusted script URL; a cross-origin URL is refused with the blocked message; the raw value passes through when Trusted Types is unavailable |
 ## 4. Integration Test Matrix
 
 I01 to I70 are in `05b-integration-tests.md`.
