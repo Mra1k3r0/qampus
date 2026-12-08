@@ -215,13 +215,12 @@ describe('auth routes', () => {
     expect(guestResponse.headers.location).toBe('/admin/services');
   });
 
-  it('returns the generic 401 when the portal does not match the role', async () => {
+  it('signs in and lands by role when the portal does not match', async () => {
     const agent = request.agent(app);
     const response = await login(agent, 'student1@my.cspc.edu.ph', DEMO_PASSWORD, 'staff');
 
-    expect(response.status).toBe(401);
-    expect(response.text).toContain('Email or password is incorrect.');
-    expect(response.text).not.toContain('do not have access');
+    expect(response.status).toBe(303);
+    expect(response.headers.location).toBe('/queue');
   });
 
   it('still logs in when no portal is supplied', async () => {

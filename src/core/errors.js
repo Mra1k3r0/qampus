@@ -1,5 +1,7 @@
 const createError = require('http-errors');
+const config = require('../config');
 const { writeAudit } = require('./audit');
+const { loadIcons } = require('./context');
 
 function notFoundHandler(_req, _res, next) {
   next(createError(404, 'That page does not exist.'));
@@ -26,6 +28,36 @@ function auditCsrfFailure(db, req) {
   }
 }
 
+// body-parser and CSRF failures land here before the context middleware runs,
+// so the layout would throw on missing locals and hide the real message
+function seedRenderLocals(req, res) {
+  const locals = res.locals;
+  if (!('appName' in locals)) {
+    locals.appName = config.appName;
+  }
+  if (!('user' in locals)) {
+    locals.user = req.user || null;
+  }
+  if (!('flash' in locals)) {
+    locals.flash = null;
+  }
+  if (!('currentPath' in locals)) {
+    locals.currentPath = req.path;
+  }
+  if (!('requestId' in locals)) {
+    locals.requestId = req.id || null;
+  }
+  if (!('icons' in locals)) {
+    locals.icons = loadIcons();
+  }
+  if (!('publicBaseUrl' in locals)) {
+    locals.publicBaseUrl = config.publicBaseUrl;
+  }
+  if (!('csrfToken' in locals)) {
+    locals.csrfToken = '';
+  }
+}
+
 function createErrorHandler({ db }) {
   return function errorHandler(err, req, res, next) {
     if (res.headersSent) {
@@ -48,6 +80,9 @@ function createErrorHandler({ db }) {
     if (err.code === 'EBADCSRFTOKEN') {
       message = 'Your form expired. Reload the page and try again.';
     }
+    if (status === 413) {
+      message = 'That form was too large. Shorten it and try again.';
+    }
 
     if (wantsJson(req)) {
       res.status(status).json({
@@ -59,6 +94,7 @@ function createErrorHandler({ db }) {
     }
 
     const view = status === 404 ? 'pages/404' : 'pages/error';
+    seedRenderLocals(req, res);
     res.status(status).render(view, {
       title: status === 404 ? 'Page not found' : 'Request failed',
       status,

@@ -123,10 +123,25 @@ describe('security', () => {
     });
 
     expect(response.status).toBe(403);
+    expect(response.text).toContain('Your form expired. Reload the page and try again.');
+    expect(response.text).not.toContain('ReferenceError');
+    expect(response.text).not.toContain('node_modules');
     const after = db
       .prepare("SELECT COUNT(*) AS count FROM audit_log WHERE action = 'csrf_failure'")
       .get().count;
     expect(after).toBe(before + 1);
+  });
+
+  it('renders the branded error page for an oversized form body', async () => {
+    const response = await request(app)
+      .post('/login')
+      .type('form')
+      .send({ email: 'student1@my.cspc.edu.ph', password: 'a'.repeat(20000) });
+
+    expect(response.status).toBe(413);
+    expect(response.text).toContain('That form was too large. Shorten it and try again.');
+    expect(response.text).not.toContain('ReferenceError');
+    expect(response.text).not.toContain('node_modules');
   });
 
   it('rejects a second active ticket through the partial unique index', () => {

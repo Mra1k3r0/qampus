@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import request from 'supertest';
 import dbHelper from '../helpers/db.js';
 import appHelper from '../helpers/app.js';
@@ -110,5 +110,27 @@ describe('admin service windows', () => {
     const response = await agent.post('/admin/services/1').type('form').send(validUpdate());
 
     expect(response.status).toBe(403);
+  });
+
+  it('shows the window as closed after hours while the enable flag stays on', async () => {
+    const agent = await adminAgent();
+
+    db.prepare(
+      "UPDATE services SET opens_at = '08:00', closes_at = '17:00', open_days = ?, is_open = 1",
+    ).run(JSON.stringify(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']));
+
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-08T10:52:00.000Z'));
+    try {
+      const response = await agent.get('/admin/services');
+
+      expect(response.status).toBe(200);
+      expect(response.text.match(/Closed now/g)).toHaveLength(4);
+      expect(response.text).not.toContain('Open now');
+      expect(response.text).toContain('0</strong> open now');
+      expect(response.text).toMatch(/id="isOpen-1"[^>]*checked/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
