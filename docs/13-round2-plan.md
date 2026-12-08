@@ -61,17 +61,10 @@ Nothing is pushed yet; `master` is 8 commits ahead of `origin/master`.
 
 ## 5. QR tickets
 
-- Scope: a student shows a QR on the ticket page. Staff scan or type the token to
-  open the ticket. No public kiosk and no camera library on the shared desk PC.
-- Token: 128 random bits stored hashed on the ticket, never the ticket code. The
-  QR encodes a URL with the token and carries no name, email, or student number.
-- Desk: a keyboard-wedge USB scanner types the token into a staff lookup field. A
-  phone camera is optional, not required.
-- Fallback: manual ticket code entry always works, so the desk is never blocked.
-- Data: one nullable token hash column plus an index on `tickets`, added by an
-  idempotent migration.
-- Acceptance: a scan opens the right ticket, a used or expired token fails
-  closed, and a screenshot replayed after the ticket closes fails.
+Planned in `14-qr-ticket-plan.md`. A student shows a signed QR on the ticket
+page, staff scan or type the token, and manual code entry stays. The earlier
+hash-at-rest idea is replaced there because a hash cannot rebuild the QR on
+every view.
 
 ## 6. Backlog from earlier suggestions
 
@@ -122,6 +115,6 @@ The email and student number decisions are worked through in
 | Email verification | Merged | `master`, I62, I63, I66, M19 | None |
 | Password reset | Merged | `master`, I64, I65, M19 | None |
 | Production mail | Planned | Brevo adapter exists | Verified domain and one real send |
-| QR tickets | Planned | This file, section 5 | Schema change and staff lookup |
+| QR tickets | Planned | `14-qr-ticket-plan.md` | QR route and staff lookup |
 | Multi-day report | Planned | This file, section 6 | Decide with the office head |
 | Audit viewer | Planned | Audit rows exist | Read-only screen |

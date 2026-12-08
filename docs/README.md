@@ -69,6 +69,9 @@ docs/
   13b-identity-and-abuse-controls.md  index; children 13b1 email, 13b2 student
   13b1-campus-email-and-alias.md   registration allowlist, canonical email, aliases
   13b2-student-number.md           student number pattern, normalization, tests
+  14-qr-ticket-plan.md             QR goal, flow, phases, open decisions
+  14a-qr-token-and-routes.md       signed token, payload, routes, layers
+  14b-qr-ui-security-tests.md      student and staff UI, security, tests
   evidence/                        screenshots and command output, not prose
 ```
 
