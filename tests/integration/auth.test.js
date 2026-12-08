@@ -59,17 +59,18 @@ describe('auth routes', () => {
     const response = await agent.post('/register').type('form').send(payload);
 
     expect(response.status).toBe(303);
-    expect(response.headers.location).toBe('/login');
+    expect(response.headers.location).toBe('/register/check-email');
 
     const row = db
-      .prepare('SELECT role, password_hash FROM users WHERE email = ?')
+      .prepare('SELECT role, password_hash, email_verified_at FROM users WHERE email = ?')
       .get(payload.email);
     expect(row.role).toBe('student');
     expect(row.password_hash).not.toBe(payload.password);
     expect(row.password_hash.startsWith('$2')).toBe(true);
+    expect(row.email_verified_at).toBeNull();
   });
 
-  it('returns 409 when the email already exists', async () => {
+  it('redirects to check-email instead of returning 409 when the email already exists', async () => {
     const agent = request.agent(app);
     const token = await getCsrf(agent, '/register');
     const payload = {
@@ -84,12 +85,17 @@ describe('auth routes', () => {
 
     const response = await agent.post('/register').type('form').send(payload);
 
-    expect(response.status).toBe(409);
-    expect(response.text).toContain('already registered');
+    expect(response.status).toBe(303);
+    expect(response.headers.location).toBe('/register/check-email');
+    expect(response.text).not.toContain('already registered');
     const count = db
       .prepare('SELECT COUNT(*) AS count FROM users WHERE email = ?')
       .get(payload.email).count;
     expect(count).toBe(1);
+    const mail = db
+      .prepare("SELECT id FROM mail_outbox WHERE to_email = ? AND template = 'account-exists'")
+      .all(payload.email);
+    expect(mail.length).toBeGreaterThan(0);
   });
 
   it('returns 400 with field errors for an invalid register payload', async () => {
@@ -376,16 +382,15 @@ describe('remember me and password help', () => {
     }
   });
 
-  it('renders the non-functional forgot password preview for a guest', async () => {
+  it('renders the self-serve forgot password page for a guest', async () => {
     const agent = request.agent(app);
     const response = await agent.get('/forgot-password');
 
     expect(response.status).toBe(200);
-    expect(response.text).toMatch(/not connected in this preview/i);
-    expect(response.text).toMatch(/CCIT office/i);
-    expect(response.text).toMatch(/Send code/);
-    expect(response.text).toMatch(/disabled/);
-    expect(response.text).not.toMatch(/action="\/forgot-password"/);
+    expect(response.text).toMatch(/forgot password/i);
+    expect(response.text).toContain('name="email"');
+    expect(response.text).not.toContain('Office hours');
+    expect(response.text).not.toContain('contact the office');
   });
 
   it('redirects a signed-in user from forgot password to their home path', async () => {
@@ -590,5 +595,51 @@ describe('login error summary copy', () => {
     expect(summary).toContain('Enter your password.');
     expect(summary).not.toContain('Enter your email address.');
     expect(summary).not.toContain('<a ');
+  });
+});
+
+describe('register guest guard', () => {
+  let db;
+  let app;
+  let cleanup;
+
+  beforeAll(() => {
+    const testDb = createTestDatabase();
+    db = testDb.db;
+    cleanup = testDb.cleanup;
+    app = createTestApp(db).app;
+  });
+
+  afterAll(() => {
+    cleanup();
+  });
+
+  it('redirects a signed-in user away from register without creating the account', async () => {
+    const agent = request.agent(app);
+    const loginToken = await getCsrf(agent, '/login');
+    const signedIn = await agent.post('/login').type('form').send({
+      email: 'student1@my.cspc.edu.ph',
+      password: DEMO_PASSWORD,
+      _csrf: loginToken,
+    });
+    expect(signedIn.status).toBe(303);
+
+    const token = await getCsrf(agent, '/queue');
+    const email = 'guest.only@my.cspc.edu.ph';
+
+    const response = await agent.post('/register').type('form').send({
+      fullName: 'Guest Only',
+      studentNo: '2026-9005',
+      email,
+      password: 'QueueDemo2026!',
+      confirmPassword: 'QueueDemo2026!',
+      policy: 'agreed',
+      _csrf: token,
+    });
+
+    expect(response.status).toBe(303);
+    expect(response.headers.location).toBe('/queue');
+    const row = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+    expect(row).toBeUndefined();
   });
 });
