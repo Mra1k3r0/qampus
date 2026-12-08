@@ -167,11 +167,11 @@
     }
   }
 
-  function keepLogoutFocus(event) {
-    if (event.key !== 'Tab' || !logoutDialog || !logoutDialog.open) {
+  function trapDialogFocus(dialog, event) {
+    if (event.key !== 'Tab') {
       return;
     }
-    const focusable = logoutDialog.querySelectorAll('button:not([disabled])');
+    const focusable = dialog.querySelectorAll('button:not([disabled])');
     if (focusable.length === 0) {
       return;
     }
@@ -186,6 +186,13 @@
     }
   }
 
+  function keepLogoutFocus(event) {
+    if (!logoutDialog || !logoutDialog.open) {
+      return;
+    }
+    trapDialogFocus(logoutDialog, event);
+  }
+
   function handleLogoutCancel(event) {
     event.preventDefault();
     closeLogoutDialog();
@@ -198,6 +205,85 @@
     logoutDialog.addEventListener('click', handleLogoutClick);
     logoutDialog.addEventListener('keydown', keepLogoutFocus);
     logoutDialog.addEventListener('cancel', handleLogoutCancel);
+  }
+
+  const leaveDialog = document.querySelector('[data-leave-dialog]');
+  let pendingLeaveForm = null;
+  let leaveTrigger = null;
+
+  function restoreLeaveFocus() {
+    const trigger = leaveTrigger;
+    leaveTrigger = null;
+    if (!trigger || !document.contains(trigger)) {
+      return;
+    }
+    window.requestAnimationFrame(function () {
+      trigger.focus();
+    });
+  }
+
+  function closeLeaveDialog() {
+    if (!leaveDialog || !leaveDialog.open) {
+      return;
+    }
+    leaveDialog.close();
+    pendingLeaveForm = null;
+    restoreLeaveFocus();
+  }
+
+  function openLeaveDialog(event) {
+    const form = event.target;
+    if (!form.matches || !form.matches('[data-leave-form]')) {
+      return;
+    }
+    if (!leaveDialog || leaveDialog.open || typeof leaveDialog.showModal !== 'function') {
+      return;
+    }
+    event.preventDefault();
+    pendingLeaveForm = form;
+    leaveTrigger = event.submitter || form.querySelector('button[type="submit"]');
+    leaveDialog.showModal();
+    const confirmButton = leaveDialog.querySelector('[data-leave-confirm]');
+    if (confirmButton) {
+      confirmButton.focus();
+    }
+  }
+
+  function handleLeaveClick(event) {
+    if (!leaveDialog) {
+      return;
+    }
+    if (event.target === leaveDialog) {
+      closeLeaveDialog();
+      return;
+    }
+    if (event.target.closest('[data-leave-cancel]')) {
+      closeLeaveDialog();
+      return;
+    }
+    if (event.target.closest('[data-leave-confirm]') && pendingLeaveForm) {
+      leaveDialog.close();
+      pendingLeaveForm.submit();
+    }
+  }
+
+  function keepLeaveFocus(event) {
+    if (!leaveDialog || !leaveDialog.open) {
+      return;
+    }
+    trapDialogFocus(leaveDialog, event);
+  }
+
+  function handleLeaveCancel(event) {
+    event.preventDefault();
+    closeLeaveDialog();
+  }
+
+  if (leaveDialog) {
+    document.addEventListener('submit', openLeaveDialog);
+    leaveDialog.addEventListener('click', handleLeaveClick);
+    leaveDialog.addEventListener('keydown', keepLeaveFocus);
+    leaveDialog.addEventListener('cancel', handleLeaveCancel);
   }
 
   function initScrollReveal() {

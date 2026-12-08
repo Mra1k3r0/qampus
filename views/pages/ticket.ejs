@@ -144,7 +144,7 @@
           Back<span class="visually-hidden"> to my queue</span>
         </a>
         <% if (isWaiting) { %>
-        <form class="inline-form" method="post" action="/queue/tickets/<%= ticket.id %>/leave">
+        <form class="inline-form" method="post" action="/queue/tickets/<%= ticket.id %>/leave" data-leave-form>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <button class="btn btn--quiet btn--small btn--danger" type="submit">
             <%- include('../partials/icon', { name: 'x', size: 16, title: null }) %>
@@ -160,4 +160,6 @@
       </div>
     </article>
   </div>
+
+  <%- include('../partials/leave-dialog') %>
 </div>

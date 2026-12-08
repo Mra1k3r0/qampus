@@ -257,11 +257,11 @@
   <% } %>
 
   <% if (user) { %>
-  <dialog class="logout-dialog" data-logout-dialog aria-labelledby="logout-dialog-title" aria-describedby="logout-dialog-desc">
-    <div class="logout-dialog__inner">
-      <h2 class="logout-dialog__title" id="logout-dialog-title">Log out?</h2>
-      <p class="logout-dialog__desc" id="logout-dialog-desc">Are you sure you want to log out?</p>
-      <div class="logout-dialog__actions">
+  <dialog class="confirm-dialog" data-logout-dialog aria-labelledby="logout-dialog-title" aria-describedby="logout-dialog-desc">
+    <div class="confirm-dialog__inner">
+      <h2 class="confirm-dialog__title" id="logout-dialog-title">Log out?</h2>
+      <p class="confirm-dialog__desc" id="logout-dialog-desc">Are you sure you want to log out?</p>
+      <div class="confirm-dialog__actions">
         <button class="btn btn--secondary" type="button" data-logout-cancel>Cancel</button>
         <button class="btn btn--primary" type="button" data-logout-confirm>Log out</button>
       </div>

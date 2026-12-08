@@ -118,7 +118,7 @@
               View<span class="visually-hidden"> ticket</span>
             </a>
             <% if (ticket.status === 'waiting') { %>
-            <form class="inline-form" method="post" action="/queue/tickets/<%= ticket.id %>/leave">
+            <form class="inline-form" method="post" action="/queue/tickets/<%= ticket.id %>/leave" data-leave-form>
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button class="btn btn--quiet btn--small btn--danger" type="submit">
                 <%- include('../partials/icon', { name: 'x', size: 16, title: null }) %>
@@ -227,4 +227,6 @@
       statusClasses: statusClasses,
     }) %>
   </section>
+
+  <%- include('../partials/leave-dialog') %>
 </div>

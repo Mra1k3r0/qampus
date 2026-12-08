@@ -2570,7 +2570,7 @@ html.is-reveal-ready .steps-band.is-revealed .step:nth-child(3) {
 }
 
 /* Logout confirmation: the same paper language, calmer than a call */
-.logout-dialog {
+.confirm-dialog {
   width: min(28rem, calc(100vw - (2 * var(--page-margin))));
   max-height: calc(100vh - (2 * var(--space-6)));
   max-height: calc(100dvh - (2 * var(--space-6)));
@@ -2585,15 +2585,15 @@ html.is-reveal-ready .steps-band.is-revealed .step:nth-child(3) {
   overflow: auto;
 }
 
-.logout-dialog:not([open]) {
+.confirm-dialog:not([open]) {
   display: none;
 }
 
-.logout-dialog[open] {
-  animation: logout-dialog-enter 200ms var(--ease-enter) both;
+.confirm-dialog[open] {
+  animation: confirm-dialog-enter 200ms var(--ease-enter) both;
 }
 
-@keyframes logout-dialog-enter {
+@keyframes confirm-dialog-enter {
   from {
     opacity: 0;
     transform: translateY(6px) scale(0.99);
@@ -2605,14 +2605,14 @@ html.is-reveal-ready .steps-band.is-revealed .step:nth-child(3) {
   }
 }
 
-.logout-dialog::backdrop {
+.confirm-dialog::backdrop {
   background-color: var(--color-overlay);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  animation: logout-backdrop-enter 160ms ease-out both;
+  animation: confirm-backdrop-enter 160ms ease-out both;
 }
 
-@keyframes logout-backdrop-enter {
+@keyframes confirm-backdrop-enter {
   from {
     opacity: 0;
   }
@@ -2622,13 +2622,13 @@ html.is-reveal-ready .steps-band.is-revealed .step:nth-child(3) {
   }
 }
 
-.logout-dialog__inner {
+.confirm-dialog__inner {
   display: grid;
   gap: var(--space-4);
   padding: clamp(20px, 4vw, 32px);
 }
 
-.logout-dialog__title {
+.confirm-dialog__title {
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 4vw, 2rem);
   font-weight: 400;
@@ -2636,36 +2636,36 @@ html.is-reveal-ready .steps-band.is-revealed .step:nth-child(3) {
   letter-spacing: var(--tracking-tight);
 }
 
-.logout-dialog__desc {
+.confirm-dialog__desc {
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
 
-.logout-dialog__actions {
+.confirm-dialog__actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   margin-top: var(--space-2);
 }
 
-.logout-dialog__actions .btn {
+.confirm-dialog__actions .btn {
   width: 100%;
   min-height: max(44px, var(--control-height));
   font-size: var(--text-control);
 }
 
 @media (min-width: 30rem) {
-  .logout-dialog__actions {
+  .confirm-dialog__actions {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logout-dialog[open] {
+  .confirm-dialog[open] {
     animation: none;
   }
 
-  .logout-dialog::backdrop {
+  .confirm-dialog::backdrop {
     animation: none;
   }
 }
