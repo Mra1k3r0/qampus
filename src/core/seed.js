@@ -65,6 +65,12 @@ const TICKET_PLAN = [
   { serviceCode: 'CSH', sequence: 2 },
 ];
 
+const DEMO_ACCOUNT_EMAILS = Object.freeze([
+  STAFF.email,
+  ADMIN.email,
+  ...STUDENTS.map((student) => student.email),
+]);
+
 function seedBaseDate() {
   const today = serviceDate();
   return new Date(`${today}T00:00:00.000Z`);
@@ -72,10 +78,18 @@ function seedBaseDate() {
 
 function insertUser(db, user, passwordHash, createdAt) {
   db.prepare(
-    `INSERT INTO users (full_name, student_no, email, password_hash, role, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT(email) DO NOTHING`,
-  ).run(user.fullName, user.studentNo, user.email, passwordHash, user.role, createdAt);
+    `INSERT INTO users (full_name, student_no, email, password_hash, role, email_verified_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET email_verified_at = excluded.email_verified_at`,
+  ).run(
+    user.fullName,
+    user.studentNo,
+    user.email,
+    passwordHash,
+    user.role,
+    createdAt,
+    createdAt,
+  );
 
   return db.prepare('SELECT * FROM users WHERE email = ?').get(user.email);
 }
@@ -200,6 +214,7 @@ function seedDatabase(db, {
 
 module.exports = {
   DEMO_PASSWORD,
+  DEMO_ACCOUNT_EMAILS,
   SERVICES,
   seedDatabase,
 };
