@@ -15,7 +15,7 @@ function buildTestConfig(overrides = {}) {
   };
 }
 
-function createTestApp(db, overrides = {}) {
+function createTestApp(db, overrides = {}, options = {}) {
   const mailer = createMemoryMailer();
   const testConfig = buildTestConfig({
     ...overrides,
@@ -25,7 +25,12 @@ function createTestApp(db, overrides = {}) {
       ...(overrides.mail || {}),
     },
   });
-  return { app: createApp({ db, config: testConfig, mailer }), config: testConfig, mailer };
+  const push = options.push || { enabled: false, publicKey: '', send: null };
+  return {
+    app: createApp({ db, config: testConfig, mailer, push }),
+    config: testConfig,
+    mailer,
+  };
 }
 
 module.exports = {

@@ -14,6 +14,7 @@ erDiagram
   SERVICES ||--o{ COUNTERS : has
   SERVICES ||--o{ TICKETS : queues
   COUNTERS |o--o{ TICKETS : serves
+  USERS ||--o{ PUSH_SUBSCRIPTIONS : receives
 
   USERS {
     INTEGER id PK
@@ -88,13 +89,24 @@ erDiagram
     TEXT expires_at
   }
 
+  PUSH_SUBSCRIPTIONS {
+    INTEGER id PK
+    INTEGER user_id FK
+    TEXT endpoint UK
+    TEXT p256dh
+    TEXT auth
+    TEXT user_agent
+    TEXT created_at
+    TEXT updated_at
+  }
+
   SCHEMA_MIGRATIONS {
     TEXT version PK
     TEXT applied_at
   }
 ```
 
-`tickets.counter_id` and `tickets.called_by` are nullable. `audit_log.actor_user_id` is null for system actions. A ticket is unique by `(service_id, service_date, sequence)` and by `(code, service_date)`. The partial unique index allows only one of `waiting`, `called`, or `serving` per student, service, and day.
+`tickets.counter_id` and `tickets.called_by` are nullable. `audit_log.actor_user_id` is null for system actions. A ticket is unique by `(service_id, service_date, sequence)` and by `(code, service_date)`. The partial unique index allows only one of `waiting`, `called`, or `serving` per student, service, and day. `push_subscriptions.endpoint` is unique across users, so signing in on the same browser moves the row to the new user; a 404 or 410 reply from the push service deletes the row.
 
 `email_verified_at` is null until the address is proved, and `session_version` invalidates old sessions after a reset. The `auth_challenges`, `auth_throttle`, and `mail_outbox` tables are documented in `02c-auth-schema.md`.
 

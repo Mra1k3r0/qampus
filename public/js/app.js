@@ -1,22 +1,42 @@
 (function () {
   'use strict';
 
-  function trustedHtml(value) {
-    if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') {
-      return value;
-    }
+  function trustedTypesPolicy() {
     if (!window.qampusHtmlPolicy) {
-      // The HTML comes from this origin's own live-region response.
+      // The HTML comes from this origin's own live-region response, and the
+      // script URL is checked to stay on this origin.
       window.qampusHtmlPolicy = window.trustedTypes.createPolicy('qampus-html', {
         createHTML: function (input) {
           return input;
         },
+        createScriptURL: function (input) {
+          const url = new window.URL(input, window.location.href);
+          if (url.origin !== window.location.origin) {
+            throw new TypeError('Blocked cross-origin script URL.');
+          }
+          return input;
+        },
       });
     }
-    return window.qampusHtmlPolicy.createHTML(value);
+    return window.qampusHtmlPolicy;
+  }
+
+  function trustedHtml(value) {
+    if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') {
+      return value;
+    }
+    return trustedTypesPolicy().createHTML(value);
+  }
+
+  function trustedScriptUrl(value) {
+    if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') {
+      return value;
+    }
+    return trustedTypesPolicy().createScriptURL(value);
   }
 
   window.qampusTrustedHtml = trustedHtml;
+  window.qampusTrustedScriptUrl = trustedScriptUrl;
 
   function dismissFlash(event) {
     const button = event.target.closest('[data-dismiss-flash]');

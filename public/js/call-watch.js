@@ -2,10 +2,17 @@
   'use strict';
 
   const POLL_MS = 10000;
+  const HIDDEN_POLL_MS = 20000;
   const CHIME_MS = 4000;
   const STORAGE_PREFIX = 'qampus.called.';
+  const PERMISSION_ASKED_KEY = 'qampus.calls.permission-asked';
   const AUDIO_URL = '/audio/called.mp3';
   const DEFAULT_COUNTER = 'the counter';
+  const NOTIFICATION_TITLE = 'Your turn';
+  const NOTIFICATION_TAG_PREFIX = 'qampus-call-';
+  const NOTIFICATION_ICON = '/images/cspc/seal-192.png';
+  const NOTIFICATION_BADGE = '/images/cspc/seal-48.png';
+  const PUSH_SUBSCRIBE_URL = '/notifications/subscribe';
 
   const root = document.querySelector('[data-call-watch]');
 
@@ -14,6 +21,7 @@
   }
 
   const statusUrl = root.getAttribute('data-status-url');
+  const pushKey = root.getAttribute('data-push-key') || '';
   const dialog = root.querySelector('[data-call-dialog]');
   const codeNode = root.querySelector('[data-call-code]');
   const serviceNode = root.querySelector('[data-call-service]');
@@ -33,6 +41,10 @@
   let audioBuffer = null;
   let isLoadingAudio = false;
   let chimeTimer = null;
+  let hasRequestedPermission = false;
+  let hasSubscribed = false;
+  let swRegistration = null;
+  let swRegistrationPromise = null;
 
   function ignore() {}
 
@@ -85,12 +97,16 @@
     }
   }
 
+  function ticketUrl(ticket) {
+    return '/queue/tickets/' + encodeURIComponent(ticket.id);
+  }
+
   function populateDialog(ticket) {
     setText(codeNode, ticket.code);
     setText(serviceNode, ticket.serviceName);
     setText(counterNode, ticket.counterName || DEFAULT_COUNTER);
     if (openLink) {
-      openLink.href = '/queue/tickets/' + encodeURIComponent(ticket.id);
+      openLink.href = ticketUrl(ticket);
     }
   }
 
@@ -214,8 +230,207 @@
       .catch(ignore);
   }
 
+  function notificationPermission() {
+    if (typeof window.Notification !== 'function') {
+      return 'unsupported';
+    }
+    return window.Notification.permission;
+  }
+
+  function hasAskedThisSession() {
+    try {
+      return window.sessionStorage.getItem(PERMISSION_ASKED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function markAskedThisSession() {
+    try {
+      window.sessionStorage.setItem(PERMISSION_ASKED_KEY, '1');
+    } catch {
+      // The in-memory guard still prevents repeats on this page.
+    }
+  }
+
+  function registerServiceWorker() {
+    if (swRegistration) {
+      return Promise.resolve(swRegistration);
+    }
+    if (swRegistrationPromise) {
+      return swRegistrationPromise;
+    }
+    if (!('serviceWorker' in navigator)) {
+      return Promise.resolve(null);
+    }
+    const scriptUrl = typeof window.qampusTrustedScriptUrl === 'function'
+      ? window.qampusTrustedScriptUrl('/sw.js')
+      : '/sw.js';
+    swRegistrationPromise = navigator.serviceWorker
+      .register(scriptUrl)
+      .then(function () {
+        return navigator.serviceWorker.ready;
+      })
+      .then(function (registration) {
+        swRegistration = registration;
+        return registration;
+      })
+      .catch(function () {
+        swRegistrationPromise = null;
+        return null;
+      });
+    return swRegistrationPromise;
+  }
+
+  function requestNotificationPermission() {
+    if (hasRequestedPermission || notificationPermission() !== 'default') {
+      return;
+    }
+    if (hasAskedThisSession()) {
+      return;
+    }
+    hasRequestedPermission = true;
+    markAskedThisSession();
+    try {
+      const result = window.Notification.requestPermission();
+      if (result && typeof result.then === 'function') {
+        result
+          .then(function (permission) {
+            if (permission === 'granted') {
+              subscribeToPush();
+            }
+          })
+          .catch(ignore);
+      }
+    } catch {
+      // Legacy browsers use a callback form and can throw here.
+    }
+  }
+
+  function decodeBase64Url(value) {
+    const padding = '='.repeat((4 - (value.length % 4)) % 4);
+    const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = window.atob(base64);
+    const bytes = new Uint8Array(raw.length);
+    for (let index = 0; index < raw.length; index += 1) {
+      bytes[index] = raw.charCodeAt(index);
+    }
+    return bytes;
+  }
+
+  function csrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') : '';
+  }
+
+  function postSubscription(subscription) {
+    const token = csrfToken();
+    if (!token) {
+      return Promise.resolve();
+    }
+    const json = typeof subscription.toJSON === 'function' ? subscription.toJSON() : subscription;
+    return fetch(PUSH_SUBSCRIBE_URL, {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-csrf-token': token,
+      },
+      body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
+    });
+  }
+
+  function subscribeToPush() {
+    if (!pushKey || hasSubscribed || notificationPermission() !== 'granted') {
+      return;
+    }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      return;
+    }
+    hasSubscribed = true;
+    registerServiceWorker()
+      .then(function (registration) {
+        if (!registration) {
+          return null;
+        }
+        return registration.pushManager.getSubscription().then(function (existing) {
+          if (existing) {
+            return existing;
+          }
+          return registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: decodeBase64Url(pushKey),
+          });
+        });
+      })
+      .then(function (subscription) {
+        if (!subscription) {
+          return undefined;
+        }
+        return postSubscription(subscription);
+      })
+      .catch(function () {
+        hasSubscribed = false;
+      });
+  }
+
+  function notificationBody(ticket) {
+    const target = ticket.counterName || DEFAULT_COUNTER;
+    if (ticket.code) {
+      return 'Ticket ' + ticket.code + ' is called. Go to ' + target + '.';
+    }
+    return 'Your ticket for ' + (ticket.serviceName || 'the service')
+      + ' is called. Go to ' + target + '.';
+  }
+
+  function buildNotificationOptions(ticket) {
+    return {
+      body: notificationBody(ticket),
+      tag: NOTIFICATION_TAG_PREFIX + ticket.id,
+      renotify: true,
+      requireInteraction: true,
+      icon: NOTIFICATION_ICON,
+      badge: NOTIFICATION_BADGE,
+      data: { url: ticketUrl(ticket) },
+    };
+  }
+
+  function showWindowNotification(options) {
+    if (typeof window.Notification !== 'function') {
+      return Promise.resolve();
+    }
+    try {
+      const notification = new window.Notification(NOTIFICATION_TITLE, options);
+      notification.onclick = function () {
+        window.focus();
+        window.location.assign(options.data.url);
+        notification.close();
+      };
+    } catch {
+      // Android refuses the constructor and needs a service worker.
+    }
+    return Promise.resolve();
+  }
+
+  function showCallNotification(ticket) {
+    if (notificationPermission() !== 'granted') {
+      return;
+    }
+    const options = buildNotificationOptions(ticket);
+    registerServiceWorker()
+      .then(function (registration) {
+        if (registration) {
+          return registration.showNotification(NOTIFICATION_TITLE, options);
+        }
+        return showWindowNotification(options);
+      })
+      .catch(ignore);
+  }
+
   function handleUnlockGesture() {
     unlockAudio().catch(ignore);
+    requestNotificationPermission();
   }
 
   function primeAudio() {
@@ -254,21 +469,24 @@
 
   function showTicket(ticket) {
     if (typeof dialog.showModal !== 'function') {
-      return;
+      storeCount(ticket.id, ticket.callCount);
+      return false;
     }
     activeTicket = ticket;
     populateDialog(ticket);
     if (dialog.open) {
       maybeStartChime();
-      return;
+      return true;
     }
     try {
       dialog.showModal();
     } catch {
       activeTicket = null;
-      return;
+      storeCount(ticket.id, ticket.callCount);
+      return false;
     }
     maybeStartChime();
+    return true;
   }
 
   function ticketNeedsCall(ticket) {
@@ -281,21 +499,30 @@
 
   function syncActiveTicket(tickets) {
     if (!activeTicket) {
-      return;
+      return false;
     }
     const latest = tickets.find(function (ticket) {
       return ticket.id === activeTicket.id;
     });
     if (!latest || latest.status !== 'called') {
       closeDialog();
-      return;
+      return false;
     }
+    const isRecall = latest.callCount > activeTicket.callCount;
     activeTicket = latest;
     populateDialog(latest);
+    return isRecall;
   }
 
   function handleTickets(tickets) {
-    syncActiveTicket(tickets);
+    const isRecall = syncActiveTicket(tickets);
+
+    if (isRecall) {
+      if (document.hidden) {
+        showCallNotification(activeTicket);
+      }
+      maybeStartChime();
+    }
 
     tickets.forEach(function (ticket) {
       if (activeTicket && activeTicket.id === ticket.id) {
@@ -303,6 +530,9 @@
       }
       if (!activeTicket && ticketNeedsCall(ticket)) {
         showTicket(ticket);
+        if (document.hidden) {
+          showCallNotification(ticket);
+        }
         return;
       }
       if (!ticketNeedsCall(ticket)) {
@@ -320,16 +550,17 @@
 
   function schedulePoll() {
     stopPolling();
-    if (document.hidden) {
+    const isHidden = document.hidden;
+    if (isHidden && notificationPermission() !== 'granted') {
       return;
     }
     pollTimer = window.setTimeout(function () {
       poll().catch(ignore);
-    }, POLL_MS);
+    }, isHidden ? HIDDEN_POLL_MS : POLL_MS);
   }
 
   async function poll() {
-    if (isFetching || document.hidden) {
+    if (isFetching) {
       return;
     }
     isFetching = true;
@@ -372,12 +603,21 @@
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
-      stopPolling();
+      schedulePoll();
       return;
     }
-    resumeAudioContext().catch(ignore);
+    resumeAudioContext()
+      .then(function () {
+        maybeStartChime();
+      })
+      .catch(ignore);
     poll().catch(ignore);
   });
+
+  if (notificationPermission() === 'granted') {
+    registerServiceWorker();
+    subscribeToPush();
+  }
 
   primeAudio();
   poll().catch(ignore);

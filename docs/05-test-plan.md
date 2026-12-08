@@ -8,7 +8,7 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 
 - `vitest.config.js`: `environment: "node"`, `setupFiles: ["tests/helpers/env.js"]`, `globalSetup: ["tests/helpers/global.js"]`, `pool: "forks"`.
 - Database: `tests/helpers/db.js` creates `tests/.tmp/test-<pid>-<worker>.sqlite` per worker, calls `migrate()` from `src/core/db.js`, then `tests/fixtures/seed.js`. `afterAll` closes and unlinks the file; `tests/helpers/global.js` removes `tests/.tmp`.
-- Per-test isolation: `beforeEach` runs migrations on a fresh file or truncates in FK order (`tickets`, `services`, `users`, `sessions`), reseeds 2 services and 3 students, and resets sequences.
+- Per-test isolation: `beforeEach` runs migrations on a fresh file or truncates in FK order (`tickets`, `push_subscriptions`, `services`, `users`, `sessions`), reseeds 2 services and 3 students, and resets sequences.
 - SQLite pragmas in test: `foreign_keys = ON`, `busy_timeout = 5000`, `journal_mode = DELETE`. Production uses WAL; WAL is disabled in tests for deterministic cleanup.
 - Sessions: `supertest.agent(app)` holds `cspc_queue.sid`. One agent per role. Tests use the real SQLite session store so the production path is exercised; the test database is truncated between tests.
 - CSRF: helper `getCsrf(agent, path)` parses the hidden `_csrf` input from the rendered EJS form and the helper attaches the session token.
@@ -45,9 +45,10 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U25 | `tests/unit/seed.test.js` | Demo seed times | Every seeded ticket is dated before the reset moment and carries the current Manila service date |
 | U26 | `tests/unit/turnstile.test.js` | Siteverify contract | A missing token is rejected without a call; the secret and token are posted; a public IP is sent and loopback is dropped; success, error codes, a non-2xx reply, a timeout, and the disabled flag all return the expected result |
 | U27 | `tests/unit/email.test.js`, `auth-schema.test.js` | Campus email rule and canonical migration | Case is canonicalized and dots stay significant; `+`, `_`, `-`, edge dots, double dots, a non-campus domain, and a lookalike domain are rejected with the right copy; migration 006 backfills and refuses two case variants on one canonical |
+| U28 | `tests/unit/trusted-types.test.js` | Trusted Types script URL policy | `/sw.js` becomes a trusted script URL; a cross-origin URL is refused with the blocked message; the raw value passes through when Trusted Types is unavailable |
 ## 4. Integration Test Matrix
 
-I01 to I68 are in `05b-integration-tests.md`.
+I01 to I70 are in `05b-integration-tests.md`.
 
 ## 5. Manual Test Matrix
 | ID | Case | Pass condition |
@@ -55,7 +56,7 @@ I01 to I68 are in `05b-integration-tests.md`.
 | M01 | Keyboard-only register and join | Tab reaches every field and button in order; Enter submits; no mouse needed |
 | M02 | Visible focus | Focus ring visible on all controls against both light surfaces |
 | M03 | Screen reader labels | Join, Leave, Call next, Serve, No-show announce name, service, and state |
-| M04 | Live updates | Position and ETA changes announced politely via `aria-live`, not on every poll; a signed-in student on `/` or `/queue/tickets/:id` sees the global dialog when staff calls the ticket, with the page blurred and the chime repeating every 4 seconds; `Got it` dismisses it and it does not reopen for the same count; a recall reopens it; the chime starts after the first pointer or key press and no enable prompt appears; the footer theme toggle reveals the sticky header with the same radial wipe, and the wordmark never goes blank; five rapid clicks still reveal midnight while the wipe is running |
+| M04 | Live updates | Position and ETA changes announced politely via `aria-live`, not on every poll; a signed-in student on `/` or `/queue/tickets/:id` sees the global dialog when staff calls the ticket, with the page blurred and the chime repeating every 4 seconds; `Got it` dismisses it and it does not reopen for the same count; a recall reopens it; the chime starts after the first pointer or key press and no enable prompt appears; the footer theme toggle reveals the sticky header with the same radial wipe, and the wordmark never goes blank; five rapid clicks still reveal midnight while the wipe is running; with notification permission granted, a hidden tab shows a system notification on a call and on a recall, the recall replaces the same notification, and clicking it opens the ticket; close the browser after subscribing on a student page, call the ticket from staff, and the Web Push still raises the notification; signing in as another student on the same browser moves the subscription to that account |
 | M05 | Validation focus | Submit invalid register form; focus lands on error summary, errors linked by `aria-describedby`; a password without a letter or number is blocked in the browser and on the server; login and register show only the top-left brand mark, with no header bar or footer |
 | M06 | Contrast | Body text at least 4.5:1, large display text at least 3:1, focus indicator 3:1 |
 | M07 | 200 percent zoom | No clipped controls or horizontal scroll at 1280px with 200 percent zoom |

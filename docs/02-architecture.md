@@ -26,14 +26,14 @@ Round 1 uses the lean feature-first tree below. The full target tree for a later
 src/
   app.js  server.js  routes.js  config.js
   core/  db.js schema.sql errors.js logger.js security.js session-store.js
-         validation.js audit.js context.js time.js csv.js privacy.js
+         validation.js audit.js context.js time.js csv.js privacy.js webpush.js
          mailer/ index.js brevo.js ethereal.js memory.js crypto.js outbox.js render.js worker.js
   modules/auth/     routes register.routes.js verification.routes.js reset.routes.js
                     service verification.service.js reset.service.js repository schemas
                     challenges.* auth.session.js auth.cleanup.js
   modules/tickets/  rules service repository schemas
-  modules/queue/    queue.routes.js
-  modules/staff/    staff.routes.js
+  modules/queue/ staff/  queue.routes.js staff.routes.js
+  modules/notifications/ routes service repository schemas
   modules/display/  display.routes.js display.service.js
   modules/admin/    routes service repository schemas
 views/  layouts/ partials/ pages/
@@ -42,7 +42,7 @@ tests/  unit/ integration/ helpers/ fixtures/
 scripts/ db.js demo.js load.js
 ```
 
-Routes own the HTTP handlers. Split a controller out only when a route file passes about 120 lines. `tickets` is the only module that changes ticket state; `queue` and `staff` are thin HTTP adapters over `tickets.service`. `core` may import the database and other infrastructure, but never a feature module. Feature modules may import `core` and each other's public service, never another module's repository.
+Routes own the HTTP handlers. Split a controller out only when a route file passes about 120 lines. `tickets` is the only module that changes ticket state; `queue` and `staff` are thin HTTP adapters over `tickets.service`. `notifications` owns push subscriptions and sends a call to the ticket owner after the call transaction commits; it never changes ticket state. `core` may import the database and other infrastructure, but never a feature module. Feature modules may import `core` and each other's public service, never another module's repository.
 
 ## 3. Request lifecycle
 
@@ -71,7 +71,7 @@ sessions(sid PRIMARY KEY, sess, expires_at)
 schema_migrations(version PRIMARY KEY, applied_at)
 ```
 
-`users.role` is CHECKed to `student`, `staff`, or `admin`. `tickets.status` is CHECKed to `waiting`, `called`, `serving`, `served`, `left`, `no_show`, or `expired`. The entity diagram, the uniqueness constraints, and the expiry sweep are in `02b-schema-and-expiry.md`.
+`users.role` is CHECKed to `student`, `staff`, or `admin`. `tickets.status` is CHECKed to `waiting`, `called`, `serving`, `served`, `left`, `no_show`, or `expired`. The entity diagram, including `push_subscriptions`, the uniqueness constraints, and the expiry sweep are in `02b-schema-and-expiry.md`.
 
 The partial unique index below enforces one active ticket per student per service per day. It is the last line of defence when two requests race.
 
@@ -112,7 +112,7 @@ Registration, email verification, password reset, session validity, CSRF, cookie
 | `GET /` | public | public | public |
 | `GET /display`, `GET /api/display` | public | public | public |
 | `/register`, `/login`, `/register/check-email`, `/verify-email`, `/verify-email/resend`, `/forgot-password`, `/forgot-password/sent`, `/reset-password`, `/reset-password/new` | guest | guest | guest |
-| `GET /queue`, `GET /queue/:serviceId`, `POST /queue/:serviceId/join`, `GET /queue/tickets/:id`, `POST /queue/tickets/:id/leave` | own | no | no |
+| `GET /queue`, `GET /queue/:serviceId`, `POST /queue/:serviceId/join`, `GET /queue/tickets/:id`, `POST /queue/tickets/:id/leave`, `POST /notifications/subscribe`, `POST /notifications/unsubscribe` | own | no | no |
 | `GET /staff/queue`, `GET /staff/queue/export.csv`, `GET /staff/queue/export.json`, `POST /staff/queue/:serviceId/call-next`, `GET /staff/tickets/:id`, `POST /staff/tickets/:id/start`, `POST /staff/tickets/:id/serve`, `POST /staff/tickets/:id/no-show`, `POST /staff/tickets/:id/recall` | no | yes | yes |
 | `GET /admin/services`, `POST /admin/services/:id` | no | no | yes |
 | `GET /admin/staff`, `POST /admin/staff`, `POST /admin/staff/:id`, `POST /admin/staff/:id/password`, `POST /admin/staff/:id/status` | no | no | yes |
@@ -136,7 +136,7 @@ Headers, escaping, rate limits, body limits, cookies, and static exposure are in
 - Store timestamps as ISO 8601 UTC strings. Compute the Manila service date with `dayjs` plus the `utc` and `timezone` plugins.
 - Ticket codes use the service prefix plus a three digit daily sequence, for example `REG-014`. Prefixes are 2 to 4 uppercase letters and are validated at seed and admin time.
 - ETA uses the waiting tickets ahead multiplied by the service average minutes, plus the remaining average for the ticket at the desk (called or serving). A serving ticket's remainder is its average minus elapsed time since `started_at`, floored at zero. The page shows a clock time and a relative minute range, not a fake precise promise.
-- Display polling: 5 seconds for `/api/display`, 10 seconds for a student ticket. Pause when `document.hidden` is true. Announce a changed ticket once with `aria-live="polite"`.
+- Display polling: 5 seconds for `/api/display`, 10 seconds for a student ticket. Both pause when `document.hidden` is true. The call watcher is the exception: once notification permission is granted it keeps a 20 second poll while hidden, so a call can raise a system notification. Announce a changed ticket once with `aria-live="polite"`. Web Push is the closed-tab path: the server sends a VAPID push to the stored subscriptions, the service worker shows it only when no page is visible, and no open page is required. The device must have granted permission; iOS also requires the site added to the Home Screen.
 - `/api/display` returns every service. `GET /api/display?service=<id>` returns one service and a 404 JSON error when the id is unknown. The public board uses the all-services payload.
 
 ## 12. Testing seams

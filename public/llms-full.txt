@@ -1,0 +1,151 @@
+# Qampus full context
+
+> Qampus is a server-rendered campus queueing system. A student takes a ticket for a CSPC CCIT office, follows their position from a phone, and shows the ticket code at the counter. A public display in the lobby shows the now-serving code, the counter, and the waiting count.
+
+Qampus is a student project for CCIT 106, Application Development and Emerging Technologies, at Camarines Sur Polytechnic Colleges (CSPC). It is not an official CSPC system and is not operated or endorsed by the institution.
+
+## Project at a glance
+
+- Name: Qampus
+- Type: campus queueing web application
+- Course: CSPC CCIT 106, Application Development and Emerging Technologies
+- Team: three students under the Freedom Society group
+- Status: final project, publicly deployed
+- License: MIT
+- Source: https://github.com/freedomsociety/qampus
+- Stack: Node.js 22.12 or newer, Express 4, EJS 3, SQLite through better-sqlite3
+- Timezone: Asia/Manila for service dates and office hours; timestamps are stored as UTC ISO strings
+
+## The problem it solves
+
+Paper lines at campus offices are slow and unclear. Students do not know how long they will wait, staff call given names instead of codes, no-shows are not recorded, and a closed window can leave a line uninformed. Qampus replaces the paper line with a ticket code, a live position, an estimated wait, and a public now-serving board.
+
+## Who uses it
+
+- Student: registers with a campus email, joins an open service, sees position and estimated wait, can leave a waiting ticket, and sees recent finished tickets.
+- Service staff: calls the next waiting ticket, starts service, marks served or no-show, recalls a ticket, and filters the queue.
+- Office head: manages service windows, opening days and hours, counters, and staff accounts.
+
+## Public pages
+
+- / : landing page with the service list, office hours, open or standby status, and how the queue works.
+- /display : public board for a lobby screen. It shows each service, the now-serving ticket code, the counter, the waiting count, and the last update. It refreshes every 5 seconds and contains no personal data.
+- /rules : terms of use, one active ticket per service per day, no-show handling, and office hours.
+- /privacy : what data is stored, what the public display hides, and retention.
+
+## Private areas
+
+- /queue : student dashboard with the active ticket and recent history.
+- /queue/:service : join an open service.
+- /tickets/:id : one owned ticket with position, estimated wait, and leave action.
+- /staff/queue : staff console for calling and serving tickets.
+- /staff/tickets/:id : staff view of one ticket.
+- /admin/services : service windows and counters.
+- /admin/staff : staff and office head accounts.
+- /profile : account settings.
+- /login, /register, /forgot-password, /reset-password : account access.
+
+These pages require an account. Search engines and AI crawlers are told not to index them.
+
+## Queue rules
+
+- A student may hold one active ticket per service per day. The rule is enforced by a partial unique index in SQLite.
+- A ticket moves through waiting, called, serving, served, no-show, and left states.
+- Joining is allowed only while the service window is open.
+- A waiting ticket can be left. A called or serving ticket cannot be left.
+- A no-show frees the place and lets the same student rejoin the same service that day.
+- Staff can recall a called ticket. A recall increments the recall count and re-announces the ticket on the display.
+- Ticket codes use a service prefix and a zero-padded daily sequence, for example REG-001.
+- Estimated wait is derived from position and recent average service duration.
+
+## Data and privacy
+
+- Stored account fields: full name, campus email, student number, role, password hash, and account state.
+- Passwords use bcrypt cost 12. Verification and reset codes are 8 digits, expire in 10 minutes, allow 5 attempts, and are stored as hashes.
+- The public display and the public JSON endpoint contain ticket code, service, counter, waiting count, and update time only. They contain no name, email, or student number.
+- Sessions live in SQLite. The cookie is HttpOnly, SameSite=Lax, and Secure in production.
+- Student ticket reads and writes check ownership on the server. Another student's ticket returns 404.
+- Every state change writes an audit row. Audit rows never include passwords or codes.
+- Account email must end in @my.cspc.edu.ph. The form rejects plus signs, underscores, hyphens, and other special symbols.
+
+## Roles and server checks
+
+- requireAuth and requireRole protect private routes.
+- Role checks and ownership checks run on the server, not only in the interface.
+- Every POST is CSRF protected with a timing-safe compare.
+- Login and registration are rate limited. Verification and reset requests are limited per IP and per account.
+- Helmet sets a self-only content security policy and denies framing.
+
+## Architecture
+
+- routes -> service -> repository -> core/db
+- EJS renders server-side pages. There is no client-side router and no SPA build step.
+- Polling is progressive enhancement. The public board polls every 5 seconds, a student ticket every 10 seconds, and polling pauses when the tab is hidden.
+- The app builds page CSS and JS bundles from public/css/main.css with scripts/build-assets.js.
+- Tests use Vitest and Supertest against a real SQLite database per worker.
+
+## Run locally
+
+```bash
+npm ci
+npm start
+```
+
+The first start creates data/cspc_queue.sqlite, applies the schema, and seeds demo data. The app listens on http://localhost:3000. /health returns a JSON status.
+
+Useful commands:
+
+```bash
+npm test
+npm run lint
+npm run demo:reset
+npm run demo:verify
+npm run build
+```
+
+## Demo data
+
+The demo seed creates 4 services, one counter per service, 1 staff account, 1 office head, 6 student accounts, and 6 waiting tickets. Demo accounts use a fixed password that is published in the README. They are not real people and must not be used in a production deployment.
+
+## FAQ
+
+### What is Qampus?
+
+Qampus is a student queueing system for CSPC CCIT offices. Students take a ticket and follow their place from a phone instead of standing in a paper line.
+
+### Is Qampus an official CSPC system?
+
+No. It is a student project for CCIT 106. It is not operated or endorsed by Camarines Sur Polytechnic Colleges.
+
+### Does the public display show student names?
+
+No. The display shows ticket codes, services, counters, waiting counts, and update times only.
+
+### Can one student hold two tickets for the same service?
+
+No. The system allows one active ticket per student per service per day.
+
+### What happens when a student does not show up?
+
+Staff mark the ticket as no-show. The place is freed, and the same student may rejoin that service the same day.
+
+### What is the tech stack?
+
+Node.js 22.12 or newer, Express 4, EJS 3, and SQLite through better-sqlite3.
+
+### Where is the source code?
+
+https://github.com/freedomsociety/qampus
+
+## Links
+
+- Home: /
+- Public display: /display
+- Terms of Use: /rules
+- Privacy Policy: /privacy
+- Source: https://github.com/freedomsociety/qampus
+- License: MIT
+
+## Disclaimer
+
+Qampus is a student project. It is not an official CSPC system and is not operated or endorsed by Camarines Sur Polytechnic Colleges.

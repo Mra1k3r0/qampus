@@ -29,6 +29,7 @@ const PERMISSIONS_POLICY = [
   'gyroscope=()',
   'magnetometer=()',
   'microphone=()',
+  'notifications=(self)',
   'payment=()',
   'usb=()',
 ].join(', ');
@@ -90,6 +91,7 @@ function createHelmet() {
         ],
         'style-src': ["'self'"],
         'img-src': ["'self'", 'data:'],
+        'worker-src': ["'self'"],
         'font-src': ["'self'"],
         'connect-src': ["'self'", 'https://cloudflareinsights.com'],
         'frame-src': ['https://challenges.cloudflare.com'],
@@ -220,6 +222,14 @@ function createSecurity({ turnstile } = {}) {
     redirectToLogin(req, res);
   }
 
+  function requireAuthJson(req, res, next) {
+    if (req.user) {
+      next();
+      return;
+    }
+    res.status(401).json({ error: 'Sign in first.' });
+  }
+
   function requireRole(...roles) {
     return function checkRole(req, res, next) {
       if (!req.user) {
@@ -256,6 +266,7 @@ function createSecurity({ turnstile } = {}) {
   return {
     helmet: createHelmet(),
     requireAuth,
+    requireAuthJson,
     requireRole,
     requireGuest,
     loginLimiter,

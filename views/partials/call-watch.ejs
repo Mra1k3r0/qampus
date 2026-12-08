@@ -1,4 +1,4 @@
-<div data-call-watch data-status-url="/api/queue/status">
+<div data-call-watch data-status-url="/api/queue/status" data-push-key="<%= typeof pushPublicKey !== 'undefined' ? pushPublicKey : '' %>">
   <dialog class="call-dialog" data-call-dialog role="alertdialog" aria-labelledby="call-dialog-title" aria-describedby="call-dialog-desc">
     <div class="call-dialog__inner">
       <div class="call-dialog__head">

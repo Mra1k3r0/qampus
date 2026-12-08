@@ -12,6 +12,7 @@ const { SQLiteStore } = require('./core/session-store');
 const { createSecurity } = require('./core/security');
 const { createContext } = require('./core/context');
 const { createMailer } = require('./core/mailer');
+const { createPushClient } = require('./core/webpush');
 const { notFoundHandler, createErrorHandler } = require('./core/errors');
 const {
   THEME_BOOTSTRAP_SCRIPT,
@@ -74,10 +75,11 @@ function loadUser(db) {
   };
 }
 
-function createApp({ db, config: appConfig = config, enableSweep = true, mailer }) {
+function createApp({ db, config: appConfig = config, enableSweep = true, mailer, push }) {
   const app = express();
   const logger = createLogger(appConfig);
   const mailerInstance = mailer || createMailer(appConfig, { logger });
+  const pushClient = push || createPushClient(appConfig.push, { logger });
   const security = createSecurity({ turnstile: appConfig.turnstile });
   const sessionStore = new SQLiteStore(db, {
     ttlMs: appConfig.sessionMaxAgeMs,
@@ -170,6 +172,7 @@ function createApp({ db, config: appConfig = config, enableSweep = true, mailer 
     res.locals.publicBaseUrl = appConfig.publicBaseUrl;
     res.locals.turnstileEnabled = Boolean(appConfig.turnstile && appConfig.turnstile.enabled);
     res.locals.turnstileSiteKey = appConfig.turnstile ? appConfig.turnstile.siteKey : '';
+    res.locals.pushPublicKey = pushClient.publicKey || '';
     next();
   });
   const context = createContext({ appName: appConfig.appName });
@@ -183,7 +186,7 @@ function createApp({ db, config: appConfig = config, enableSweep = true, mailer 
     context(req, res, next);
   });
 
-  app.use(createRouter({ db, config: appConfig, security }));
+  app.use(createRouter({ db, config: appConfig, security, push: pushClient }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler({ db }));
