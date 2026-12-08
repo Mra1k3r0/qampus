@@ -9,11 +9,11 @@ as passing evidence until the file exists and the run is recorded.
 
 | ID | File | Case | Assertion |
 |----|------|------|-----------|
-| I01 | `tests/integration/auth.test.js` | `POST /register` valid | 302 to `/login`; users row role `student`; stored hash is not plaintext |
-| I02 | `auth.test.js` | `POST /register` duplicate email | 409; register view error; user count stays 1 |
+| I01 | `tests/integration/verification.test.js` | `POST /register` valid | 303 to `/register/check-email`; users row role `student` and unverified; one challenge and one sealed `verify-code` outbox row; stored hash is not plaintext |
+| I02 | `verification.test.js` | `POST /register` duplicate email | Same 303; no second user; a verified address gets one `account-exists` mail and no challenge; an unverified duplicate replaces the pending name, student number, and password, then gets a code or the cooldown flash |
 | I03 | `auth.test.js` | `POST /register` and `POST /login` invalid payload | 400; auth summary is short and label-free; inline field errors remain; no user row |
 | I04 | `auth.test.js` | `POST /login` valid | 302 to `/queue`; `Set-Cookie` contains `cspc_queue.sid` |
-| I05 | `auth.test.js` | `POST /login` wrong password | 401; generic message; no `req.session.user` |
+| I05 | `auth.test.js` | `POST /login` wrong password, unknown email, unverified, or inactive account | 401; same generic message and timing shape; no `req.session.user` |
 | I06 | `auth.test.js` | `POST /login` unknown email | 401; same message and timing shape as I05 |
 | I07 | `auth.test.js` | `POST /logout` | 302 `/login`; next `GET /queue` redirects to login |
 | I08 | `auth.test.js` | Session persistence | Agent keeps session; `GET /queue` 200 contains student name |
@@ -70,3 +70,8 @@ as passing evidence until the file exists and the run is recorded.
 | I59 | `staff.test.js` | CSV download for staff and office head | 200 with `text/csv` and an `attachment` filename `qampus-log-YYYY-MM-DD.csv`; the header row names every column including `Student no.`; the first row carries `A... R...` and `2026-0001` and never the full name; REG-001 precedes CSH-001; an admin gets the same file |
 | I60 | `staff.test.js` | Export failures and empty day | A student gets 403 on both the CSV and JSON routes; a day with no finished tickets returns the CSV header row only and a JSON report with an empty `tickets` array |
 | I61 | `staff.test.js` | JSON download for staff | 200 with `application/json` and an `attachment` filename `qampus-log-YYYY-MM-DD.json`; `format` is `qampus-log/v1`; the summary counts served and no-show; REG-001 comes first with `A... R...`, `2026-0001`, raw status `served`, 12 wait minutes, 20 service minutes, and ISO 8601 times; the full name never appears |
+| I62 | `verification.test.js` | Verify email with valid, wrong, expired, and fifth-attempt code, and no pending session | Valid code sets `email_verified_at`, increments `session_version`, clears pending, and 303s to `/login?verified=1`; wrong code stays unverified; fifth failure supersedes; expired code fails; missing pending redirects to `/register`; CSRF is required |
+| I63 | `verification.test.js` | Resend inside and after the cooldown, and from a signed-in guest | Cooldown shows an error and posts one mail; a later resend posts one new mail; a signed-in POST 303s home and creates no user |
+| I64 | `reset.test.js` | Forgot password for known, unknown, and throttled email | Same 303 to `/forgot-password/sent`; known email queues one `reset-code`; unknown and throttled do dummy bcrypt work; no email is echoed; audit, log, and outbox ciphertext contain no raw code |
+| I65 | `reset.test.js` | Reset code, new password, expired grant, revocation, and no auto-login | Valid code opens the new form with a 10-minute grant; wrong or missing challenge gets the generic 400; the new password updates the hash, increments `session_version`, kills an earlier session, writes one audit row, queues `password-changed`, and 303s to `/login?reset=1`; an expired grant redirects to forgot; CSRF is required |
+| I66 | `verification.test.js` | Session guard for unverified or stale sessions | An unverified or stale-version session is cleared on the next request and treated as a guest; a verified login keeps working and stores the version |

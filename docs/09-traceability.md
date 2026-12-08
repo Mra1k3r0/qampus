@@ -56,10 +56,11 @@ Purpose: prove that every rubric criterion and every requirement has a build art
 | FR-10 | Office head sets weekly windows, opens or closes a service, labels counters | `src/modules/admin/admin.service.js`, `views/pages/admin-services.ejs` | I16, I36, I38 to I41 | M14 | Built |
 | FR-11 | Public display with no PII, refreshed every 5 seconds | `src/modules/display/display.routes.js`, `display.service.js`, `public/js/display.js` | I26, I27 | M11, M12 | Built |
 | FR-12 | Staff filters by service, status, date; filters persist | `src/modules/tickets/tickets.repository.js` | I35 | M14 | Planned |
-| FR-13 | Register, login, logout, hashed password, server-side session | `src/modules/auth/*`, `src/core/session-store.js` | U14, U16, I01 to I08 | M05, M13 | Built |
+| FR-13 | Register with full name, email, student number, hashed password; an 8-digit emailed code verifies the address before sign-in; login and logout manage a server-side session | `src/modules/auth/*`, `src/core/mailer/*`, `src/core/session-store.js` | U14, U16, U21, U24, I01, I02, I04 to I08, I62, I63, I66 | M05, M13 | Built |
 | FR-14 | Server-side role and ownership checks, audited | `src/core/security.js`, `src/modules/tickets/tickets.rules.js`, `src/core/audit.js` | U02, U12, U13, I09, I10, I42, I43, I44 | D05 | Built |
 | FR-15 | Student sees the last 10 finished tickets, own rows only | `src/modules/queue/queue.repository.js`, `src/modules/queue/queue.service.js`, `views/pages/queue-dashboard.ejs`, `views/partials/queue-history.ejs` | I57 | M18 | Built |
 | FR-16 | Staff and office head see the daily log and download it as CSV or JSON | `src/modules/staff/staff.routes.js`, `src/modules/queue/queue.service.js`, `src/core/csv.js`, `src/core/privacy.js`, `views/pages/staff-queue.ejs`, `views/partials/staff-log.ejs` | U19, U20, I59, I60, I61 | M17, M18 | Built |
+| FR-17 | Any account resets its password by email with an 8-digit code; responses hide whether the email is registered; every old session ends after the change | `src/modules/auth/reset.routes.js`, `reset.service.js`, `challenges.service.js`, `src/core/mailer/*` | U21, U22, U23, I64, I65 | M13 | Built |
 
 ## 6. Non-functional requirement traceability
 

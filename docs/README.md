@@ -39,12 +39,14 @@ docs/
   02-architecture.md               stack, lean modules, schema, state machine
   02a-code-tree-full.md            full target tree, reference only
   02b-schema-and-expiry.md         entity diagram, key constraints, expiry sweep
+  02c-auth-schema.md               verification, reset, sessions, mail, auth tables
+  02d-security-posture.md          headers, escaping, limits, cookies, static exposure
   03-ui-design.md                  tokens, page intent, icons, anti-slop rules
   03b-responsive.md                320px to 3840px contract, tables, touch
   03c-ui-followups.md              landed UI decisions and open issues
   04-sdlc-plan.md                  ranked phases, lanes, gates, risks
   05-test-plan.md                  test strategy, unit, manual, drill matrices
-  05b-integration-tests.md         I01 to I61, the HTTP and database matrix
+  05b-integration-tests.md         I01 to I66, the HTTP and database matrix
   06-git-and-ai.md                 branching, commits, PRs, review, licence, AI log
   07-demo-script.md                run of show, accounts, fallbacks, Q&A
   08-deployment.md                 hosting options, env vars, local LAN, rollback

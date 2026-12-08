@@ -23,6 +23,8 @@ erDiagram
     TEXT password_hash
     TEXT role
     INTEGER is_active
+    TEXT email_verified_at
+    INTEGER session_version
     TEXT avatar_type
     TEXT avatar_value
     TEXT avatar_updated_at
@@ -93,6 +95,8 @@ erDiagram
 ```
 
 `tickets.counter_id` and `tickets.called_by` are nullable. `audit_log.actor_user_id` is null for system actions. A ticket is unique by `(service_id, service_date, sequence)` and by `(code, service_date)`. The partial unique index allows only one of `waiting`, `called`, or `serving` per student, service, and day.
+
+`email_verified_at` is null until the address is proved, and `session_version` invalidates old sessions after a reset. The `auth_challenges`, `auth_throttle`, and `mail_outbox` tables are documented in `02c-auth-schema.md`.
 
 ## Ticket expiry
 
