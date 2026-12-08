@@ -1,6 +1,6 @@
 # Test and Verification Plan: Student Queueing System
 
-Stack: Express 4, EJS, better-sqlite3, express-session, bcryptjs, zod, Vitest, Supertest. Scope: FR-01 to FR-16, routes under /register, /login, /queue, /staff/queue, /admin/services, /api/display, plus SQLite constraints. Test IDs: U unit, I integration, M manual, D failure drill.
+Stack: Express 4, EJS, better-sqlite3, express-session, bcryptjs, zod, Vitest, Supertest. Scope: FR-01 to FR-17, auth and reset routes, queue, staff, admin, /api/display, plus SQLite constraints. Test IDs: U unit, I integration, M manual, D failure drill.
 ## 1. Test Strategy
 
 Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests pin pure rules (codes, position, ETA, transitions, schemas) in milliseconds. Integration tests prove routing, sessions, CSRF, authorization, and database constraints through Supertest against the real app and a real SQLite file. Manual tests cover keyboard, screen reader, zoom, mobile width, projector, and judgment calls a DOM assertion cannot make. No browser E2E suite in this phase; Supertest plus manual covers the demo risk.
@@ -38,9 +38,13 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U18 | `src/core/time.js` | Day boundary | `2026-10-20T16:30:00Z` is `2026-10-21` in Asia/Manila; `15:59Z` is `2026-10-20` |
 | U19 | `src/core/csv.js` | CSV cell escaping | A comma, quote, or newline forces quotes; a cell that opens with `=`, `+`, `-`, or `@` gains a leading quote; null renders empty; rows end with CRLF |
 | U20 | `src/core/privacy.js` | Name masking | `Steve Jobs` becomes `S... J...`; extra whitespace collapses; a single name keeps one initial; a missing name is empty |
+| U21 | `src/modules/auth/challenges.service.js` | Issue a challenge | Code is 8 digits, only a bcrypt hash is stored, one sealed outbox row and one audit row are written, and the previous active challenge is superseded |
+| U22 | `challenges.service.js` | Verify and throttle | The right code consumes the challenge; a wrong code increments attempts and the fifth supersedes; an expired code fails; resend inside the cooldown and past the per-account limit return distinct reasons |
+| U23 | `src/core/mailer/crypto.js`, `memory.js` | Seal and capture mail | AES-256-GCM round trips and rejects a bad tag or a key that is not 32 bytes; the memory driver records the rendered template and payload |
+| U24 | `src/core/schema.sql` migrations | Auth migration | Migration 005 applies twice with the same result, marks existing users verified with `session_version` 1, leaves later users unverified, and seeds every demo account verified |
 ## 4. Integration Test Matrix
 
-I01 to I61 are in `05b-integration-tests.md`.
+I01 to I66 are in `05b-integration-tests.md`.
 
 ## 5. Manual Test Matrix
 | ID | Case | Pass condition |

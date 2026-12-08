@@ -21,6 +21,15 @@ Stack: Express 4, EJS, better-sqlite3, express-session, bcryptjs, zod. Node 22. 
 | `TZ` | `Asia/Manila` | Keeps displayed times and logs consistent. |
 | `TURSO_DATABASE_URL` | unset by default | Fallback only, `libsql://...`. |
 | `TURSO_AUTH_TOKEN` | unset by default | Fallback only, keep secret. |
+| `MAIL_DRIVER` | `brevo` | Production refuses anything else; `ethereal` only outside production. |
+| `MAIL_FROM` | `Qampus <no-reply@mail.your-domain>` | Must be a sender the Brevo account verified. |
+| `MAIL_REPLY_TO` | unset by default | Optional reply address. |
+| `BREVO_API_KEY` | host secret | Brevo HTTPS API key; required in production. |
+| `MAIL_ENCRYPTION_KEY` | 32-byte base64 | Seals queued payloads at rest; required in production. |
+| `AUTH_PEPPER` | 32+ character secret | Keys challenge and throttle hashes; required in production. |
+| `OTP_TTL_MINUTES` | `10` | Verification and reset code lifetime. |
+| `OTP_MAX_ATTEMPTS` | `5` | Wrong codes before the challenge is superseded. |
+| `OTP_RESEND_COOLDOWN_SECONDS` | `60` | Wait before a new code can be requested. |
 
 ```dotenv
 NODE_ENV=production
@@ -30,6 +39,12 @@ SESSION_SECRET=replace-with-32-plus-random-bytes
 PUBLIC_BASE_URL=https://your-app.up.railway.app
 COOKIE_SECURE=true
 TZ=Asia/Manila
+# Account mail
+MAIL_DRIVER=brevo
+MAIL_FROM=Qampus <no-reply@mail.your-domain>
+BREVO_API_KEY=replace-with-brevo-api-key
+MAIL_ENCRYPTION_KEY=replace-with-32-byte-base64-key
+AUTH_PEPPER=replace-with-32-plus-character-pepper
 # Turso fallback only
 TURSO_DATABASE_URL=
 TURSO_AUTH_TOKEN=
