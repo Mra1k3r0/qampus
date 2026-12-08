@@ -12,6 +12,7 @@
   const NOTIFICATION_TAG_PREFIX = 'qampus-call-';
   const NOTIFICATION_ICON = '/images/cspc/seal-192.png';
   const NOTIFICATION_BADGE = '/images/cspc/seal-48.png';
+  const PUSH_SUBSCRIBE_URL = '/notifications/subscribe';
 
   const root = document.querySelector('[data-call-watch]');
 
@@ -20,6 +21,7 @@
   }
 
   const statusUrl = root.getAttribute('data-status-url');
+  const pushKey = root.getAttribute('data-push-key') || '';
   const dialog = root.querySelector('[data-call-dialog]');
   const codeNode = root.querySelector('[data-call-code]');
   const serviceNode = root.querySelector('[data-call-service]');
@@ -40,6 +42,7 @@
   let isLoadingAudio = false;
   let chimeTimer = null;
   let hasRequestedPermission = false;
+  let hasSubscribed = false;
   let swRegistration = null;
   let swRegistrationPromise = null;
 
@@ -291,7 +294,7 @@
         result
           .then(function (permission) {
             if (permission === 'granted') {
-              registerServiceWorker();
+              subscribeToPush();
             }
           })
           .catch(ignore);
@@ -299,6 +302,74 @@
     } catch {
       // Legacy browsers use a callback form and can throw here.
     }
+  }
+
+  function decodeBase64Url(value) {
+    const padding = '='.repeat((4 - (value.length % 4)) % 4);
+    const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = window.atob(base64);
+    const bytes = new Uint8Array(raw.length);
+    for (let index = 0; index < raw.length; index += 1) {
+      bytes[index] = raw.charCodeAt(index);
+    }
+    return bytes;
+  }
+
+  function csrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') : '';
+  }
+
+  function postSubscription(subscription) {
+    const token = csrfToken();
+    if (!token) {
+      return Promise.resolve();
+    }
+    const json = typeof subscription.toJSON === 'function' ? subscription.toJSON() : subscription;
+    return fetch(PUSH_SUBSCRIBE_URL, {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-csrf-token': token,
+      },
+      body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
+    });
+  }
+
+  function subscribeToPush() {
+    if (!pushKey || hasSubscribed || notificationPermission() !== 'granted') {
+      return;
+    }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      return;
+    }
+    hasSubscribed = true;
+    registerServiceWorker()
+      .then(function (registration) {
+        if (!registration) {
+          return null;
+        }
+        return registration.pushManager.getSubscription().then(function (existing) {
+          if (existing) {
+            return existing;
+          }
+          return registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: decodeBase64Url(pushKey),
+          });
+        });
+      })
+      .then(function (subscription) {
+        if (!subscription) {
+          return undefined;
+        }
+        return postSubscription(subscription);
+      })
+      .catch(function () {
+        hasSubscribed = false;
+      });
   }
 
   function notificationBody(ticket) {
@@ -542,6 +613,7 @@
 
   if (notificationPermission() === 'granted') {
     registerServiceWorker();
+    subscribeToPush();
   }
 
   primeAudio();

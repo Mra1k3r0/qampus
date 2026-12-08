@@ -11,6 +11,7 @@ const { createStaffRouter } = require('./modules/staff/staff.routes');
 const { createDisplayRouter } = require('./modules/display/display.routes');
 const { createAdminRouter } = require('./modules/admin/admin.routes');
 const { createProfileRouter } = require('./modules/profile/profile.routes');
+const { createNotificationsRouter } = require('./modules/notifications/notifications.routes');
 
 const PUBLIC_SITEMAP_PATHS = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
@@ -20,7 +21,7 @@ const PUBLIC_SITEMAP_PATHS = [
 ];
 const SITEMAP_LASTMOD = '2026-12-08';
 
-function createRouter({ db, config, security }) {
+function createRouter({ db, config, security, push }) {
   const router = express.Router();
 
   router.use((req, res, next) => {
@@ -114,7 +115,8 @@ function createRouter({ db, config, security }) {
   router.use(createAuthRouter({ db, config, security }));
   router.use(createProfileRouter({ db, security }));
   router.use(createQueueRouter({ db, security }));
-  router.use(createStaffRouter({ db, security }));
+  router.use(createNotificationsRouter({ db, security, push }));
+  router.use(createStaffRouter({ db, security, push }));
   router.use(createAdminRouter({ db, config, security }));
 
   return router;

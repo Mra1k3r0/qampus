@@ -222,6 +222,14 @@ function createSecurity({ turnstile } = {}) {
     redirectToLogin(req, res);
   }
 
+  function requireAuthJson(req, res, next) {
+    if (req.user) {
+      next();
+      return;
+    }
+    res.status(401).json({ error: 'Sign in first.' });
+  }
+
   function requireRole(...roles) {
     return function checkRole(req, res, next) {
       if (!req.user) {
@@ -258,6 +266,7 @@ function createSecurity({ turnstile } = {}) {
   return {
     helmet: createHelmet(),
     requireAuth,
+    requireAuthJson,
     requireRole,
     requireGuest,
     loginLimiter,

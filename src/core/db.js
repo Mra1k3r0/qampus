@@ -10,6 +10,7 @@ const USER_AVATAR_MIGRATION = '003_user_avatar';
 const TICKET_EXPIRED_MIGRATION = '004_ticket_expired_status';
 const AUTH_VERIFICATION_MIGRATION = '005_auth_email_verification';
 const USER_EMAIL_CANONICAL_MIGRATION = '006_user_email_canonical';
+const PUSH_SUBSCRIPTIONS_MIGRATION = '007_push_subscriptions';
 const USER_ACTIVE_COLUMN = 'is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))';
 const USER_AVATAR_COLUMNS = [
   ['avatar_type', "avatar_type TEXT CHECK (avatar_type IN ('preset', 'upload'))"],
@@ -201,6 +202,23 @@ function addUserEmailCanonical(db) {
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_email_canonical ON users(email_canonical)');
 }
 
+function createPushSubscriptionsTable(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS push_subscriptions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      endpoint TEXT NOT NULL UNIQUE,
+      p256dh TEXT NOT NULL,
+      auth TEXT NOT NULL,
+      user_agent TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user
+      ON push_subscriptions (user_id);
+  `);
+}
+
 const MIGRATIONS = [
   {
     version: INITIAL_MIGRATION,
@@ -227,6 +245,10 @@ const MIGRATIONS = [
   {
     version: USER_EMAIL_CANONICAL_MIGRATION,
     up: addUserEmailCanonical,
+  },
+  {
+    version: PUSH_SUBSCRIPTIONS_MIGRATION,
+    up: createPushSubscriptionsTable,
   },
 ];
 
@@ -278,4 +300,5 @@ module.exports = {
   TICKET_EXPIRED_MIGRATION,
   AUTH_VERIFICATION_MIGRATION,
   USER_EMAIL_CANONICAL_MIGRATION,
+  PUSH_SUBSCRIPTIONS_MIGRATION,
 };

@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F7F4EC">
   <meta name="color-scheme" content="light dark">
+  <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <% } %>
   <%
     const pageDescription = 'Take a ticket for a CSPC office, watch your place in line, and show your code at the counter.';
     const pageDescriptions = {

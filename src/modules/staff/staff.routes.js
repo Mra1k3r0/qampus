@@ -6,7 +6,7 @@ const { setFlash } = require('../../core/context');
 const { toCsv } = require('../../core/csv');
 const { ticketParamsSchema, serviceParamsSchema } = require('../tickets/tickets.schemas');
 
-function createStaffRouter({ db, security }) {
+function createStaffRouter({ db, security, push }) {
   const router = express.Router();
 
   router.get('/staff/queue', security.requireRole('staff', 'admin'), (_req, res) => {
@@ -54,6 +54,7 @@ function createStaffRouter({ db, security }) {
           serviceId: req.validatedParams.serviceId,
           staffUserId: req.user.id,
           requestId: req.id,
+          push,
         });
 
         if (result.outcome === 'busy') {
@@ -151,6 +152,7 @@ function createStaffRouter({ db, security }) {
           ticketId: req.validatedParams.id,
           staffUserId: req.user.id,
           requestId: req.id,
+          push,
         });
         setFlash(req, 'success', `Ticket ${ticket.code} was called again.`);
         res.redirect(303, `/staff/tickets/${ticket.id}`);

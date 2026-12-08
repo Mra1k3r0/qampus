@@ -54,6 +54,18 @@ const turnstile = {
   siteKey: String(process.env.TURNSTILE_SITE_KEY || '').trim(),
   secretKey: String(process.env.TURNSTILE_SECRET_KEY || '').trim(),
 };
+const pushPublicKey = String(process.env.VAPID_PUBLIC_KEY || '').trim();
+const pushPrivateKey = String(process.env.VAPID_PRIVATE_KEY || '').trim();
+const push = {
+  enabled: Boolean(pushPublicKey && pushPrivateKey),
+  publicKey: pushPublicKey,
+  privateKey: pushPrivateKey,
+  subject: String(process.env.VAPID_SUBJECT || 'mailto:no-reply@mail.qampus.dpdns.org').trim(),
+};
+
+if (Boolean(pushPublicKey) !== Boolean(pushPrivateKey)) {
+  throw new Error('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set together.');
+}
 
 if (isProduction && sessionSecret.length < MIN_SESSION_SECRET_LENGTH) {
   throw new Error('SESSION_SECRET must be at least 32 characters in production.');
@@ -134,6 +146,7 @@ const config = {
   queueEnforceHours,
   passwordLeakCheck,
   turnstile,
+  push,
   mail: {
     driver: mailDriver,
     from: mailFrom,

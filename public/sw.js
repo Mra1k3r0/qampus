@@ -11,6 +11,41 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(self.clients.claim());
 });
 
+self.addEventListener('push', function (event) {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      payload = { body: event.data.text() };
+    }
+  }
+
+  const title = typeof payload.title === 'string' && payload.title ? payload.title : 'Your turn';
+  const url = typeof payload.url === 'string' && payload.url.charAt(0) === '/' ? payload.url : '/queue';
+  const options = {
+    body: typeof payload.body === 'string' ? payload.body : 'A ticket is called.',
+    tag: typeof payload.tag === 'string' ? payload.tag : 'qampus-call',
+    renotify: true,
+    requireInteraction: true,
+    icon: typeof payload.icon === 'string' ? payload.icon : '/images/cspc/seal-192.png',
+    badge: typeof payload.badge === 'string' ? payload.badge : '/images/cspc/seal-48.png',
+    data: { url: url },
+  };
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
+      const hasVisibleClient = clients.some(function (client) {
+        return client.visibilityState === 'visible';
+      });
+      if (hasVisibleClient) {
+        return undefined;
+      }
+      return self.registration.showNotification(title, options);
+    }),
+  );
+});
+
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   const data = event.notification.data || {};

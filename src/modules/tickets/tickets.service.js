@@ -4,6 +4,7 @@ const { writeAudit } = require('../../core/audit');
 const { immediateTransaction } = require('../../core/db');
 const { manilaNowParts, nowIso, serviceDate } = require('../../core/time');
 const ticketsRepository = require('./tickets.repository');
+const notificationsService = require('../notifications/notifications.service');
 const {
   estimateWaitMinutes,
   evaluateJoinPolicy,
@@ -212,8 +213,8 @@ function getStaffTicket(db, ticketId) {
   return toTicketView(findTicketOrThrow(db, ticketId));
 }
 
-function callNext(db, { serviceId, staffUserId, requestId }) {
-  return immediateTransaction(db, () => {
+function callNext(db, { serviceId, staffUserId, requestId, push }) {
+  const result = immediateTransaction(db, () => {
     const date = serviceDate();
     const service = ticketsRepository.findServiceById(db, serviceId);
     if (!service) {
@@ -257,6 +258,19 @@ function callNext(db, { serviceId, staffUserId, requestId }) {
 
     return { outcome: 'called', ticket };
   });
+
+  if (result.outcome === 'called') {
+    notifyCall(db, result.ticket, push);
+  }
+  return result;
+}
+
+function notifyCall(db, ticket, push) {
+  try {
+    notificationsService.notifyTicketCalled(db, { ticket, push });
+  } catch {
+    // The ticket is already called, so a notification failure must not undo it.
+  }
 }
 
 function startTicket(db, { ticketId, staffUserId, requestId }) {
@@ -325,10 +339,10 @@ function noShowTicket(db, { ticketId, staffUserId, requestId }) {
   });
 }
 
-function recallTicket(db, { ticketId, staffUserId, requestId }) {
-  return immediateTransaction(db, () => {
-    const ticket = findTicketOrThrow(db, ticketId);
-    assertStatus(ticket, 'called', 'Only a called ticket can be recalled.');
+function recallTicket(db, { ticketId, staffUserId, requestId, push }) {
+  const ticket = immediateTransaction(db, () => {
+    const current = findTicketOrThrow(db, ticketId);
+    assertStatus(current, 'called', 'Only a called ticket can be recalled.');
 
     const now = nowIso();
     ticketsRepository.markRecalled(db, { ticketId, calledAt: now, updatedAt: now });
@@ -338,13 +352,16 @@ function recallTicket(db, { ticketId, staffUserId, requestId }) {
       action: 'ticket.recall',
       entityType: 'ticket',
       entityId: ticketId,
-      before: { status: ticket.status, callCount: ticket.callCount },
-      after: { status: ticket.status, callCount: ticket.callCount + 1 },
+      before: { status: current.status, callCount: current.callCount },
+      after: { status: current.status, callCount: current.callCount + 1 },
       requestId,
     });
 
     return findTicketOrThrow(db, ticketId);
   });
+
+  notifyCall(db, ticket, push);
+  return ticket;
 }
 
 module.exports = {
