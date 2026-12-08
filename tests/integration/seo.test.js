@@ -48,18 +48,56 @@ describe('discovery routes', () => {
     expect(response.text).toMatch(/Sitemap: http:\/\/127\.0\.0\.1:\d+\/sitemap\.xml/);
     expect(response.text).toContain('Disallow: /staff');
     expect(response.text).toContain('Disallow: /admin');
+    expect(response.text).toContain('Disallow: /reset-password');
+    expect(response.text).toContain('llms-full.txt');
   });
 
   it('serves the discovery files from the public root', async () => {
-    const [llms, manifest] = await Promise.all([
+    const [llms, manifest, full] = await Promise.all([
       request(app).get('/llms.txt'),
       request(app).get('/site.webmanifest'),
+      request(app).get('/llms-full.txt'),
     ]);
 
     expect(llms.status).toBe(200);
     expect(llms.text).toContain('[Terms of Use](/rules)');
+    expect(llms.text).toContain('/llms-full.txt');
     expect(manifest.status).toBe(200);
     expect(manifest.body.name).toBe('Qampus');
+    expect(manifest.body.id).toBe('/');
+    expect(full.status).toBe(200);
+    expect(full.text).toContain('## FAQ');
+    expect(full.text).toContain('not an official CSPC system');
+  });
+
+  it('marks private pages noindex and public pages index', async () => {
+    const [home, login] = await Promise.all([
+      request(app).get('/'),
+      request(app).get('/login'),
+    ]);
+
+    expect(home.text).toContain('name="robots" content="index, follow, max-image-preview:large"');
+    expect(login.text).toContain('name="robots" content="noindex, nofollow"');
+  });
+
+  it('marks a missing page noindex', async () => {
+    const response = await request(app).get('/missing-page');
+
+    expect(response.status).toBe(404);
+    expect(response.text).toContain('name="robots" content="noindex, nofollow"');
+  });
+
+  it('describes the site as an entity graph in JSON-LD', async () => {
+    const response = await request(app).get('/');
+    const match = response.text.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+
+    expect(match).not.toBeNull();
+    const data = JSON.parse(match[1]);
+    const types = data['@graph'].map((node) => node['@type']);
+
+    expect(types).toContain('Organization');
+    expect(types).toContain('WebSite');
+    expect(types).toContain('WebApplication');
   });
 
   it('puts canonical and social metadata in the page head', async () => {
@@ -117,7 +155,7 @@ describe('discovery routes', () => {
     expect(response.status).toBe(200);
     expect(response.text).toContain('<link rel="canonical" href="https://qampus.site/">');
     expect(response.text).toContain('property="og:url" content="https://qampus.site/"');
-    expect(response.text).toContain('property="og:image" content="https://qampus.site/images/cspc/seal-512.png');
+    expect(response.text).toContain('property="og:image" content="https://qampus.site/images/qampus-social.png');
   });
 
   it('normalizes a base URL that is missing its scheme', () => {

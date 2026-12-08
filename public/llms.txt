@@ -1,21 +1,32 @@
 # Qampus
 
-> Campus queueing for CSPC CCIT: students take a ticket, watch their place, and show the code at the counter.
+> Qampus is a student queueing system for CSPC CCIT. Students take a ticket for a campus office, follow their place from a phone, and show the code at the counter. The lobby display shows the same numbers.
+
+Qampus is a student project for CCIT 106, Application Development and Emerging Technologies, at Camarines Sur Polytechnic Colleges. It is not an official CSPC system and is not operated or endorsed by the institution.
 
 ## Public pages
 
-- [Home](/) - Start here: what Qampus does and how to take a ticket.
-- [Public display](/display) - Live board of ticket codes, services, counters, and waiting count.
-- [Terms of Use](/rules) - Queue rules, one active ticket per service per day, and no-show handling.
-- [Privacy Policy](/privacy) - What is stored, what the public display hides, and how long data is kept.
+- [Home](/): What Qampus does, the service list, and how to take a ticket.
+- [Public display](/display): Live board of now-serving codes, counters, and waiting counts.
+- [Terms of Use](/rules): Queue rules, one active ticket per service per day, and no-show handling.
+- [Privacy Policy](/privacy): What is stored, what the public display hides, and how long data is kept.
 
 ## Private areas
 
-- /queue, /staff, /admin, /profile, /login, /register
-- These require an account and are not for indexing.
+- /queue, /staff, /admin, /profile, /login, /register, /forgot-password, /reset-password
+- These require an account and are excluded from indexing.
+
+## Key facts
+
+- Roles: student, service staff, office head.
+- One active ticket per student per service per day.
+- The public display shows ticket code, service, counter, waiting count, and update time. It contains no names, emails, or student numbers.
+- Timezone: Asia/Manila. Timestamps are stored in UTC and shown in local time.
+- Stack: Node.js 22, Express 4, EJS, and SQLite through better-sqlite3.
+- Source: https://github.com/freedomsociety/qampus
+- Full context: [llms-full.txt](/llms-full.txt)
 
 ## Notes
 
-- Timezone: Asia/Manila. Timestamps are stored in UTC and shown in local time.
-- The public display contains no names, emails, or student numbers.
 - Demo accounts exist only for the local demo and are not real people.
+- Account email is restricted to the campus domain, @my.cspc.edu.ph.

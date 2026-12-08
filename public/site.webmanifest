@@ -1,13 +1,19 @@
 {
+  "id": "/",
   "name": "Qampus",
   "short_name": "Qampus",
   "description": "Campus queueing for CSPC CCIT: take a ticket, watch your place, and show the code at the counter.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "dir": "ltr",
   "background_color": "#F7F4EC",
   "theme_color": "#F7F4EC",
   "lang": "en-PH",
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/images/cspc/seal-192.png",

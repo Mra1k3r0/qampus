@@ -5,10 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F7F4EC">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Take a ticket for a CSPC office, watch your place in line, and show your code at the counter.">
-  <title><%= appName %> | <%= title %></title>
   <%
     const pageDescription = 'Take a ticket for a CSPC office, watch your place in line, and show your code at the counter.';
+    const pageDescriptions = {
+      '/': 'Qampus is a student queueing system for CSPC CCIT. Take a ticket for a campus office, follow your place from a phone, and show the code at the counter.',
+      '/display': 'Live Qampus display for CSPC CCIT: now-serving ticket codes, service windows, counters, and waiting counts.',
+      '/rules': 'Qampus queue rules: one active ticket per service per day, no-show handling, and office hours for CSPC CCIT services.',
+      '/privacy': 'Qampus privacy policy: what student data is stored, what the public display hides, and how long records are kept.',
+    };
+    const metaDescription = pageDescriptions[currentPath] || pageDescription;
+    const noindexExact = [
+      '/login',
+      '/register',
+      '/register/check-email',
+      '/verify-email',
+      '/forgot-password',
+      '/forgot-password/sent',
+      '/reset-password',
+      '/reset-password/new',
+      '/health',
+    ];
+    const noindexPrefixes = ['/queue', '/staff', '/admin', '/profile', '/api/', '/avatar/'];
+    const isErrorPage = typeof status !== 'undefined' && status >= 400;
+    const isPrivatePage = isErrorPage
+      || noindexExact.includes(currentPath)
+      || noindexPrefixes.some(function (prefix) { return currentPath.indexOf(prefix) === 0; });
+    const robotsValue = isPrivatePage
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large';
     const isVerificationPage = currentPath === '/register/check-email' || currentPath === '/verify-email';
     const isResetPage = currentPath === '/forgot-password'
       || currentPath === '/forgot-password/sent'
@@ -16,7 +40,7 @@
       || currentPath === '/reset-password/new';
     const pagePath = currentPath === '/' ? '/' : currentPath.replace(/\/+$/, '');
     const pageUrl = publicBaseUrl + pagePath;
-    const socialImage = publicBaseUrl + assetUrl('/images/cspc/seal-512.png');
+    const socialImage = publicBaseUrl + assetUrl('/images/qampus-social.png');
     let pageCssKey = 'base';
     if (currentPath === '/') {
       pageCssKey = 'home';
@@ -41,35 +65,74 @@
     const pageStylesheet = assetUrl(`/css/page-${pageCssKey}.min.css`);
     const structuredData = {
       '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'Qampus',
-      url: pageUrl,
-      description: pageDescription,
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      inLanguage: 'en-PH',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'PHP',
-      },
-      provider: {
-        '@type': 'Organization',
-        name: 'CSPC CCIT',
-      },
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': publicBaseUrl + '/#organization',
+          name: 'Freedom Society',
+          url: 'https://github.com/freedomsociety',
+          logo: publicBaseUrl + assetUrl('/images/cspc/seal-512.png'),
+        },
+        {
+          '@type': 'WebSite',
+          '@id': publicBaseUrl + '/#website',
+          url: publicBaseUrl + '/',
+          name: 'Qampus',
+          inLanguage: 'en-PH',
+          publisher: { '@id': publicBaseUrl + '/#organization' },
+        },
+        {
+          '@type': 'WebApplication',
+          '@id': publicBaseUrl + '/#webapp',
+          name: 'Qampus',
+          url: pageUrl,
+          description: metaDescription,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Web',
+          browserRequirements: 'Core pages work without JavaScript. Live updates need it.',
+          inLanguage: 'en-PH',
+          isAccessibleForFree: true,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'PHP',
+          },
+          provider: { '@id': publicBaseUrl + '/#organization' },
+          audience: {
+            '@type': 'EducationalAudience',
+            educationalRole: 'student',
+          },
+          about: {
+            '@type': 'CollegeOrUniversity',
+            name: 'Camarines Sur Polytechnic Colleges',
+          },
+          license: 'https://opensource.org/licenses/MIT',
+          sameAs: ['https://github.com/freedomsociety/qampus'],
+        },
+      ],
     };
   %>
+  <meta name="description" content="<%= metaDescription %>">
+  <meta name="author" content="Freedom Society">
+  <meta name="application-name" content="Qampus">
+  <meta name="robots" content="<%= robotsValue %>">
+  <title><%= appName %> | <%= title %></title>
   <link rel="canonical" href="<%= pageUrl %>">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta property="og:locale" content="en_PH">
   <meta property="og:title" content="<%= appName %> | <%= title %>">
-  <meta property="og:description" content="<%= pageDescription %>">
+  <meta property="og:description" content="<%= metaDescription %>">
   <meta property="og:type" content="website">
   <meta property="og:url" content="<%= pageUrl %>">
   <meta property="og:image" content="<%= socialImage %>">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
-  <meta property="og:image:alt" content="CSPC seal">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Qampus, a campus queueing system for CSPC CCIT">
   <meta property="og:site_name" content="Qampus">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= appName %> | <%= title %>">
+  <meta name="twitter:description" content="<%= metaDescription %>">
   <meta name="twitter:image" content="<%= socialImage %>">
   <link rel="manifest" href="/site.webmanifest">
   <script type="application/ld+json"><%- JSON.stringify(structuredData) %></script>

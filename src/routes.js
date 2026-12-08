@@ -12,8 +12,13 @@ const { createDisplayRouter } = require('./modules/display/display.routes');
 const { createAdminRouter } = require('./modules/admin/admin.routes');
 const { createProfileRouter } = require('./modules/profile/profile.routes');
 
-const PUBLIC_SITEMAP_PATHS = ['/', '/display', '/rules', '/privacy'];
-const SITEMAP_LASTMOD = '2026-10-26';
+const PUBLIC_SITEMAP_PATHS = [
+  { path: '/', changefreq: 'daily', priority: '1.0' },
+  { path: '/display', changefreq: 'daily', priority: '0.8' },
+  { path: '/rules', changefreq: 'monthly', priority: '0.3' },
+  { path: '/privacy', changefreq: 'monthly', priority: '0.3' },
+];
+const SITEMAP_LASTMOD = '2026-12-08';
 
 function createRouter({ db, config, security }) {
   const router = express.Router();
@@ -61,6 +66,7 @@ function createRouter({ db, config, security }) {
   router.get('/robots.txt', (req, res) => {
     const publicBaseUrl = resolvePublicBaseUrl(req, config);
     const lines = [
+      '# Qampus. Public pages are open to search and AI crawlers.',
       'User-agent: *',
       'Allow: /',
       'Disallow: /queue',
@@ -70,10 +76,13 @@ function createRouter({ db, config, security }) {
       'Disallow: /login',
       'Disallow: /register',
       'Disallow: /forgot-password',
+      'Disallow: /reset-password',
+      'Disallow: /verify-email',
       'Disallow: /api/',
       'Disallow: /avatar/',
       'Disallow: /health',
       `Sitemap: ${publicBaseUrl}/sitemap.xml`,
+      `# LLM context: ${publicBaseUrl}/llms.txt and ${publicBaseUrl}/llms-full.txt`,
       '',
     ];
     res.type('text/plain').send(lines.join('\n'));
@@ -81,10 +90,12 @@ function createRouter({ db, config, security }) {
 
   router.get('/sitemap.xml', (req, res) => {
     const publicBaseUrl = resolvePublicBaseUrl(req, config);
-    const urls = PUBLIC_SITEMAP_PATHS.map((path) => [
+    const urls = PUBLIC_SITEMAP_PATHS.map((entry) => [
       '  <url>',
-      `    <loc>${publicBaseUrl}${path}</loc>`,
+      `    <loc>${publicBaseUrl}${entry.path}</loc>`,
       `    <lastmod>${SITEMAP_LASTMOD}</lastmod>`,
+      `    <changefreq>${entry.changefreq}</changefreq>`,
+      `    <priority>${entry.priority}</priority>`,
       '  </url>',
     ].join('\n')).join('\n');
     const xml = [
