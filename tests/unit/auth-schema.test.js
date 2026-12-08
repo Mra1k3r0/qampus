@@ -143,7 +143,7 @@ describe('auth verification schema', () => {
 
     const user = authRepository.createUser(db, {
       fullName: 'New Student',
-      studentNo: '2026-0100',
+      studentNo: '221000100',
       email: 'new@my.cspc.edu.ph',
       passwordHash: 'new-hash',
       role: 'student',

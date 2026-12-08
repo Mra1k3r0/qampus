@@ -345,6 +345,49 @@
     });
   }
 
+  function initResendCountdown() {
+    const form = document.querySelector('[data-resend-wait]');
+    if (!form) {
+      return;
+    }
+
+    let remaining = Number(form.getAttribute('data-resend-wait'));
+    if (!Number.isFinite(remaining) || remaining <= 0) {
+      return;
+    }
+
+    const button = form.querySelector('[data-resend-button]');
+    const clock = document.querySelector('[data-resend-clock]');
+    const note = document.querySelector('[data-resend-note]');
+    const deadline = Date.now() + remaining * 1000;
+
+    function pad(value) {
+      return value < 10 ? `0${value}` : String(value);
+    }
+
+    function tick() {
+      remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      if (remaining <= 0) {
+        if (button) {
+          button.disabled = false;
+        }
+        if (note) {
+          note.textContent = 'You can send a new code now.';
+        }
+        return;
+      }
+      if (clock) {
+        clock.textContent = `${Math.floor(remaining / 60)}:${pad(remaining % 60)}`;
+      }
+      window.setTimeout(tick, 250);
+    }
+
+    if (button) {
+      button.disabled = true;
+    }
+    tick();
+  }
+
   document.addEventListener('click', dismissFlash);
   document.addEventListener('click', fillDemoAccount);
   document.addEventListener('click', handleMenuClose);
@@ -352,4 +395,5 @@
   document.addEventListener('keydown', closeMenuOnEscape);
   document.addEventListener('DOMContentLoaded', focusErrorSummary);
   document.addEventListener('DOMContentLoaded', initScrollReveal);
+  document.addEventListener('DOMContentLoaded', initResendCountdown);
 })();

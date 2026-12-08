@@ -6,12 +6,14 @@
     ? csrfToken
     : '';
   const ttl = typeof ttlMinutes === 'number' && ttlMinutes > 0 ? ttlMinutes : 10;
+  const waiting = typeof hasPending !== 'undefined' && Boolean(hasPending);
 %>
 <div class="auth auth--single shell">
   <div class="auth-form">
     <div class="auth-state">
       <div class="auth-form__intro">
         <h1 class="auth-form__title">Check your email</h1>
+        <% if (waiting) { %>
         <p class="auth-form__sub">
           <% if (submittedEmail) { %>
           We sent an 8-digit code to <strong class="auth-form__email"><%= submittedEmail %></strong>, and it expires in <%= ttl %> minutes.
@@ -19,23 +21,38 @@
           If that address can be used, a code is on its way. It expires in <%= ttl %> minutes.
           <% } %>
         </p>
+        <% } else { %>
+        <p class="auth-form__sub">
+          No code request is waiting in this browser. If you confirmed this email already, sign in.
+          Otherwise register again and we will send a new code.
+        </p>
+        <% } %>
       </div>
     </div>
 
+    <% if (waiting) { %>
     <a class="btn btn--primary btn--block" href="/verify-email">
       Enter code
       <%- include('../partials/icon', { name: 'arrow-right', size: 16, title: null }) %>
     </a>
 
     <div class="auth-state__foot">
-      <form class="auth-resend" method="post" action="/verify-email/resend">
-        <input type="hidden" name="_csrf" value="<%= token %>">
-        <button class="auth-resend__button" type="submit">Send a new code</button>
-      </form>
-
-      <p class="auth-note">Check spam if it does not arrive. You can resend after 60 seconds.</p>
+      <%- include('../partials/resend-wait', { resendWaitSeconds, csrfToken: token }) %>
+      <p class="auth-note">Check spam if it does not arrive.</p>
     </div>
+    <% } else { %>
+    <a class="btn btn--primary btn--block" href="/login">
+      Sign in
+      <%- include('../partials/icon', { name: 'arrow-right', size: 16, title: null }) %>
+    </a>
+    <% } %>
 
-    <p class="form__foot">Back to <a href="/login">sign in</a>.</p>
+    <p class="form__foot">
+      <% if (waiting) { %>
+      Back to <a href="/login">sign in</a>.
+      <% } else { %>
+      Back to <a href="/register">register</a>.
+      <% } %>
+    </p>
   </div>
 </div>

@@ -10,6 +10,7 @@ const {
   clearPending,
 } = require('./auth.session');
 const { setFlash } = require('../../core/context');
+const { formatWait } = require('../../core/duration');
 
 const REGISTER_REQUIRED_FIELDS = ['fullName', 'studentNo', 'email', 'password', 'confirmPassword'];
 
@@ -88,7 +89,14 @@ function createRegisterRouter({ db, config, security }) {
         } else {
           setPending(req, { userId: result.user.id, email: result.user.email });
           if (result.challengeError) {
-            setFlash(req, 'error', 'Wait before requesting another code.');
+            const seconds = result.challengeError.retryAfterSeconds;
+            setFlash(
+              req,
+              'error',
+              seconds
+                ? `This email is already waiting for verification. Wait ${formatWait(seconds)} before a new code.`
+                : 'This email is already waiting for verification.',
+            );
           }
         }
 

@@ -27,7 +27,7 @@ describe('auth password hashing', () => {
 describe('auth schemas', () => {
   const validRegister = {
     fullName: '  Alex Reyes  ',
-    studentNo: '2026-0001',
+    studentNo: '221000001',
     email: 'alex@my.cspc.edu.ph',
     password: 'QueueDemo2026!',
     confirmPassword: 'QueueDemo2026!',

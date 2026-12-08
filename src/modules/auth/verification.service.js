@@ -62,8 +62,18 @@ async function resendVerification(db, { userId, email, requestId, mailConfig }) 
   return { ok: true, challengeError };
 }
 
+function resendWaitSeconds(db, { userId, email, mailConfig }) {
+  return challengesService.resendWaitSeconds(db, {
+    userId,
+    email,
+    purpose: VERIFY_EMAIL,
+    mailConfig,
+  });
+}
+
 module.exports = {
   findPendingUser,
   verifyEmail,
   resendVerification,
+  resendWaitSeconds,
 };

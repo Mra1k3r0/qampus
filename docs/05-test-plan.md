@@ -48,7 +48,7 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U28 | `tests/unit/trusted-types.test.js` | Trusted Types script URL policy | `/sw.js` becomes a trusted script URL; a cross-origin URL is refused with the blocked message; the raw value passes through when Trusted Types is unavailable |
 ## 4. Integration Test Matrix
 
-I01 to I70 are in `05b-integration-tests.md`.
+I01 to I71 are in `05b-integration-tests.md`.
 
 ## 5. Manual Test Matrix
 | ID | Case | Pass condition |

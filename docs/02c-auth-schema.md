@@ -49,14 +49,19 @@ ciphertext, iv, and tag.
    transaction, then issues an 8-digit challenge and queues the `verify-code`
    mail in a second transaction. The password hash is stored, but the account
    cannot sign in.
-2. `GET /register/check-email` shows the address and a resend button.
+2. `GET /register/check-email` shows the address and a resend button when a
+   request is pending. Without a pending session it says no request is waiting
+   and points at sign in or register instead of linking to a dead code form.
 3. `POST /verify-email` hashes and checks the code, marks the email verified,
-   and redirects to `/login?verified=1`. No path auto-signs-in.
+   and redirects to `/login?verified=1`. No path auto-signs-in. A request with no
+   pending session redirects to `/register` with a warning, never a silent bounce.
 4. A registration for an already verified email queues `account-exists` mail and
    returns the same redirect, so the form does not reveal whether an account
    exists. The password is not changed.
 5. `POST /verify-email/resend` is throttled by IP and by account, with a 60 second
-   cooldown. A superseded challenge cannot be used.
+   cooldown. A superseded challenge cannot be used. The pages show the remaining
+   seconds as a `1:00` clock, and the server rejects an early resend with the
+   remaining wait.
 
 Codes are 8 digits, live 10 minutes, and allow 5 attempts, all configurable
 through `OTP_TTL_MINUTES`, `OTP_MAX_ATTEMPTS`, and `OTP_RESEND_COOLDOWN_SECONDS`.

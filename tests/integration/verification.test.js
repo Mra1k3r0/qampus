@@ -61,7 +61,7 @@ describe('verified session guard', () => {
 
     const registered = await agent.post('/register').type('form').send({
       fullName: 'Pending Student',
-      studentNo: '2026-9401',
+      studentNo: '221009401',
       email,
       password: 'QueueDemo2026!',
       confirmPassword: 'QueueDemo2026!',
@@ -262,7 +262,7 @@ describe('registration and verification flow', () => {
     const agent = request.agent(testApp.app);
     const email = 'flow.new@my.cspc.edu.ph';
 
-    const response = await registerUser(agent, { email, studentNo: '2026-9501' });
+    const response = await registerUser(agent, { email, studentNo: '221009501' });
 
     expect(response.status).toBe(303);
     expect(response.headers.location).toBe('/register/check-email');
@@ -299,17 +299,34 @@ describe('registration and verification flow', () => {
     const agent = request.agent(testApp.app);
     const email = 'flow.render@my.cspc.edu.ph';
 
-    await registerUser(agent, { email, studentNo: '2026-9502' });
+    await registerUser(agent, { email, studentNo: '221009502' });
 
     const checkEmail = await agent.get('/register/check-email');
     expect(checkEmail.status).toBe(200);
     expect(checkEmail.text).toContain('Check your email');
     expect(checkEmail.text).toContain(email);
+    expect(checkEmail.text).toContain('href="/verify-email"');
+    expect(checkEmail.text).toMatch(/data-resend-wait="(59|60)"/);
+    expect(checkEmail.text).toMatch(/data-resend-clock>(0:5\d|1:00)</);
 
     const verifyEmail = await agent.get('/verify-email');
     expect(verifyEmail.status).toBe(200);
     expect(verifyEmail.text).toContain('Verify your email');
     expect(verifyEmail.text).toContain(email);
+    expect(verifyEmail.text).toMatch(/data-resend-wait="(59|60)"/);
+  });
+
+  it('shows guidance instead of the code form when no request is pending', async () => {
+    const testApp = freshApp();
+    const agent = request.agent(testApp.app);
+
+    const checkEmail = await agent.get('/register/check-email');
+
+    expect(checkEmail.status).toBe(200);
+    expect(checkEmail.text).toContain('No code request is waiting');
+    expect(checkEmail.text).toContain('href="/login"');
+    expect(checkEmail.text).not.toContain('href="/verify-email"');
+    expect(checkEmail.text).not.toContain('data-resend-wait');
   });
 
   it('verifies the emailed code, bumps the session version, and allows login', async () => {
@@ -319,7 +336,7 @@ describe('registration and verification flow', () => {
 
     const { verified } = await registerAndVerify(testApp, agent, {
       email,
-      studentNo: '2026-9503',
+      studentNo: '221009503',
     });
 
     expect(verified.status).toBe(303);
@@ -343,7 +360,7 @@ describe('registration and verification flow', () => {
     const agent = request.agent(testApp.app);
     const email = 'flow.wrong@my.cspc.edu.ph';
 
-    await registerUser(agent, { email, studentNo: '2026-9504' });
+    await registerUser(agent, { email, studentNo: '221009504' });
     await drainOutbox(testApp);
     const code = newestCode(testApp);
     const userId = userIdFor(email);
@@ -368,7 +385,7 @@ describe('registration and verification flow', () => {
     expect(correct.headers.location).toBe('/login?verified=1');
   });
 
-  it('redirects to register when there is no pending session', async () => {
+  it('redirects to register with a warning when there is no pending session', async () => {
     const testApp = freshApp();
     const agent = request.agent(testApp.app);
     const token = await getCsrf(agent, '/register');
@@ -376,6 +393,9 @@ describe('registration and verification flow', () => {
     const getVerify = await agent.get('/verify-email');
     expect(getVerify.status).toBe(303);
     expect(getVerify.headers.location).toBe('/register');
+
+    const registerPage = await agent.get('/register');
+    expect(registerPage.text).toContain('That code entry expired.');
 
     const postVerify = await agent
       .post('/verify-email')
@@ -389,12 +409,79 @@ describe('registration and verification flow', () => {
     expect(postResend.headers.location).toBe('/register');
   });
 
+  it('reports the remaining cooldown when a resend comes too early', async () => {
+    const testApp = freshApp();
+    const agent = request.agent(testApp.app);
+    const email = 'flow.cooldown.message@my.cspc.edu.ph';
+
+    await registerUser(agent, { email, studentNo: '221009530' });
+
+    const token = await getCsrf(agent, '/register/check-email');
+    const response = await agent.post('/verify-email/resend').type('form').send({ _csrf: token });
+    expect(response.status).toBe(303);
+
+    const checkEmail = await agent.get('/register/check-email');
+    expect(checkEmail.text).toMatch(/Wait (1 minute|\d+ seconds?) before requesting another code\./);
+    expect(db.prepare('SELECT COUNT(*) AS count FROM auth_challenges WHERE user_id = ?').get(userIdFor(email)).count).toBe(1);
+  });
+
+  it('sends a new code once the cooldown has passed', async () => {
+    const testApp = freshApp();
+    const agent = request.agent(testApp.app);
+    const email = 'flow.cooldown.elapsed@my.cspc.edu.ph';
+
+    await registerUser(agent, { email, studentNo: '221009531' });
+    const userId = userIdFor(email);
+    db.prepare(
+      "UPDATE auth_challenges SET created_at = ? WHERE user_id = ? AND purpose = 'verify_email'",
+    ).run(new Date(Date.now() - 61 * 1000).toISOString(), userId);
+
+    const token = await getCsrf(agent, '/register/check-email');
+    const response = await agent.post('/verify-email/resend').type('form').send({ _csrf: token });
+
+    expect(response.status).toBe(303);
+    expect(response.headers.location).toBe('/register/check-email');
+    expect(challengeRows(userId)).toHaveLength(2);
+    expect(outboxRows(email, 'verify-code')).toHaveLength(2);
+  });
+
+  it('blocks the fourth code request in the 15 minute window and shows the wait', async () => {
+    const testApp = freshApp();
+    const agent = request.agent(testApp.app);
+    const email = 'flow.throttle@my.cspc.edu.ph';
+
+    await registerUser(agent, { email, studentNo: '221009532' });
+    const userId = userIdFor(email);
+
+    async function resendAfterCooldown() {
+      db.prepare(
+        "UPDATE auth_challenges SET created_at = ? WHERE user_id = ? AND purpose = 'verify_email'",
+      ).run(new Date(Date.now() - 61 * 1000).toISOString(), userId);
+      const token = await getCsrf(agent, '/register/check-email');
+      return agent.post('/verify-email/resend').type('form').send({ _csrf: token });
+    }
+
+    expect((await resendAfterCooldown()).status).toBe(303);
+    expect((await resendAfterCooldown()).status).toBe(303);
+    expect(challengeRows(userId)).toHaveLength(3);
+
+    const blocked = await resendAfterCooldown();
+    expect(blocked.status).toBe(303);
+    expect(challengeRows(userId)).toHaveLength(3);
+    expect(outboxRows(email, 'verify-code')).toHaveLength(3);
+
+    const checkEmail = await agent.get('/register/check-email');
+    expect(checkEmail.text).toContain('Wait 15 minutes before requesting another code.');
+    expect(checkEmail.text).toMatch(/data-resend-wait="(89\d|900)"/);
+    expect(checkEmail.text).toMatch(/data-resend-clock>1[45]:\d\d</);
+  });
+
   it('applies the resend cooldown without creating a second challenge or code', async () => {
     const testApp = freshApp();
     const agent = request.agent(testApp.app);
     const email = 'flow.cooldown@my.cspc.edu.ph';
 
-    await registerUser(agent, { email, studentNo: '2026-9505' });
+    await registerUser(agent, { email, studentNo: '221009505' });
     const userId = userIdFor(email);
 
     const token = await getCsrf(agent, '/register/check-email');
@@ -411,14 +498,14 @@ describe('registration and verification flow', () => {
     const agent = request.agent(testApp.app);
     const email = 'flow.duplicate.verified@my.cspc.edu.ph';
 
-    await registerAndVerify(testApp, agent, { email, studentNo: '2026-9506' });
+    await registerAndVerify(testApp, agent, { email, studentNo: '221009506' });
     const userId = userIdFor(email);
 
     const duplicateApp = freshApp();
     const duplicateAgent = request.agent(duplicateApp.app);
     const response = await registerUser(duplicateAgent, {
       email,
-      studentNo: '2026-9507',
+      studentNo: '221009507',
       fullName: 'Another Name',
     });
 
@@ -426,6 +513,10 @@ describe('registration and verification flow', () => {
     expect(response.headers.location).toBe('/register/check-email');
     expect(db.prepare('SELECT COUNT(*) AS count FROM users WHERE email = ?').get(email).count).toBe(1);
     expect(activeChallenges(userId)).toHaveLength(0);
+
+    const checkEmail = await duplicateAgent.get('/register/check-email');
+    expect(checkEmail.text).toContain('No code request is waiting');
+    expect(checkEmail.text).not.toContain('href="/verify-email"');
 
     const mail = outboxRows(email, 'account-exists');
     expect(mail).toHaveLength(1);
@@ -443,14 +534,14 @@ describe('registration and verification flow', () => {
     const agent = request.agent(testApp.app);
     const email = 'flow.duplicate.pending@my.cspc.edu.ph';
 
-    await registerUser(agent, { email, studentNo: '2026-9508' });
+    await registerUser(agent, { email, studentNo: '221009508' });
     const userId = userIdFor(email);
 
     const secondApp = freshApp();
     const secondAgent = request.agent(secondApp.app);
     const response = await registerUser(secondAgent, {
       email,
-      studentNo: '2026-9509',
+      studentNo: '221009509',
       fullName: 'Duplicate Pending',
     });
 
@@ -469,13 +560,13 @@ describe('registration and verification flow', () => {
 
     await registerUser(firstAgent, {
       email,
-      studentNo: '2026-9511',
+      studentNo: '221009511',
       fullName: 'First Claim',
       password: 'FirstPass2026!',
     });
     const second = await registerUser(secondAgent, {
       email,
-      studentNo: '2026-9512',
+      studentNo: '221009512',
       fullName: 'Email Owner',
       password: 'SecondPass2026!',
     });
@@ -483,7 +574,7 @@ describe('registration and verification flow', () => {
     expect(second.status).toBe(303);
     const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
     expect(user.full_name).toBe('Email Owner');
-    expect(user.student_no).toBe('2026-9512');
+    expect(user.student_no).toBe('221009512');
 
     await drainOutbox(testApp);
     const code = newestCode(testApp);
@@ -503,7 +594,7 @@ describe('registration and verification flow', () => {
     const agent = request.agent(testApp.app);
     const email = 'flow.csrf@my.cspc.edu.ph';
 
-    await registerUser(agent, { email, studentNo: '2026-9510' });
+    await registerUser(agent, { email, studentNo: '221009510' });
     await drainOutbox(testApp);
     const code = newestCode(testApp);
     const userId = userIdFor(email);

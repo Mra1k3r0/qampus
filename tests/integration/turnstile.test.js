@@ -134,7 +134,7 @@ describe('turnstile on auth routes', () => {
 
     const response = await agent.post('/register').type('form').send({
       fullName: 'Blocked Student',
-      studentNo: '2026-9101',
+      studentNo: '221009101',
       email,
       password: DEMO_PASSWORD,
       confirmPassword: DEMO_PASSWORD,
@@ -154,7 +154,7 @@ describe('turnstile on auth routes', () => {
 
     const response = await agent.post('/register').type('form').send({
       fullName: 'Allowed Student',
-      studentNo: '2026-9102',
+      studentNo: '221009102',
       email,
       password: DEMO_PASSWORD,
       confirmPassword: DEMO_PASSWORD,

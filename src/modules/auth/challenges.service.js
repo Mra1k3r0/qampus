@@ -87,6 +87,39 @@ function consumeThrottle(db, {
   return { allowed: false, retryAfterSeconds: blockSeconds };
 }
 
+function throttleWaitSeconds(db, {
+  purpose, email, mailConfig, now,
+}) {
+  if (!email) {
+    return 0;
+  }
+  const nowMs = toMs(now);
+  let wait = 0;
+  for (const window of ACCOUNT_LIMITS) {
+    const key = throttleKey(purpose, window.label, email, mailConfig.authPepper);
+    const row = repo.findThrottle(db, key);
+    if (!row || !row.blocked_until) {
+      continue;
+    }
+    wait = Math.max(wait, Math.ceil((toMs(row.blocked_until) - nowMs) / MS_PER_SECOND));
+  }
+  return Math.max(0, wait);
+}
+
+function resendWaitSeconds(db, {
+  userId, email = '', purpose = VERIFY_EMAIL, mailConfig = config.mail, now = nowIso(),
+}) {
+  let wait = throttleWaitSeconds(db, {
+    purpose, email, mailConfig, now,
+  });
+  const latest = repo.findLatest(db, userId, purpose);
+  if (latest) {
+    const elapsedSeconds = (toMs(now) - toMs(latest.created_at)) / MS_PER_SECOND;
+    wait = Math.max(wait, Math.ceil(mailConfig.resendCooldownSeconds - elapsedSeconds));
+  }
+  return Math.max(0, wait);
+}
+
 function assertCanIssue(db, { userId, purpose, email, mailConfig, now }) {
   const latest = repo.findLatest(db, userId, purpose);
   if (latest) {
@@ -126,8 +159,17 @@ async function issueChallenge(db, {
   const codeHash = await bcrypt.hash(code, BCRYPT_COST);
   const expiresAt = new Date(toMs(now) + mailConfig.ttlMinutes * MS_PER_MINUTE).toISOString();
 
-  return immediateTransaction(db, () => {
-    assertCanIssue(db, { userId, purpose, email, mailConfig, now });
+  // The throttle block must survive the refused request, so capture the
+  // refusal inside the transaction and rethrow after it commits.
+  let refusal = null;
+
+  const issued = immediateTransaction(db, () => {
+    try {
+      assertCanIssue(db, { userId, purpose, email, mailConfig, now });
+    } catch (error) {
+      refusal = error;
+      return null;
+    }
 
     repo.supersedeActive(db, userId, purpose, now);
     const id = repo.insertChallenge(db, {
@@ -157,6 +199,12 @@ async function issueChallenge(db, {
 
     return { id, code, expiresAt };
   });
+
+  if (refusal) {
+    throw refusal;
+  }
+
+  return issued;
 }
 
 function writeChallengeAudit(db, { userId, challengeId, purpose, outcome, attempts }) {
@@ -245,5 +293,6 @@ module.exports = {
   issueChallenge,
   verifyChallenge,
   consumeThrottle,
+  resendWaitSeconds,
   ACCOUNT_LIMITS,
 };

@@ -1,0 +1,18 @@
+<%
+  const waitSeconds = typeof resendWaitSeconds === 'number' && resendWaitSeconds > 0
+    ? resendWaitSeconds
+    : 0;
+  const waitLabel = `${Math.floor(waitSeconds / 60)}:${String(waitSeconds % 60).padStart(2, '0')}`;
+%>
+<form class="auth-resend" method="post" action="/verify-email/resend" data-resend-wait="<%= waitSeconds %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button class="auth-resend__button" type="submit" data-resend-button<%= waitSeconds > 0 ? ' disabled' : '' %>>Send a new code</button>
+</form>
+
+<p class="auth-note" data-resend-note>
+  <% if (waitSeconds > 0) { %>
+  You can send a new code in <span data-resend-clock><%= waitLabel %></span>.
+  <% } else { %>
+  You can send a new code now.
+  <% } %>
+</p>

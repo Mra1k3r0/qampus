@@ -80,7 +80,7 @@ beforeEach(() => {
   migrate(db);
   const user = createUser(db, {
     fullName: 'Challenge Student',
-    studentNo: '2026-0200',
+    studentNo: '221000200',
     email: 'student@example.com',
     passwordHash: 'hash',
     role: 'student',

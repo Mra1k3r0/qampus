@@ -48,7 +48,7 @@ describe('auth routes', () => {
     const token = await getCsrf(agent, '/register');
     const payload = {
       fullName: 'New Student',
-      studentNo: '2026-9001',
+      studentNo: '221009001',
       email: 'new.student@my.cspc.edu.ph',
       password: 'QueueDemo2026!',
       confirmPassword: 'QueueDemo2026!',
@@ -75,7 +75,7 @@ describe('auth routes', () => {
     const token = await getCsrf(agent, '/register');
     const payload = {
       fullName: 'Alex Reyes',
-      studentNo: '2026-9002',
+      studentNo: '221009002',
       email: 'student1@my.cspc.edu.ph',
       password: 'QueueDemo2026!',
       confirmPassword: 'QueueDemo2026!',
@@ -104,7 +104,7 @@ describe('auth routes', () => {
 
     const response = await agent.post('/register').type('form').send({
       fullName: 'Bad Input',
-      studentNo: '2026-9003',
+      studentNo: '221009003',
       email: 'not-an-email',
       password: 'short12',
       confirmPassword: 'short12',
@@ -116,7 +116,7 @@ describe('auth routes', () => {
     expect(response.text).toContain('email');
     const row = db
       .prepare('SELECT id FROM users WHERE student_no = ?')
-      .get('2026-9003');
+      .get('221009003');
     expect(row).toBeUndefined();
   });
 
@@ -155,7 +155,7 @@ describe('auth routes', () => {
 
     const response = await agent.post('/register').type('form').send({
       fullName: 'No Consent',
-      studentNo: '2026-9004',
+      studentNo: '221009004',
       email: 'no.consent@my.cspc.edu.ph',
       password: 'QueueDemo2026!',
       confirmPassword: 'QueueDemo2026!',
@@ -166,7 +166,7 @@ describe('auth routes', () => {
     expect(response.text).toContain('Accept the terms to continue.');
     const row = db
       .prepare('SELECT id FROM users WHERE student_no = ?')
-      .get('2026-9004');
+      .get('221009004');
     expect(row).toBeUndefined();
   });
 
@@ -422,8 +422,8 @@ describe('password strength rules', () => {
   it('rejects an 8 character or longer password without a digit or without a letter', async () => {
     const message = 'Password must have at least 8 characters, including a letter and a number.';
     const cases = [
-      { password: 'abcdefgh', email: 'no.digit@my.cspc.edu.ph', studentNo: '2026-9201' },
-      { password: '12345678', email: 'no.letter@my.cspc.edu.ph', studentNo: '2026-9202' },
+      { password: 'abcdefgh', email: 'no.digit@my.cspc.edu.ph', studentNo: '221009201' },
+      { password: '12345678', email: 'no.letter@my.cspc.edu.ph', studentNo: '221009202' },
     ];
 
     for (const testCase of cases) {
@@ -465,7 +465,7 @@ describe('password strength rules', () => {
 
       const response = await agent.post('/register').type('form').send({
         fullName: 'Leaked Password',
-        studentNo: '2026-9301',
+        studentNo: '221009301',
         email,
         password,
         confirmPassword: password,
@@ -628,7 +628,7 @@ describe('register guest guard', () => {
 
     const response = await agent.post('/register').type('form').send({
       fullName: 'Guest Only',
-      studentNo: '2026-9005',
+      studentNo: '221009005',
       email,
       password: 'QueueDemo2026!',
       confirmPassword: 'QueueDemo2026!',

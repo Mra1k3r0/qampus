@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import http from 'node:http';
 import request from 'supertest';
 import dbHelper from '../helpers/db.js';
 import appHelper from '../helpers/app.js';
@@ -77,7 +78,9 @@ describe('discovery routes', () => {
     ]);
 
     expect(home.text).toContain('name="robots" content="index, follow, max-image-preview:large"');
+    expect(home.text).toContain('name="keywords"');
     expect(login.text).toContain('name="robots" content="noindex, nofollow"');
+    expect(login.text).not.toContain('name="keywords"');
   });
 
   it('marks a missing page noindex', async () => {
@@ -98,6 +101,38 @@ describe('discovery routes', () => {
     expect(types).toContain('Organization');
     expect(types).toContain('WebSite');
     expect(types).toContain('WebApplication');
+
+    const webapp = data['@graph'].find((node) => node['@type'] === 'WebApplication');
+    expect(webapp.keywords).toContain('CSPC CCIT');
+    expect(webapp.featureList.length).toBeGreaterThan(0);
+  });
+
+  it('escapes markup inside the JSON-LD block', async () => {
+    const server = app.listen(0);
+    try {
+      const { port } = server.address();
+      const result = await new Promise((resolve, reject) => {
+        const req = http.request({
+          host: '127.0.0.1',
+          port,
+          path: '/</script><script>alert(1)</script>',
+          method: 'GET',
+        }, (res) => {
+          let text = '';
+          res.setEncoding('utf8');
+          res.on('data', (chunk) => { text += chunk; });
+          res.on('end', () => resolve({ status: res.statusCode, text }));
+        });
+        req.on('error', reject);
+        req.end();
+      });
+
+      expect(result.status).toBe(404);
+      expect(result.text).not.toContain('</script><script>alert(1)</script>');
+      expect(result.text).toContain('\\u003c/script\\u003e');
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
   });
 
   it('puts canonical and social metadata in the page head', async () => {

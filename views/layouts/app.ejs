@@ -17,6 +17,14 @@
       '/privacy': 'Qampus privacy policy: what student data is stored, what the public display hides, and how long records are kept.',
     };
     const metaDescription = pageDescriptions[currentPath] || pageDescription;
+    const pageKeywords = [
+      'Qampus',
+      'CSPC CCIT',
+      'student queueing system',
+      'campus queue',
+      'queue management',
+      'Camarines Sur Polytechnic Colleges',
+    ];
     const noindexExact = [
       '/login',
       '/register',
@@ -81,6 +89,8 @@
           '@id': publicBaseUrl + '/#website',
           url: publicBaseUrl + '/',
           name: 'Qampus',
+          alternateName: 'Qampus Queue',
+          description: pageDescription,
           inLanguage: 'en-PH',
           publisher: { '@id': publicBaseUrl + '/#organization' },
         },
@@ -90,9 +100,17 @@
           name: 'Qampus',
           url: pageUrl,
           description: metaDescription,
+          keywords: pageKeywords,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'Web',
           browserRequirements: 'Core pages work without JavaScript. Live updates need it.',
+          screenshot: socialImage,
+          featureList: [
+            'Take a ticket for a campus office',
+            'Track the queue position from a phone',
+            'Staff counter console',
+            'Public now-serving display',
+          ],
           inLanguage: 'en-PH',
           isAccessibleForFree: true,
           offers: {
@@ -114,11 +132,23 @@
         },
       ],
     };
+
+    function jsonLdScript(value) {
+      return JSON.stringify(value)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+    }
   %>
   <meta name="description" content="<%= metaDescription %>">
   <meta name="author" content="Freedom Society">
   <meta name="application-name" content="Qampus">
   <meta name="robots" content="<%= robotsValue %>">
+  <% if (!isPrivatePage) { %>
+  <meta name="keywords" content="<%= pageKeywords.join(', ') %>">
+  <% } %>
   <title><%= appName %> | <%= title %></title>
   <link rel="canonical" href="<%= pageUrl %>">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
@@ -137,8 +167,9 @@
   <meta name="twitter:title" content="<%= appName %> | <%= title %>">
   <meta name="twitter:description" content="<%= metaDescription %>">
   <meta name="twitter:image" content="<%= socialImage %>">
+  <meta name="twitter:image:alt" content="Qampus, a campus queueing system for CSPC CCIT">
   <link rel="manifest" href="/site.webmanifest">
-  <script type="application/ld+json"><%- JSON.stringify(structuredData) %></script>
+  <script type="application/ld+json"><%- jsonLdScript(structuredData) %></script>
   <link rel="icon" href="<%= assetUrl('/favicon.ico') %>" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="<%= assetUrl('/images/cspc/seal-32.png') %>">
   <link rel="apple-touch-icon" sizes="180x180" href="<%= assetUrl('/images/cspc/seal-180.png') %>">

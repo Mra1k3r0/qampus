@@ -127,7 +127,7 @@ describe('security', () => {
 
     const response = await request(app).post('/register').type('form').send({
       fullName: 'No Token',
-      studentNo: '2026-9100',
+      studentNo: '221009100',
       email: 'no.token@my.cspc.edu.ph',
       password: 'QueueDemo2026!',
       confirmPassword: 'QueueDemo2026!',

@@ -38,6 +38,11 @@
   cursor: pointer;
 }
 
+.auth-resend__button:disabled {
+  color: var(--color-ink-muted);
+  cursor: not-allowed;
+}
+
 .auth-note {
   max-width: 46ch;
   font-size: var(--text-small);

@@ -18,6 +18,9 @@
     ? csrfToken
     : '';
   const ttl = typeof ttlMinutes === 'number' && ttlMinutes > 0 ? ttlMinutes : 10;
+  const waitSeconds = typeof resendWaitSeconds !== 'undefined' && resendWaitSeconds > 0
+    ? resendWaitSeconds
+    : 0;
   const summaryLines = [];
 
   if (errorBag.form) {
@@ -82,10 +85,7 @@
       <button class="btn btn--primary btn--block" type="submit">Verify</button>
     </form>
 
-    <form class="auth-resend" method="post" action="/verify-email/resend">
-      <input type="hidden" name="_csrf" value="<%= token %>">
-      <button class="auth-resend__button" type="submit">Send a new code</button>
-    </form>
+    <%- include('../partials/resend-wait', { resendWaitSeconds: waitSeconds, csrfToken: token }) %>
 
     <p class="form__foot">Back to <a href="/login">sign in</a>.</p>
   </div>

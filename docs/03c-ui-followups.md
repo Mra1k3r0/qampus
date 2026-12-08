@@ -86,7 +86,7 @@ Join, leave, call next, start, serve, no-show, recall, public display, and admin
 - The footer opens with the seal, the Qampus wordmark, and a short description, then office hours, location, and help. The base line reads `© 2026 qampus.dpdns.org`; the theme toggle sits in the same block, and Terms and Policy sit at the right edge. Five clicks on the toggle within two seconds reveals the midnight theme; the reveal holds for a moment so continued clicking does not undo it.
 - Terms of Use live at `/rules`. The old `/policy` path returns a 301 to `/rules`, and the sitemap plus `llms.txt` point to `/rules`.
 - The Privacy Policy is a standalone page at `/privacy`, linked from the register consent line and the footer.
-- Discovery files are self-hosted: `robots.txt`, `sitemap.xml`, `llms.txt`, and `site.webmanifest`, with canonical, Open Graph, and JSON-LD tags in the layout head.
+- Discovery files are self-hosted: `robots.txt`, `sitemap.xml`, `llms.txt`, and `site.webmanifest`, with canonical, Open Graph, and JSON-LD tags in the layout head. Public pages also carry a keywords meta and a schema keywords array; private pages drop the keywords meta. The JSON-LD string escapes `<`, `>`, and `&`, so a crafted path cannot close the script block.
 
 ## Called-ticket alert
 

@@ -34,7 +34,7 @@ describe('campus email policy', () => {
   function register(agent, overrides) {
     return getCsrf(agent, '/register').then((token) => agent.post('/register').type('form').send({
       fullName: 'Policy Student',
-      studentNo: '2026-9100',
+      studentNo: '221009100',
       email: 'policy.student@my.cspc.edu.ph',
       password: 'QueueDemo2026!',
       confirmPassword: 'QueueDemo2026!',
@@ -55,19 +55,19 @@ describe('campus email policy', () => {
   it('rejects a non-campus domain and a lookalike domain', async () => {
     const agent = request.agent(app);
 
-    const gmail = await register(agent, { email: 'juan@gmail.com', studentNo: '2026-9101' });
+    const gmail = await register(agent, { email: 'juan@gmail.com', studentNo: '221009101' });
     expect(gmail.status).toBe(400);
     expect(gmail.text).toContain('Use your CSPC email');
 
     const lookalike = await register(agent, {
       email: 'juan@my.cspc.edu.ph.evil.com',
-      studentNo: '2026-9102',
+      studentNo: '221009102',
     });
     expect(lookalike.status).toBe(400);
     expect(lookalike.text).toContain('Use your CSPC email');
 
     const rows = db
-      .prepare("SELECT id FROM users WHERE student_no IN ('2026-9101', '2026-9102')")
+      .prepare("SELECT id FROM users WHERE student_no IN ('221009101', '221009102')")
       .all();
     expect(rows).toEqual([]);
   });
@@ -77,20 +77,20 @@ describe('campus email policy', () => {
 
     const plus = await register(agent, {
       email: 'juan+tag@my.cspc.edu.ph',
-      studentNo: '2026-9103',
+      studentNo: '221009103',
     });
     expect(plus.status).toBe(400);
     expect(plus.text).toContain('Special symbols are not allowed');
 
     const underscore = await register(agent, {
       email: 'juan_tag@my.cspc.edu.ph',
-      studentNo: '2026-9106',
+      studentNo: '221009106',
     });
     expect(underscore.status).toBe(400);
     expect(underscore.text).toContain('Special symbols are not allowed');
 
     const rows = db
-      .prepare("SELECT id FROM users WHERE student_no IN ('2026-9103', '2026-9106')")
+      .prepare("SELECT id FROM users WHERE student_no IN ('221009103', '221009106')")
       .all();
     expect(rows).toEqual([]);
   });
@@ -100,14 +100,14 @@ describe('campus email policy', () => {
 
     const first = await register(agent, {
       email: 'Juan.DelaCruz@MY.CSPC.EDU.PH',
-      studentNo: '2026-9104',
+      studentNo: '221009104',
     });
     expect(first.status).toBe(303);
     expect(first.headers.location).toBe('/register/check-email');
 
     const second = await register(agent, {
       email: 'juandelacruz@my.cspc.edu.ph',
-      studentNo: '2026-9105',
+      studentNo: '221009105',
     });
     expect(second.status).toBe(303);
     expect(second.headers.location).toBe('/register/check-email');
@@ -124,12 +124,12 @@ describe('campus email policy', () => {
     expect(rows[0]).toEqual({
       email: 'juan.delacruz@my.cspc.edu.ph',
       email_canonical: 'juan.delacruz@my.cspc.edu.ph',
-      student_no: '2026-9104',
+      student_no: '221009104',
     });
     expect(rows[1]).toEqual({
       email: 'juandelacruz@my.cspc.edu.ph',
       email_canonical: 'juandelacruz@my.cspc.edu.ph',
-      student_no: '2026-9105',
+      student_no: '221009105',
     });
   });
 
