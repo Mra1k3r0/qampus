@@ -191,4 +191,23 @@
       <% } %>
     </section>
   </div>
+
+  <section class="section" aria-labelledby="log-title">
+    <div class="section__head">
+      <p class="eyebrow">Today's log</p>
+      <h2 id="log-title">Finished tickets</h2>
+      <p class="section__lede">The record of served, left, and missed tickets for today.</p>
+      <% if (hasLogTickets) { %>
+      <p class="section__aside">
+        <a href="/staff/queue/export.csv">Download today's log as CSV</a>
+      </p>
+      <% } %>
+    </div>
+    <%- include('../partials/staff-log', {
+      tickets: logTickets,
+      summary: logSummary,
+      statusLabels: statusLabels,
+      statusClasses: statusClasses,
+    }) %>
+  </section>
 </div>

@@ -1,4 +1,6 @@
 const ACTIVE_STATUSES = ['waiting', 'called', 'serving'];
+const FINISHED_STATUSES = ['served', 'left', 'no_show', 'expired'];
+const HISTORY_LIMIT = 10;
 
 const POSITION_SQL = `(
   SELECT COUNT(*)
@@ -66,6 +68,24 @@ function mapStaffTicket(row) {
     callCount: row.call_count,
     calledAt: row.called_at || null,
     startedAt: row.started_at || null,
+  };
+}
+
+function mapHistoryTicket(row) {
+  return {
+    id: row.id,
+    code: row.code,
+    status: row.status,
+    serviceId: row.service_id,
+    serviceCode: row.service_code,
+    serviceName: row.service_name,
+    counterName: row.counter_name || null,
+    studentName: row.student_name || null,
+    studentNo: row.student_no || null,
+    createdAt: row.created_at,
+    calledAt: row.called_at || null,
+    startedAt: row.started_at || null,
+    endedAt: row.ended_at || null,
   };
 }
 
@@ -152,6 +172,44 @@ function listActiveTicketsForDate(db, date) {
     .map(mapStaffTicket);
 }
 
+function listFinishedTicketsForUser(db, { userId, limit = HISTORY_LIMIT }) {
+  const placeholders = FINISHED_STATUSES.map(() => '?').join(', ');
+  return db
+    .prepare(
+      `SELECT t.id, t.code, t.status, t.service_id, t.created_at,
+              t.called_at, t.started_at, t.ended_at,
+              s.code AS service_code, s.name AS service_name,
+              c.name AS counter_name
+       FROM tickets t
+       JOIN services s ON s.id = t.service_id
+       LEFT JOIN counters c ON c.id = t.counter_id
+       WHERE t.user_id = ? AND t.status IN (${placeholders})
+       ORDER BY t.ended_at DESC, t.id DESC
+       LIMIT ?`,
+    )
+    .all(userId, ...FINISHED_STATUSES, limit)
+    .map(mapHistoryTicket);
+}
+
+function listFinishedTicketsForDate(db, date) {
+  const placeholders = FINISHED_STATUSES.map(() => '?').join(', ');
+  return db
+    .prepare(
+      `SELECT t.id, t.code, t.status, t.service_id, t.created_at,
+              t.called_at, t.started_at, t.ended_at,
+              s.code AS service_code, s.name AS service_name,
+              c.name AS counter_name, u.full_name AS student_name, u.student_no AS student_no
+       FROM tickets t
+       JOIN services s ON s.id = t.service_id
+       LEFT JOIN users u ON u.id = t.user_id
+       LEFT JOIN counters c ON c.id = t.counter_id
+       WHERE t.service_date = ? AND t.status IN (${placeholders})
+       ORDER BY t.ended_at DESC, t.id DESC`,
+    )
+    .all(date, ...FINISHED_STATUSES)
+    .map(mapHistoryTicket);
+}
+
 function countTicketsByStatus(db, date) {
   return db
     .prepare(
@@ -180,6 +238,8 @@ module.exports = {
   listServicesWithStatus,
   listActiveTicketsForUser,
   listActiveTicketsForDate,
+  listFinishedTicketsForUser,
+  listFinishedTicketsForDate,
   countTicketsByStatus,
   latestUpdatedAt,
 };

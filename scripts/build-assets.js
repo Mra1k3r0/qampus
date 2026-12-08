@@ -24,6 +24,7 @@ const PAGE_BUNDLES = {
     'views/pages/queue-dashboard.ejs',
     'views/pages/queue-service.ejs',
     'views/pages/ticket.ejs',
+    'views/partials/queue-history.ejs',
     'views/partials/call-watch.ejs',
     'public/js/app.js',
     'public/js/call-watch.js',
@@ -32,6 +33,7 @@ const PAGE_BUNDLES = {
   staff: [
     'views/pages/staff-queue.ejs',
     'views/pages/staff-ticket.ejs',
+    'views/partials/staff-log.ejs',
     'public/js/app.js',
     'public/js/staff.js',
   ],

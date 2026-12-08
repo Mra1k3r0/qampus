@@ -273,3 +273,59 @@ describe('queue schedule status', () => {
     expect(response.text).toContain('Closed for now. Opens at 08:00.');
   });
 });
+
+describe('queue history', () => {
+  let db;
+  let app;
+  let cleanup;
+
+  beforeAll(() => {
+    const testDb = createTestDatabase({ includeTickets: true });
+    db = testDb.db;
+    cleanup = testDb.cleanup;
+    app = createTestApp(db).app;
+
+    const created = db.prepare('SELECT created_at FROM tickets WHERE id = ?').get(1);
+    const at = (minutes) => new Date(Date.parse(created.created_at) + minutes * 60000).toISOString();
+    db.prepare(
+      `UPDATE tickets
+       SET status = 'served', called_at = ?, started_at = ?, ended_at = ?, updated_at = ?
+       WHERE id = ?`,
+    ).run(at(12), at(13), at(33), at(33), 1);
+  });
+
+  afterAll(() => {
+    cleanup();
+  });
+
+  async function login(agent, email) {
+    const token = await getCsrf(agent, '/login');
+    return agent.post('/login').type('form').send({ email, password: DEMO_PASSWORD, _csrf: token });
+  }
+
+  it('shows a student their finished ticket with wait and service time', async () => {
+    const agent = request.agent(app);
+    await login(agent, 'student1@my.cspc.edu.ph');
+
+    const response = await agent.get('/queue');
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('Your recent tickets');
+    expect(response.text).toContain('Last finished ticket');
+    expect(response.text).toContain('REG-001');
+    expect(response.text).toContain('Completed');
+    expect(response.text).toContain('12 min');
+    expect(response.text).toContain('20 min');
+  });
+
+  it('keeps another student ticket out of a student history', async () => {
+    const agent = request.agent(app);
+    await login(agent, 'student2@my.cspc.edu.ph');
+
+    const response = await agent.get('/queue');
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('No finished tickets yet');
+    expect(response.text).not.toContain('REG-001');
+  });
+});

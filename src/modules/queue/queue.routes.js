@@ -14,6 +14,7 @@ function createQueueRouter({ db, security }) {
     res.render('pages/queue-dashboard', {
       title: 'My queue',
       tickets: dashboard.tickets,
+      recentTickets: dashboard.recentTickets,
       services: dashboard.services,
       todayLabel: dashboard.todayLabel,
       openCount: dashboard.openCount,
