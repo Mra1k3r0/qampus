@@ -103,6 +103,9 @@ manual check recorded in `09b-evidence-and-gaps.md`.
 
 ## 8. Open questions
 
+The email and student number decisions are worked through in
+`13b-identity-and-abuse-controls.md` and its two children.
+
 - Which sending domain, and who owns its DNS?
 - Is Brevo branding acceptable for a school deployment?
 - Any email with proof, or only `my.cspc.edu.ph`?

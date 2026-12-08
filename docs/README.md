@@ -66,6 +66,9 @@ docs/
   11d-remediation-plan.md          ordered fixes, acceptance tests, commands
   12-deployment-review.md          live checks, risks before submission, verdict
   13-round2-plan.md                auth, mail, QR, and backlog tracker, planned items
+  13b-identity-and-abuse-controls.md  index; children 13b1 email, 13b2 student
+  13b1-campus-email-and-alias.md   registration allowlist, canonical email, aliases
+  13b2-student-number.md           student number pattern, normalization, tests
   evidence/                        screenshots and command output, not prose
 ```
 
