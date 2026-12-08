@@ -21,15 +21,17 @@ as evidence of working code.
 
 | Work | Commits | State |
 | --- | --- | --- |
-| UI consistency pass | `363c70c` | Squashed, tested |
-| History, daily log, CSV and JSON | `e6435bf`, `81b6e0d`, `9a93046` | Merged, I57 to I61 |
-| Auth schema and mail delivery | `b93e817` | Merged, U21 to U24 |
-| Verification and reset flows | `eebea22` | Merged, I62 to I66 |
-| Auth tests | `e2f594d` | Merged, 284 tests |
-| Auth docs | `a956b13` | Merged, `02c` and `02d` splits |
-| Branch spec and plan | On the same port | Kept in `docs/superpowers/` |
+| UI consistency pass | `79bd115`, `95cfe49` | Merged |
+| History, daily log, CSV and JSON | `b86c1f6`, `c4a2764` | Merged, I57 to I61 |
+| Auth schema and mail delivery | `059d79e` | Merged, U21 to U24 |
+| Verification and reset flows | `9796c80` | Merged, I62 to I66 |
+| Auth tests | `8f8cffa` | Merged, 284 tests |
+| Auth docs | `1864cbc` | Merged, `02c` and `02d` splits |
+| Round 2 tracker | `7eadca0` | Merged |
+| Branch spec and plan | In the branch | Kept in `docs/superpowers/` |
 
-Nothing is pushed yet; `master` is 8 commits ahead of `origin/master`.
+`master`, `origin/master`, and the branch all carry `7eadca0`. The Round 2 polish
+is on `feat/round2-polish` behind PR #11. It is not merged until the PR closes.
 
 ## 3. Mail provider decision
 
@@ -84,8 +86,9 @@ its own failure modes for no measured gain. Manual code entry stays.
 
 ## 7. Sequence and gates
 
-1. Refresh the docs that still describe the pre-merge state.
-2. Push `master` and open a PR for the peer review the repo rules require.
+1. Refresh the docs that still describe the pre-merge state. Done.
+2. Push the branch and open a PR for the peer review the repo rules require.
+   Done; PR #11 is open.
 3. Verify production mail on a real domain, sending to Gmail and Outlook, and
    record SPF, DKIM, and DMARC.
 4. Add multi-day reporting and the audit viewer.
