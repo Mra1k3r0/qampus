@@ -40,7 +40,7 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U20 | `src/core/privacy.js` | Name masking | `Steve Jobs` becomes `S... J...`; extra whitespace collapses; a single name keeps one initial; a missing name is empty |
 ## 4. Integration Test Matrix
 
-I01 to I60 are in `05b-integration-tests.md`.
+I01 to I61 are in `05b-integration-tests.md`.
 
 ## 5. Manual Test Matrix
 | ID | Case | Pass condition |
@@ -61,8 +61,8 @@ I01 to I60 are in `05b-integration-tests.md`.
 | M14 | Staff filters | Filter by service and status combines correctly and survives refresh |
 | M15 | Error recovery | 500 page offers safe back link; no raw SQL or stack visible |
 | M16 | Double click join | Rapid double click creates one ticket and one confirmation |
-| M17 | Daily log download | The CSV opens in a spreadsheet with one row per finished ticket, Manila timestamps, and human status labels; a student has no link and gets 403 |
-| M18 | History and log at 320 px | Recent tickets and today's log stack as lists with no horizontal scroll, and the CSV link keeps a 44 px target |
+| M17 | Daily log download | The CSV opens in a spreadsheet and the JSON parses in a viewer with one entry per finished ticket, Manila or ISO 8601 times, and human status labels; a student has no link and gets 403 |
+| M18 | History and log at 320 px | Recent tickets and today's log stack as lists with no horizontal scroll, and the CSV and JSON links keep 44 px targets |
 ## 6. Defect Log Template
 | ID | Severity | Steps | Expected | Actual | Evidence | Owner | Status |
 |----|----------|-------|----------|--------|----------|-------|--------|

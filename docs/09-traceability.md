@@ -5,7 +5,7 @@ Purpose: prove that every rubric criterion and every requirement has a build art
 ## 1. Rules
 
 - Source of truth for requirements: `01-requirements.md`, FR-01 to FR-16 and NFR-01 to NFR-08.
-- Source of truth for test IDs: `05-test-plan.md`, U01 to U19, I01 to I60, M01 to M18, D01 to D05. FR to test mapping lives in section 5 of this file.
+- Source of truth for test IDs: `05-test-plan.md`, U01 to U19, I01 to I61, M01 to M18, D01 to D05. FR to test mapping lives in section 5 of this file.
 - Source of truth for phases: `04-sdlc-plan.md`, P0 to P13.
 - A requirement is covered only when the test exists, passes, and the evidence path is recorded in `09b-evidence-and-gaps.md` section 10.
 - Do not mark a row Done because the page renders. Mark it Done when the failure case also passes.
@@ -59,7 +59,7 @@ Purpose: prove that every rubric criterion and every requirement has a build art
 | FR-13 | Register, login, logout, hashed password, server-side session | `src/modules/auth/*`, `src/core/session-store.js` | U14, U16, I01 to I08 | M05, M13 | Built |
 | FR-14 | Server-side role and ownership checks, audited | `src/core/security.js`, `src/modules/tickets/tickets.rules.js`, `src/core/audit.js` | U02, U12, U13, I09, I10, I42, I43, I44 | D05 | Built |
 | FR-15 | Student sees the last 10 finished tickets, own rows only | `src/modules/queue/queue.repository.js`, `src/modules/queue/queue.service.js`, `views/pages/queue-dashboard.ejs`, `views/partials/queue-history.ejs` | I57 | M18 | Built |
-| FR-16 | Staff and office head see the daily log and download it as CSV | `src/modules/staff/staff.routes.js`, `src/modules/queue/queue.service.js`, `src/core/csv.js`, `src/core/privacy.js`, `views/pages/staff-queue.ejs`, `views/partials/staff-log.ejs` | U19, U20, I59, I60 | M17, M18 | Built |
+| FR-16 | Staff and office head see the daily log and download it as CSV or JSON | `src/modules/staff/staff.routes.js`, `src/modules/queue/queue.service.js`, `src/core/csv.js`, `src/core/privacy.js`, `views/pages/staff-queue.ejs`, `views/partials/staff-log.ejs` | U19, U20, I59, I60, I61 | M17, M18 | Built |
 
 ## 6. Non-functional requirement traceability
 

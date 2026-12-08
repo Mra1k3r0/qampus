@@ -44,7 +44,7 @@ docs/
   03c-ui-followups.md              landed UI decisions and open issues
   04-sdlc-plan.md                  ranked phases, lanes, gates, risks
   05-test-plan.md                  test strategy, unit, manual, drill matrices
-  05b-integration-tests.md         I01 to I60, the HTTP and database matrix
+  05b-integration-tests.md         I01 to I61, the HTTP and database matrix
   06-git-and-ai.md                 branching, commits, PRs, review, licence, AI log
   07-demo-script.md                run of show, accounts, fallbacks, Q&A
   08-deployment.md                 hosting options, env vars, local LAN, rollback

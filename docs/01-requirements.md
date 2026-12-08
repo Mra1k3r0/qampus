@@ -41,7 +41,7 @@ Definitions: **Ticket** one student's place in one service queue for one service
 | FR-13 | A visitor registers a student account with full name, email, student number, and password; passwords are hashed with bcrypt; login and logout manage a server-side session. | Must |
 | FR-14 | Server-side role checks limit student actions to owned tickets and staff actions to staff or admin; unauthorized requests are rejected and audited. | Must |
 | FR-15 | A student sees their last 10 finished tickets with status, service, wait in minutes, service time in minutes, and issue time; only their own rows render. | Should |
-| FR-16 | Staff and the office head see today's finished tickets with each student's name masked to initials plus the student number, and download the same rows as a CSV attachment with ticket, masked student, student number, service, status, wait, service time, and Asia/Manila timestamps; students are refused; cells that open with a formula marker are defanged. | Should |
+| FR-16 | Staff and the office head see today's finished tickets with each student's name masked to initials plus the student number, and download the same rows as a CSV or JSON attachment; CSV carries ticket, masked student, student number, service, status, wait, service time, and Asia/Manila timestamps and defangs cells that open with a formula marker; JSON carries the same fields with raw status keys and ISO 8601 times; students are refused. | Should |
 
 FR-13 and FR-14 are foundational account controls. They are numbered after the queue requirements so the queue IDs stay stable across the requirements, UI, test, and traceability documents.
 ## 5. Non-Functional Requirements

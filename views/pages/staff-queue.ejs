@@ -198,9 +198,17 @@
       <h2 id="log-title">Finished tickets</h2>
       <p class="section__lede">The record of served, left, and missed tickets for today.</p>
       <% if (hasLogTickets) { %>
-      <p class="section__aside">
-        <a href="/staff/queue/export.csv">Download today's log as CSV</a>
-      </p>
+      <div class="section__aside export-options">
+        <p class="export-options__label">Download today's log</p>
+        <ul class="export-options__list">
+          <li>
+            <a href="/staff/queue/export.csv" aria-label="Download today's log as CSV">CSV</a>
+          </li>
+          <li>
+            <a href="/staff/queue/export.json" aria-label="Download today's log as JSON">JSON</a>
+          </li>
+        </ul>
+      </div>
       <% } %>
     </div>
     <%- include('../partials/staff-log', {
