@@ -43,7 +43,7 @@
       const closesValue = formValue('closesAt', service.closesAt);
       const isOpenChecked = raw
         ? raw.isOpen === '1' || raw.isOpen === 'on' || raw.isOpen === true
-        : service.isOpen;
+        : service.isEnabled;
 
       const nameError = errorBag.name;
       const descriptionError = errorBag.description;
@@ -66,9 +66,9 @@
           <p class="admin-form__code"><%= service.code %></p>
           <h2 class="admin-form__title"><%= service.name %></h2>
         </div>
-        <p class="pill <%= service.isOpen ? 'pill--open' : 'pill--closed' %>">
+        <p class="pill <%= service.openClass %>">
           <span class="pill__dot" aria-hidden="true"></span>
-          <%= service.isOpen ? 'Open' : 'Closed' %>
+          <%= service.isOpen ? 'Open now' : 'Closed now' %>
         </p>
       </div>
 
@@ -162,8 +162,8 @@
           <label class="checkbox" for="isOpen-<%= service.id %>">
             <input class="checkbox__input" id="isOpen-<%= service.id %>" name="isOpen" type="checkbox" value="1"<%= isOpenChecked ? ' checked' : '' %>>
             <span class="checkbox__label">
-              Window is open
-              <span class="checkbox__hint">When unchecked, students cannot take a new ticket for this window.</span>
+              Window is enabled
+              <span class="checkbox__hint">Students can join inside the hours above. Uncheck to stop new tickets completely.</span>
             </span>
           </label>
         </div>

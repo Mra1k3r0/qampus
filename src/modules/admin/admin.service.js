@@ -1,9 +1,10 @@
 const bcrypt = require('bcryptjs');
 const createError = require('http-errors');
+const config = require('../../config');
 const { writeAudit } = require('../../core/audit');
 const { immediateTransaction } = require('../../core/db');
 const { isPasswordLeaked, LEAKED_PASSWORD_MESSAGE } = require('../../core/password-safety');
-const { nowIso } = require('../../core/time');
+const { nowIso, manilaNowParts } = require('../../core/time');
 const adminRepository = require('./admin.repository');
 const { toServiceView } = require('../tickets/tickets.rules');
 
@@ -51,8 +52,16 @@ async function assertPasswordAllowed(password, passwordLeakCheck) {
   }
 }
 
-function listServices(db) {
-  return adminRepository.listServices(db).map((service) => toServiceView(service));
+function listServices(db, now = nowIso()) {
+  const parts = manilaNowParts(now);
+  return adminRepository.listServices(db).map((service) => ({
+    ...toServiceView(service, {
+      weekday: parts.weekday,
+      minutes: parts.minutes,
+      enforceHours: config.queueEnforceHours,
+    }),
+    isEnabled: service.isOpen,
+  }));
 }
 
 function getService(db, serviceId) {

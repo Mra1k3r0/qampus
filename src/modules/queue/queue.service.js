@@ -180,13 +180,17 @@ function getServiceDetail(db, { userId, serviceId, date = serviceDate() }) {
 }
 
 function getStaffConsole(db, date = serviceDate()) {
+  const { nowParts } = nowContext();
   const tickets = withWait(queueRepository.listActiveTicketsForDate(db, date))
     .map((ticket) => toTicketView(ticket));
   const logTickets = queueRepository
     .listFinishedTicketsForDate(db, date)
     .map(toLogView);
   const services = queueRepository.listServicesWithStatus(db, date)
-    .map((service) => toServiceView(service));
+    .map((service) => serviceView(service, {
+      nowParts,
+      enforceHours: config.queueEnforceHours,
+    }));
   const counts = queueRepository.countTicketsByStatus(db, date);
 
   return {
