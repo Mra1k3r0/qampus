@@ -834,6 +834,12 @@
   }
 }
 
+@media (hover: none) {
+  .campus-band:active .campus-band__media {
+    transform: scale(1.02);
+  }
+}
+
 .campus-band__scrim {
   position: absolute;
   inset: 0;
@@ -1018,8 +1024,7 @@
 .footer__credit-org {
   position: relative;
   display: inline-block;
-  font-weight: 600;
-  color: var(--color-ink);
+  color: inherit;
   transition: color var(--duration-hover) var(--ease-exit);
 }
 
@@ -1037,12 +1042,22 @@
   transition: transform var(--duration-panel) var(--ease-spring);
 }
 
-.footer__credit-org:hover {
+.footer__credit-org:hover,
+.footer__credit-org:active {
   color: var(--color-navy);
 }
 
-.footer__credit-org:hover::after {
+.footer__credit-org:hover::after,
+.footer__credit-org:active::after {
   transform: scaleX(1);
+}
+
+@media (hover: none) {
+  /* iOS arms :active on text only when it looks tappable */
+  .footer__credit-org {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

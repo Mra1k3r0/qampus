@@ -101,7 +101,7 @@ Row geometry: 96 px minimum, 16 px padding, 1 px rule bottom, 0 radius, no shado
 ## 9. Touch and pointer
 
 - Targets 44x44 px minimum, 48 px for primary, 8 px minimum gap. Desktop rows 64 px, stacked rows 96 px; targets in the fixed bar keep 16 px side insets.
-- Hover styles only inside (hover: hover) and (pointer: fine). Touch gets active state only: colour darkens one step, control moves down 1 px.
+- Hover styles only inside (hover: hover) and (pointer: fine). Touch gets the same feedback on press: colour and border shift, the landing steps and service rows lift or slide, and the campus photo eases to 1.02.
 - focus-visible is a 3 px calm ring at 2 px offset, 3 px paper on ink, never removed. Focus order matches visual order at every breakpoint.
 - touch-action: manipulation on buttons, links, tabs, and rows. Never user-scalable=no; body text keeps double-tap zoom. No task needs drag, swipe, long-press, or a hover reveal; every action is one tap.
 
