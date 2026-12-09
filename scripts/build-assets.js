@@ -40,6 +40,7 @@ const PAGE_BUNDLES = {
   admin: [
     'views/pages/admin-services.ejs',
     'views/pages/admin-staff.ejs',
+    'views/pages/admin-password.ejs',
     'views/partials/admin-staff-form.ejs',
     'views/partials/staff-account-row.ejs',
     'public/js/app.js',

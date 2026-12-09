@@ -51,11 +51,12 @@ function verifyDemo() {
     console.log(`${ok ? 'PASS' : 'FAIL'} ${label}: ${actual} (expected ${expected})`);
   }
 
-  const passwordOk = staff ? bcrypt.compareSync(DEMO_PASSWORD, staff.password_hash) : false;
+  const seedPassword = config.seedPassword || DEMO_PASSWORD;
+  const passwordOk = staff ? bcrypt.compareSync(seedPassword, staff.password_hash) : false;
   if (!passwordOk) {
     failed = true;
   }
-  console.log(`${passwordOk ? 'PASS' : 'FAIL'} demo password verifies for staff account`);
+  console.log(`${passwordOk ? 'PASS' : 'FAIL'} seed password verifies for staff account`);
 
   const placeholders = DEMO_ACCOUNT_EMAILS.map(() => '?').join(', ');
   const unverified = db

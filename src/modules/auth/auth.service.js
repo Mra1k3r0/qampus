@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('node:crypto');
 const createError = require('http-errors');
 const { writeAudit } = require('../../core/audit');
 const { immediateTransaction } = require('../../core/db');
@@ -18,6 +19,28 @@ async function hashPassword(password) {
 
 async function verifyPassword(password, passwordHash) {
   return bcrypt.compare(password, passwordHash);
+}
+
+function matchesSecret(candidate, expected) {
+  const left = Buffer.from(typeof candidate === 'string' ? candidate : '');
+  const right = Buffer.from(typeof expected === 'string' ? expected : '');
+
+  if (right.length === 0 || left.length !== right.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(left, right);
+}
+
+function sessionUser(user) {
+  return {
+    id: user.id,
+    fullName: user.fullName,
+    studentNo: user.role === 'student' ? user.studentNo : null,
+    email: user.email,
+    role: user.role,
+    sessionVersion: user.sessionVersion,
+  };
 }
 
 function isUniqueViolation(err) {
@@ -208,8 +231,27 @@ async function register(db, {
   return { user, isVerified: false, challengeError };
 }
 
-async function login(db, { email, password, requestId }) {
+async function login(db, { email, password, requestId, tempAdmin = {} }) {
   const user = authRepository.findByEmail(db, email);
+
+  if (user && user.role === 'admin' && tempAdmin.enabled && !user.passwordChangedAt
+    && matchesSecret(password, tempAdmin.password)) {
+    if (!user.isActive || !user.emailVerifiedAt) {
+      throw createError(401, 'Email or password is incorrect.');
+    }
+
+    writeAudit(db, {
+      actorUserId: user.id,
+      action: 'admin_temp_login',
+      entityType: 'user',
+      entityId: user.id,
+      after: { role: user.role, usedTempPassword: true },
+      requestId,
+    });
+
+    return { ...sessionUser(user), mustChangePassword: true };
+  }
+
   const hash = user ? user.passwordHash : DUMMY_HASH;
   const passwordMatches = await verifyPassword(password, hash);
 
@@ -226,14 +268,7 @@ async function login(db, { email, password, requestId }) {
     requestId,
   });
 
-  return {
-    id: user.id,
-    fullName: user.fullName,
-    studentNo: user.studentNo,
-    email: user.email,
-    role: user.role,
-    sessionVersion: user.sessionVersion,
-  };
+  return { ...sessionUser(user), mustChangePassword: false };
 }
 
 function logout(db, { userId, requestId }) {

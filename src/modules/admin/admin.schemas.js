@@ -79,6 +79,16 @@ const staffStatusSchema = z.object({
     .refine((value) => value === '0' || value === '1', 'Choose an account status.'),
 });
 
+const changeAdminPasswordSchema = z
+  .object({
+    password: staffPasswordSchema,
+    confirmPassword: z.string().min(1, 'Confirm your password.'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Passwords do not match.',
+  });
+
 module.exports = {
   serviceParamsSchema,
   updateServiceSchema,
@@ -86,5 +96,6 @@ module.exports = {
   createStaffSchema,
   updateStaffSchema,
   resetStaffPasswordSchema,
+  changeAdminPasswordSchema,
   staffStatusSchema,
 };

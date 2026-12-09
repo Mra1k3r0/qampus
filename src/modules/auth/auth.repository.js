@@ -1,4 +1,5 @@
 const { canonicalizeEmail } = require('../../core/email');
+const { nowIso } = require('../../core/time');
 const { avatarUrl, initials } = require('../../core/user-view');
 
 function mapUser(row) {
@@ -8,13 +9,14 @@ function mapUser(row) {
   const user = {
     id: row.id,
     fullName: row.full_name,
-    studentNo: row.student_no,
+    studentNo: row.role === 'student' ? row.student_no : null,
     email: row.email,
     emailCanonical: row.email_canonical || null,
     role: row.role,
     isActive: row.is_active === 1,
     emailVerifiedAt: row.email_verified_at || null,
     sessionVersion: row.session_version,
+    passwordChangedAt: row.password_changed_at || null,
     createdAt: row.created_at,
     avatarType: row.avatar_type || null,
     avatarValue: row.avatar_value || null,
@@ -26,7 +28,8 @@ function mapUser(row) {
 }
 
 const USER_COLUMNS = 'id, full_name, student_no, email, email_canonical, role, is_active, '
-  + 'email_verified_at, session_version, created_at, avatar_type, avatar_value, avatar_updated_at';
+  + 'email_verified_at, session_version, password_changed_at, created_at, avatar_type, '
+  + 'avatar_value, avatar_updated_at';
 
 function findById(db, id) {
   const row = db
@@ -75,7 +78,8 @@ function markEmailVerified(db, userId, verifiedAt) {
 }
 
 function updatePasswordHash(db, userId, passwordHash) {
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId);
+  db.prepare('UPDATE users SET password_hash = ?, password_changed_at = ? WHERE id = ?')
+    .run(passwordHash, nowIso(), userId);
   return findById(db, userId);
 }
 

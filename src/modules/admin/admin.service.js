@@ -186,6 +186,26 @@ async function resetStaffPassword(db, { staffId, values, actorUserId, requestId,
   });
 }
 
+async function changeAdminPassword(db, { userId, password, actorUserId, requestId, passwordLeakCheck = false }) {
+  await assertPasswordAllowed(password, passwordLeakCheck);
+  const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+
+  return immediateTransaction(db, () => {
+    const sessionVersion = adminRepository.updateAdminPassword(db, { userId, passwordHash });
+
+    writeAudit(db, {
+      actorUserId,
+      action: 'admin_password_change',
+      entityType: 'user',
+      entityId: userId,
+      after: { passwordChanged: true },
+      requestId,
+    });
+
+    return { sessionVersion };
+  });
+}
+
 function setStaffStatus(db, { staffId, isActive, actorUserId, requestId }) {
   return immediateTransaction(db, () => {
     const before = getStaffOrThrow(db, staffId);
@@ -214,5 +234,6 @@ module.exports = {
   createStaff,
   updateStaff,
   resetStaffPassword,
+  changeAdminPassword,
   setStaffStatus,
 };

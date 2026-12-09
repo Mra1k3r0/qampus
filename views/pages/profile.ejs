@@ -8,7 +8,8 @@
     : identity.fullName || '';
   const avatarUrl = identity.avatarUrl || '';
   const initials = identity.initials || '?';
-  const studentNoLabel = identity.studentNo || 'Not on file';
+  const isStudent = Boolean(identity.studentNo);
+  const identityNoLabel = isStudent ? identity.studentNo : `#${identity.id}`;
   const memberSinceLabel = identity.memberSinceLabel || 'Not on file';
 %>
 <div class="shell page page--profile">
@@ -34,8 +35,8 @@
 
       <dl class="profile-facts">
         <div>
-          <dt>Student number</dt>
-          <dd class="mono"><%= studentNoLabel %></dd>
+          <dt><%= isStudent ? 'Student number' : 'Account ID' %></dt>
+          <dd class="mono"><%= identityNoLabel %></dd>
         </div>
         <div>
           <dt>Email</dt>

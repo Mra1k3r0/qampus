@@ -1,4 +1,5 @@
 const { canonicalizeEmail } = require('../../core/email');
+const { nowIso } = require('../../core/time');
 
 function mapService(row) {
   if (!row) {
@@ -143,6 +144,16 @@ function updateStaffStatus(db, { staffId, isActive }) {
   return findStaffById(db, staffId);
 }
 
+function updateAdminPassword(db, { userId, passwordHash }) {
+  db.prepare(
+    `UPDATE users
+     SET password_hash = ?, password_changed_at = ?, session_version = session_version + 1
+     WHERE id = ? AND role = 'admin'`,
+  ).run(passwordHash, nowIso(), userId);
+
+  return db.prepare('SELECT session_version FROM users WHERE id = ?').get(userId).session_version;
+}
+
 module.exports = {
   listServices,
   findById,
@@ -155,4 +166,5 @@ module.exports = {
   updateStaff,
   updateStaffPassword,
   updateStaffStatus,
+  updateAdminPassword,
 };

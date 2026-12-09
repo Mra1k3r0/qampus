@@ -4,6 +4,8 @@ const { serviceDate } = require('./time');
 
 const BCRYPT_COST = 12;
 const DEMO_PASSWORD = 'QueueDemo2026!';
+const SEED_PASSWORD_REQUIRED = 'Set SEED_PASSWORD to seed a production database.';
+const SEED_PASSWORD_IS_DEMO = 'SEED_PASSWORD must not be the demo password.';
 const OPEN_DAYS = JSON.stringify(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
 const DEFAULT_SERVICE_HOURS = Object.freeze({ opensAt: '08:00', closesAt: '17:00' });
 const MS_PER_MINUTE = 60 * 1000;
@@ -38,14 +40,14 @@ const SERVICES = [
 
 const STAFF = {
   fullName: 'Liza Fernandez',
-  studentNo: 'D00000007',
+  studentNo: 'STAFF-0001',
   email: 'staff@my.cspc.edu.ph',
   role: 'staff',
 };
 
 const ADMIN = {
   fullName: 'Ramon Dela Cruz',
-  studentNo: 'D00000008',
+  studentNo: 'ADMIN-0001',
   email: 'admin@my.cspc.edu.ph',
   role: 'admin',
 };
@@ -161,13 +163,33 @@ function insertTicket(db, { code, serviceId, userId, sequence, serviceDateValue,
   ).run(code, serviceId, userId, serviceDateValue, sequence, createdAt, createdAt);
 }
 
+function resolveSeedPassword({ password, isProduction = false } = {}) {
+  const value = typeof password === 'string' ? password.trim() : '';
+
+  if (value === '') {
+    if (isProduction) {
+      throw new Error(SEED_PASSWORD_REQUIRED);
+    }
+    return DEMO_PASSWORD;
+  }
+
+  if (isProduction && value === DEMO_PASSWORD) {
+    throw new Error(SEED_PASSWORD_IS_DEMO);
+  }
+
+  return value;
+}
+
 function seedDatabase(db, {
   studentCount = 6,
   includeTickets = false,
   serviceHours = DEFAULT_SERVICE_HOURS,
   openDays = OPEN_DAYS,
+  password = '',
+  isProduction = false,
 } = {}) {
-  const passwordHash = bcrypt.hashSync(DEMO_PASSWORD, BCRYPT_COST);
+  const seedPassword = resolveSeedPassword({ password, isProduction });
+  const passwordHash = bcrypt.hashSync(seedPassword, BCRYPT_COST);
   const base = seedBaseDate();
   const baseIso = base.toISOString();
   const dateValue = serviceDate(base);
@@ -227,5 +249,6 @@ module.exports = {
   DEMO_PASSWORD,
   DEMO_ACCOUNT_EMAILS,
   SERVICES,
+  resolveSeedPassword,
   seedDatabase,
 };

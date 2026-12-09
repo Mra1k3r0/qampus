@@ -44,7 +44,12 @@ function resetDatabase(options = {}) {
   removeDatabaseFiles();
   const db = openDatabase(config.databasePath);
   migrate(db);
-  const counts = seedDatabase(db, { studentCount, includeTickets });
+  const counts = seedDatabase(db, {
+    studentCount,
+    includeTickets,
+    password: config.seedPassword,
+    isProduction: config.isProduction,
+  });
   db.close();
   return counts;
 }
@@ -59,7 +64,12 @@ function migrateDatabase() {
 function seedExistingDatabase(options = {}) {
   const db = openDatabase(config.databasePath);
   migrate(db);
-  const counts = seedDatabase(db, { includeTickets: config.demoSeedTickets, ...options });
+  const counts = seedDatabase(db, {
+    includeTickets: config.demoSeedTickets,
+    password: config.seedPassword,
+    isProduction: config.isProduction,
+    ...options,
+  });
   db.close();
   return counts;
 }

@@ -87,6 +87,28 @@ describe('profile settings', () => {
     expect(response.text).toContain('Lark');
   });
 
+  it('shows an account id instead of a student number for staff and admin', async () => {
+    for (const role of ['staff', 'admin']) {
+      const row = db
+        .prepare('SELECT id, email, student_no FROM users WHERE role = ?')
+        .get(role);
+      const roleAgent = request.agent(app);
+      const token = await getCsrf(roleAgent, '/login');
+      await roleAgent
+        .post('/login')
+        .type('form')
+        .send({ email: row.email, password: DEMO_PASSWORD, _csrf: token });
+
+      const response = await roleAgent.get('/profile');
+
+      expect(response.status).toBe(200);
+      expect(response.text).toContain('Account ID');
+      expect(response.text).toContain(`#${row.id}`);
+      expect(response.text).not.toContain(row.student_no);
+      expect(response.text).not.toContain('Student number');
+    }
+  });
+
   it('updates the full name and writes an audit row', async () => {
     const token = await getCsrf(agent, '/profile');
     const before = auditCount('profile_update');

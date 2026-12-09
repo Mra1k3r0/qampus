@@ -26,6 +26,7 @@ erDiagram
     INTEGER is_active
     TEXT email_verified_at
     INTEGER session_version
+    TEXT password_changed_at
     TEXT avatar_type
     TEXT avatar_value
     TEXT avatar_updated_at

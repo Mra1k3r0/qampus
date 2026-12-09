@@ -50,6 +50,12 @@ const passwordLeakCheck = process.env.PASSWORD_LEAK_CHECK === undefined
   ? !isTest
   : parseBoolean(process.env.PASSWORD_LEAK_CHECK);
 const demoSeedTickets = parseBoolean(process.env.DEMO_SEED_TICKETS);
+const seedPassword = String(process.env.SEED_PASSWORD || '').trim();
+const adminTempPassword = String(process.env.ADMIN_TEMP_PASSWORD || '').trim();
+const tempAdminLogin = {
+  enabled: parseBoolean(process.env.ADMIN_TEMP_LOGIN) && adminTempPassword.length > 0,
+  password: adminTempPassword,
+};
 const turnstile = {
   enabled: parseBoolean(process.env.TURNSTILE_ENABLED),
   siteKey: String(process.env.TURNSTILE_SITE_KEY || '').trim(),
@@ -147,6 +153,8 @@ const config = {
   queueEnforceHours,
   passwordLeakCheck,
   demoSeedTickets,
+  seedPassword,
+  tempAdminLogin,
   turnstile,
   push,
   mail: {

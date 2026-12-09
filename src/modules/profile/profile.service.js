@@ -43,6 +43,7 @@ function getUserOrThrow(db, userId) {
 
 function toProfile(user) {
   return {
+    id: user.id,
     fullName: user.fullName,
     studentNo: user.studentNo,
     email: user.email,

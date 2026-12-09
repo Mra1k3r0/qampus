@@ -8,7 +8,8 @@ Page intent is in `03-ui-design.md`; test ids are in `05-test-plan.md`.
 
 ```sql
 users(id, full_name, student_no UNIQUE, email UNIQUE, email_canonical,
-      password_hash, role, email_verified_at, session_version, created_at)
+      password_hash, role, email_verified_at, session_version,
+      password_changed_at, created_at)
 
 auth_challenges(id, user_id, purpose, code_hash, attempts, max_attempts,
                 expires_at, verified_at, consumed_at, superseded_at, created_at)
@@ -27,6 +28,13 @@ the canonical column stops case variants from holding two accounts. Every form
 rejects special symbols including `+` and `_`, so a new alias never reaches the
 table. The rule lives in `src/core/email.js`; the migration is
 `006_user_email_canonical`.
+
+`users.student_no` is a student number only for the student role. Staff and
+admin accounts keep a generated internal key (`STAFF-0001`, `ADMIN-0001`) so
+the column stays unique and not null, but the app never returns it: profile and
+session views set `studentNo` to null for those roles and show the user id
+instead. `users.password_changed_at` is stamped on every password write, and a
+non-null value turns off the temporary admin login.
 
 `users.email_verified_at` is null until the address is proved. Seeded and
 migrated demo accounts are set verified by the migration, so the demo still

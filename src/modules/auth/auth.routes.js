@@ -85,7 +85,13 @@ function createAuthRouter({ db, config, security }) {
       let user;
 
       try {
-        user = await authService.login(db, { email, password, portal, requestId: req.id });
+        user = await authService.login(db, {
+          email,
+          password,
+          portal,
+          requestId: req.id,
+          tempAdmin: config.tempAdminLogin,
+        });
       } catch (err) {
         if (err.status === 401) {
           renderLogin(res, {
@@ -106,10 +112,16 @@ function createAuthRouter({ db, config, security }) {
         req.session.userId = user.id;
         req.session.role = user.role;
         req.session.sessionVersion = user.sessionVersion;
+        req.session.mustChangePassword = Boolean(user.mustChangePassword);
         req.csrfToken(true);
         await saveSession(req);
       } catch (err) {
         next(err);
+        return;
+      }
+
+      if (user.mustChangePassword) {
+        res.redirect(303, '/admin/password');
         return;
       }
 

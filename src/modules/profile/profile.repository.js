@@ -5,7 +5,7 @@ function mapUser(row) {
   return {
     id: row.id,
     fullName: row.full_name,
-    studentNo: row.student_no,
+    studentNo: row.role === 'student' ? row.student_no : null,
     email: row.email,
     role: row.role,
     createdAt: row.created_at,

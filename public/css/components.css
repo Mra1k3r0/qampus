@@ -2252,6 +2252,19 @@ html.is-reveal-ready .steps-band.is-revealed .step:nth-child(3) {
   gap: var(--stack-gap);
 }
 
+.admin-form--narrow {
+  width: 100%;
+  max-width: 40rem;
+}
+
+.admin-form--narrow .admin-form__grid {
+  grid-template-columns: 1fr;
+}
+
+.admin-form--narrow .admin-form__foot {
+  justify-content: flex-start;
+}
+
 .admin-form__foot {
   display: flex;
   flex-wrap: wrap;

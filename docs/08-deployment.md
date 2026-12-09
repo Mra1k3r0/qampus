@@ -101,6 +101,8 @@ npm run db:seed     # idempotent baseline rows, safe to rerun
 npm run demo:reset  # clears queue rows and reseeds demo accounts; DEMO_SEED_TICKETS=true adds the 6 demo tickets
 ```
 
+- Set `SEED_PASSWORD` before the first seed on a production database. Seeding refuses to run in production without it, and refuses the demo password. Outside production it falls back to the demo password.
+- To rotate the admin password on a running server without shell access, set `ADMIN_TEMP_LOGIN=true` and `ADMIN_TEMP_PASSWORD`, sign in as the admin with that password, and the app redirects to `/admin/password`. Saving a new password bumps `session_version`, signs out other sessions, stamps `password_changed_at`, and leaves the demo password dead. The temp password stops working after that first change even if the toggle is still on; clear `ADMIN_TEMP_PASSWORD` and set `ADMIN_TEMP_LOGIN=false` anyway.
 - Guard every seed write with `INSERT ... ON CONFLICT DO NOTHING` or a version check.
 - `demo:reset` is destructive. Require `--confirm`, take a backup first, and refuse when `NODE_ENV=production` unless `ALLOW_DEMO_RESET=1`.
 - Backup before reset: `sqlite3 "$DATABASE_PATH" ".backup '/data/app.db.bak'"`.

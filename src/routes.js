@@ -20,6 +20,8 @@ const PUBLIC_SITEMAP_PATHS = [
   { path: '/privacy', changefreq: 'monthly', priority: '0.3' },
 ];
 const SITEMAP_LASTMOD = '2026-12-08';
+const PASSWORD_CHANGE_PATH = '/admin/password';
+const PENDING_PASSWORD_PATHS = new Set([PASSWORD_CHANGE_PATH, '/logout']);
 
 function createRouter({ db, config, security, push }) {
   const router = express.Router();
@@ -27,6 +29,18 @@ function createRouter({ db, config, security, push }) {
   router.use((req, res, next) => {
     res.locals.publicBaseUrl = resolvePublicBaseUrl(req, config);
     next();
+  });
+
+  router.use((req, res, next) => {
+    if (!req.session || req.session.mustChangePassword !== true) {
+      next();
+      return;
+    }
+    if (PENDING_PASSWORD_PATHS.has(req.path)) {
+      next();
+      return;
+    }
+    res.redirect(303, PASSWORD_CHANGE_PATH);
   });
 
   router.use(createDisplayRouter({ db }));

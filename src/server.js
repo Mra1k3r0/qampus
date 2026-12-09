@@ -119,7 +119,11 @@ async function main() {
   migrate(db);
 
   if (countServices() === 0) {
-    seedDatabase(db, { includeTickets: config.demoSeedTickets });
+    seedDatabase(db, {
+      includeTickets: config.demoSeedTickets,
+      password: config.seedPassword,
+      isProduction: config.isProduction,
+    });
     logger.info('seeded the empty database');
   }
 

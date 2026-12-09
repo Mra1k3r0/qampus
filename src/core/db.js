@@ -11,6 +11,7 @@ const TICKET_EXPIRED_MIGRATION = '004_ticket_expired_status';
 const AUTH_VERIFICATION_MIGRATION = '005_auth_email_verification';
 const USER_EMAIL_CANONICAL_MIGRATION = '006_user_email_canonical';
 const PUSH_SUBSCRIPTIONS_MIGRATION = '007_push_subscriptions';
+const USER_PASSWORD_CHANGED_MIGRATION = '008_user_password_changed_at';
 const USER_ACTIVE_COLUMN = 'is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))';
 const USER_AVATAR_COLUMNS = [
   ['avatar_type', "avatar_type TEXT CHECK (avatar_type IN ('preset', 'upload'))"],
@@ -250,7 +251,17 @@ const MIGRATIONS = [
     version: PUSH_SUBSCRIPTIONS_MIGRATION,
     up: createPushSubscriptionsTable,
   },
+  {
+    version: USER_PASSWORD_CHANGED_MIGRATION,
+    up: addUserPasswordChangedAt,
+  },
 ];
+
+function addUserPasswordChangedAt(db) {
+  if (!hasColumn(db, 'users', 'password_changed_at')) {
+    db.exec('ALTER TABLE users ADD COLUMN password_changed_at TEXT');
+  }
+}
 
 function migrate(db) {
   db.exec(
@@ -301,4 +312,5 @@ module.exports = {
   AUTH_VERIFICATION_MIGRATION,
   USER_EMAIL_CANONICAL_MIGRATION,
   PUSH_SUBSCRIPTIONS_MIGRATION,
+  USER_PASSWORD_CHANGED_MIGRATION,
 };
