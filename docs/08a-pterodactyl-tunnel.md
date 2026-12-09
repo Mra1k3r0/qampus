@@ -31,7 +31,6 @@ COOKIE_SECURE=true
 SEED_PASSWORD=replace-with-seed-password
 ADMIN_TEMP_LOGIN=false
 ADMIN_TEMP_PASSWORD=
-HONEYPOT_ENABLED=true
 TUNNEL=true
 CLOUDFLARED_TOKEN=replace-with-the-tunnel-token
 TUNNEL_HOSTNAME=queue.example.com

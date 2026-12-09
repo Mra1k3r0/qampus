@@ -1,6 +1,0 @@
-<%# A bot trap: people cannot see or tab to this field, and any value marks the submission as automated. %>
-<% if (honeypotEnabled) { %>
-<div class="visually-hidden" aria-hidden="true">
-  <input type="text" id="<%= honeypotField %>" name="<%= honeypotField %>" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore>
-</div>
-<% } %>

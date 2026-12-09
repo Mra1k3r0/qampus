@@ -33,7 +33,6 @@ Stack: Express 4, EJS, better-sqlite3, express-session, bcryptjs, zod. Node 22. 
 | `SEED_PASSWORD` | 16+ character secret | Password for every seeded account. Required before the first production seed; the demo password is refused. |
 | `ADMIN_TEMP_LOGIN` | `false` | Temporary admin bootstrap. Set `true` with `ADMIN_TEMP_PASSWORD` only while rotating the admin password. |
 | `ADMIN_TEMP_PASSWORD` | unset by default | Accepted only for the admin whose password has never been changed, and retires after the first change. |
-| `HONEYPOT_ENABLED` | `true` in production | Hidden bot field on login and register. Set `false` to disable it without a code change; set `true` outside production to test it. |
 | `TURNSTILE_ENABLED` | `false` | Turns the login and register bot check on. |
 | `TURNSTILE_SITE_KEY` | widget site key | Public key rendered in the widget; required when enabled. |
 | `TURNSTILE_SECRET_KEY` | host secret | Server key for siteverify; required when enabled. |
@@ -59,11 +58,10 @@ ADMIN_TEMP_PASSWORD=
 # Turso fallback only
 TURSO_DATABASE_URL=
 TURSO_AUTH_TOKEN=
-# Cloudflare Turnstile and the hidden bot field on login and register
+# Cloudflare Turnstile on login and register
 TURNSTILE_ENABLED=false
 TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET_KEY=
-HONEYPOT_ENABLED=true
 ```
 
 ## 3. Build and start

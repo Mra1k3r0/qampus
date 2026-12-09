@@ -1,7 +1,6 @@
 const express = require('express');
 const { validateBody } = require('../../core/validation');
 const { turnstileErrorMessage } = require('../../core/turnstile');
-const { isHoneypotFilled } = require('../../core/honeypot');
 const { registerSchema } = require('./auth.schemas');
 const authService = require('./auth.service');
 const {
@@ -14,7 +13,6 @@ const { setFlash } = require('../../core/context');
 const { formatWait } = require('../../core/duration');
 
 const REGISTER_REQUIRED_FIELDS = ['fullName', 'studentNo', 'email', 'password', 'confirmPassword'];
-const REGISTER_BLOCKED_MESSAGE = 'We could not create the account. Check the form and try again.';
 
 function getMissingFields(body, fieldNames) {
   const input = body && typeof body === 'object' ? body : {};
@@ -65,16 +63,6 @@ function createRegisterRouter({ db, config, security }) {
     security.registerLimiter,
     validateBody(registerSchema, { onError: registerValidationError }),
     async (req, res, next) => {
-      if (config.honeypot?.enabled && isHoneypotFilled(req.body)) {
-        req.log.warn({ requestId: req.id, route: '/register' }, 'honeypot field filled');
-        renderRegister(res, {
-          status: 400,
-          errors: { form: REGISTER_BLOCKED_MESSAGE },
-          values: formValues(req.body),
-        });
-        return;
-      }
-
       const turnstile = await security.verifyTurnstile(req);
       if (!turnstile.success) {
         req.log.warn({ requestId: req.id, codes: turnstile.errorCodes }, 'turnstile verification failed');

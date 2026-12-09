@@ -12,7 +12,6 @@ const challengesService = require('./challenges.service');
 const BCRYPT_COST = 12;
 const DUMMY_HASH = '$2b$12$FJNFhBSj9MAhqoJ1VxN0i.4WSOGyLN1Dh2l8GlsE9LyEQwB7xxk7m';
 const VERIFY_EMAIL = 'verify_email';
-const INVALID_CREDENTIALS_MESSAGE = 'Email or password is incorrect.';
 
 async function hashPassword(password) {
   return bcrypt.hash(password, BCRYPT_COST);
@@ -238,7 +237,7 @@ async function login(db, { email, password, requestId, tempAdmin = {} }) {
   if (user && user.role === 'admin' && tempAdmin.enabled && !user.passwordChangedAt
     && matchesSecret(password, tempAdmin.password)) {
     if (!user.isActive || !user.emailVerifiedAt) {
-      throw createError(401, INVALID_CREDENTIALS_MESSAGE);
+      throw createError(401, 'Email or password is incorrect.');
     }
 
     writeAudit(db, {
@@ -257,7 +256,7 @@ async function login(db, { email, password, requestId, tempAdmin = {} }) {
   const passwordMatches = await verifyPassword(password, hash);
 
   if (!user || !passwordMatches || !user.isActive || !user.emailVerifiedAt) {
-    throw createError(401, INVALID_CREDENTIALS_MESSAGE);
+    throw createError(401, 'Email or password is incorrect.');
   }
 
   writeAudit(db, {
@@ -285,7 +284,6 @@ function logout(db, { userId, requestId }) {
 module.exports = {
   BCRYPT_COST,
   DUMMY_HASH,
-  INVALID_CREDENTIALS_MESSAGE,
   hashPassword,
   verifyPassword,
   register,

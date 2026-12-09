@@ -1,7 +1,6 @@
 const express = require('express');
 const { validateBody } = require('../../core/validation');
 const { turnstileErrorMessage } = require('../../core/turnstile');
-const { isHoneypotFilled } = require('../../core/honeypot');
 const { loginSchema } = require('./auth.schemas');
 const authService = require('./auth.service');
 const {
@@ -69,17 +68,6 @@ function createAuthRouter({ db, config, security }) {
     security.loginLimiter,
     validateBody(loginSchema, { onError: loginValidationError }),
     async (req, res, next) => {
-      if (config.honeypot?.enabled && isHoneypotFilled(req.body)) {
-        req.log.warn({ requestId: req.id, route: '/login' }, 'honeypot field filled');
-        renderLogin(res, {
-          status: 401,
-          errors: { form: authService.INVALID_CREDENTIALS_MESSAGE },
-          values: loginFormValues(req.body),
-          nextPath: security.safeNextPath(req.body.next),
-        });
-        return;
-      }
-
       const turnstile = await security.verifyTurnstile(req);
       if (!turnstile.success) {
         req.log.warn({ requestId: req.id, codes: turnstile.errorCodes }, 'turnstile verification failed');
