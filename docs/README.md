@@ -115,8 +115,8 @@ There is no `test:e2e` script. Playwright checks are run manually against the
 deployed URL.
 
 Environment variables are listed in `08a-pterodactyl-tunnel.md` section 3. The
-minimum set is `PORT`, `NODE_ENV`, `SESSION_SECRET`, `DATABASE_PATH`, and
-`TZ=Asia/Manila`.
+minimum set is `PORT`, `NODE_ENV`, `SESSION_SECRET`, `DATABASE_PATH`,
+`SEED_PASSWORD` (required before the first production seed), and `TZ=Asia/Manila`.
 
 ## 6. Document rule
 

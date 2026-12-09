@@ -47,6 +47,9 @@ Account mail uses Ethereal in development and Brevo in production. Registration 
 | `OTP_TTL_MINUTES` | `10` | Verification and reset code lifetime |
 | `OTP_MAX_ATTEMPTS` | `5` | Wrong-code tries before the code is replaced |
 | `OTP_RESEND_COOLDOWN_SECONDS` | `60` | Minimum wait before another code |
+| `SEED_PASSWORD` | demo password outside production | Password for every seeded account; required before the first production seed, and refused if it equals the demo password |
+| `ADMIN_TEMP_LOGIN` | `false` | Temporary admin bootstrap; set `true` with `ADMIN_TEMP_PASSWORD` only while rotating the admin password |
+| `ADMIN_TEMP_PASSWORD` | empty | Accepted for the admin only until the first password change |
 
 ## Scripts
 
@@ -67,7 +70,7 @@ Account mail uses Ethereal in development and Brevo in production. Registration 
 
 ## Demo accounts
 
-Every demo account uses the password `QueueDemo2026!` and is seeded as verified.
+Every demo account uses the password `QueueDemo2026!` when `SEED_PASSWORD` is unset, and is seeded as verified.
 
 | Role | Email |
 | --- | --- |
@@ -75,7 +78,7 @@ Every demo account uses the password `QueueDemo2026!` and is seeded as verified.
 | Office head | `admin@my.cspc.edu.ph` |
 | Student | `student1@my.cspc.edu.ph` to `student6@my.cspc.edu.ph` |
 
-The seed creates 4 services (REG 8 min, CSH 5 min, SCH 10 min, LIB 4 min), one counter per service, 1 staff, 1 office head, 6 students, and an empty queue. Set `DEMO_SEED_TICKETS=true` on a fresh database or `demo:reset` to add the 6 demo tickets. The password is a hardcoded demo constant, so change it before any deployment that is not a class demo.
+The seed creates 4 services (REG 8 min, CSH 5 min, SCH 10 min, LIB 4 min), one counter per service, 1 staff, 1 office head, 6 students, and an empty queue. Set `DEMO_SEED_TICKETS=true` on a fresh database or `demo:reset` to add the 6 demo tickets. In production, seeding refuses to run without `SEED_PASSWORD`, so the demo constant is only the development fallback. The admin password can be rotated without shell access with `ADMIN_TEMP_LOGIN` plus `ADMIN_TEMP_PASSWORD`; see [the deployment guide](docs/08-deployment.md).
 
 ## Demo walkthrough
 
