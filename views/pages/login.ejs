@@ -183,7 +183,7 @@
       </div>
 
       <% if (turnstileEnabled) { %>
-      <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-appearance="interaction-only" data-size="flexible" data-theme="auto"></div>
+      <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-appearance="interaction-only" data-size="flexible" data-theme="auto" data-callback="qampusTurnstileReady" data-error-callback="qampusTurnstileError"></div>
       <% } %>
 
       <button class="btn btn--primary btn--block" type="submit">

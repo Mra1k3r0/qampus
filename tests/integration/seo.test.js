@@ -103,7 +103,7 @@ describe('discovery routes', () => {
     expect(types).toContain('WebApplication');
 
     const webapp = data['@graph'].find((node) => node['@type'] === 'WebApplication');
-    expect(webapp.keywords).toContain('CSPC CCIT');
+    expect(webapp.keywords).toContain('CSPC student services');
     expect(webapp.featureList.length).toBeGreaterThan(0);
   });
 

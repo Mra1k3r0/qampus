@@ -34,7 +34,7 @@ function createRouter({ db, config, security, push }) {
   router.get('/', (req, res) => {
     const services = queueService.listServices(db);
     res.render('pages/home', {
-      title: 'Campus queueing for CSPC CCIT',
+      title: 'Campus queueing for CSPC',
       services,
       hasServices: services.length > 0,
       serviceCount: services.length,

@@ -29,7 +29,6 @@ const PERMISSIONS_POLICY = [
   'gyroscope=()',
   'magnetometer=()',
   'microphone=()',
-  'notifications=(self)',
   'payment=()',
   'usb=()',
 ].join(', ');

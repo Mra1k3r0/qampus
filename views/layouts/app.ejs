@@ -11,15 +11,15 @@
   <%
     const pageDescription = 'Take a ticket for a CSPC office, watch your place in line, and show your code at the counter.';
     const pageDescriptions = {
-      '/': 'Qampus is a student queueing system for CSPC CCIT. Take a ticket for a campus office, follow your place from a phone, and show the code at the counter.',
-      '/display': 'Live Qampus display for CSPC CCIT: now-serving ticket codes, service windows, counters, and waiting counts.',
-      '/rules': 'Qampus queue rules: one active ticket per service per day, no-show handling, and office hours for CSPC CCIT services.',
+      '/': 'Qampus is a student queueing system for CSPC. Take a ticket for a student service, follow your place from a phone, and show the code at the counter.',
+      '/display': 'Live Qampus display for CSPC: now-serving ticket codes, service windows, counters, and waiting counts.',
+      '/rules': 'Qampus queue rules: one active ticket per service per day, no-show handling, and service hours for CSPC student services.',
       '/privacy': 'Qampus privacy policy: what student data is stored, what the public display hides, and how long records are kept.',
     };
     const metaDescription = pageDescriptions[currentPath] || pageDescription;
     const pageKeywords = [
       'Qampus',
-      'CSPC CCIT',
+      'CSPC student services',
       'student queueing system',
       'campus queue',
       'queue management',
@@ -161,13 +161,13 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Qampus, a campus queueing system for CSPC CCIT">
+  <meta property="og:image:alt" content="Qampus, a campus queueing system for CSPC">
   <meta property="og:site_name" content="Qampus">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<%= appName %> | <%= title %>">
   <meta name="twitter:description" content="<%= metaDescription %>">
   <meta name="twitter:image" content="<%= socialImage %>">
-  <meta name="twitter:image:alt" content="Qampus, a campus queueing system for CSPC CCIT">
+  <meta name="twitter:image:alt" content="Qampus, a campus queueing system for CSPC">
   <link rel="manifest" href="/site.webmanifest">
   <script type="application/ld+json"><%- jsonLdScript(structuredData) %></script>
   <link rel="icon" href="<%= assetUrl('/favicon.ico') %>" sizes="any">
@@ -233,7 +233,7 @@
       <img class="brand__seal" src="<%= assetUrl('/images/cspc/seal-64.webp') %>" srcset="<%= assetUrl('/images/cspc/seal-64.webp') %> 64w, <%= assetUrl('/images/cspc/seal-128.webp') %> 128w" sizes="(min-width: 768px) 42px, 38px" alt="" width="120" height="125">
       <span class="brand__text">
         <span class="brand__name">Qampus</span>
-        <span class="brand__meta">CCIT Service Desk</span>
+        <span class="brand__meta">Student Services</span>
       </span>
     </a>
   </div>
@@ -244,7 +244,7 @@
         <img class="brand__seal" src="<%= assetUrl('/images/cspc/seal-64.webp') %>" srcset="<%= assetUrl('/images/cspc/seal-64.webp') %> 64w, <%= assetUrl('/images/cspc/seal-128.webp') %> 128w" sizes="(min-width: 768px) 42px, 38px" alt="" width="120" height="125">
         <span class="brand__text">
           <span class="brand__name">Qampus</span>
-          <span class="brand__meta">CCIT Service Desk</span>
+          <span class="brand__meta">Student Services</span>
         </span>
       </a>
 
@@ -388,7 +388,7 @@
           <img class="footer__logo" src="<%= assetUrl('/images/cspc/seal-64.webp') %>" srcset="<%= assetUrl('/images/cspc/seal-64.webp') %> 64w, <%= assetUrl('/images/cspc/seal-128.webp') %> 128w" sizes="36px" alt="" width="36" height="37">
           <span class="footer__wordmark">Qampus</span>
         </p>
-        <p class="footer__about">A student queueing system for CSPC CCIT offices. Take a ticket, watch your place, and show your code at the counter.</p>
+        <p class="footer__about">A student queueing system for CSPC student services. Take a ticket, watch your place, and show your code at the counter.</p>
       </div>
       <div class="footer__col">
         <p class="footer__label">Office hours</p>
@@ -396,7 +396,7 @@
       </div>
       <div class="footer__col">
         <p class="footer__label">Location</p>
-        <p>CSPC Main Campus<br>CCIT Office, Window 1</p>
+        <p>CSPC Main Campus<br>Student Services, Window 1</p>
       </div>
       <div class="footer__col">
         <p class="footer__label">Help</p>

@@ -77,7 +77,7 @@ Join, leave, call next, start, serve, no-show, recall, public display, and admin
 
 ## Auth chrome and guest nav
 
-- Login and register render no site header bar and no footer. The seal, Qampus wordmark, and CCIT Service Desk line sit at the top left of the page, aligned with the form's page margin.
+- Login and register render no site header bar and no footer. The seal, Qampus wordmark, and Student Services line sit at the top left of the page, aligned with the form's page margin.
 - Guest nav: "Sign in" is text only, no icon. "Get started" is the primary blue button with the arrow-right icon after the text, on desktop and in the drawer foot.
 - The register and login forms carry no website field. Email acceptance is left to the schema and seed data.
 

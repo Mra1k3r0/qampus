@@ -89,7 +89,7 @@ describe('security', () => {
     expect(policy).toContain('autoplay=(self)');
     expect(policy).toContain('camera=()');
     expect(policy).toContain('microphone=()');
-    expect(policy).toContain('notifications=(self)');
+    expect(policy).not.toContain('notifications');
     expect(policy).toContain('geolocation=()');
     expect(policy).toContain('payment=()');
     expect(policy).not.toContain('autoplay=()');

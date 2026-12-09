@@ -6,6 +6,7 @@
   const CAMPUS_EMAIL_PATTERN = /^[a-z0-9]+(?:\.[a-z0-9]+)*@my\.cspc\.edu\.ph$/i;
   const CSPC_EMAIL_MESSAGE = 'Use your CSPC email ending in @my.cspc.edu.ph.';
   const EMAIL_CHARACTER_MESSAGE = 'Special symbols are not allowed. Use only letters, numbers, and dots.';
+  const TURNSTILE_ERROR_MESSAGE = 'The verification check could not load. Refresh the page or try another browser.';
 
   function fieldLabel(input) {
     const label = input.labels && input.labels[0];
@@ -245,4 +246,36 @@
   if (registerForm) {
     setupPasswordValidation(registerForm);
   }
+
+  function clearTurnstileError() {
+    const note = document.querySelector('[data-turnstile-error]');
+    if (note) {
+      note.remove();
+    }
+  }
+
+  function showTurnstileError(code) {
+    const widget = document.querySelector('.cf-turnstile');
+    if (!widget) {
+      return;
+    }
+
+    let note = document.querySelector('[data-turnstile-error]');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'field__error';
+      note.setAttribute('data-turnstile-error', '');
+      note.setAttribute('role', 'alert');
+      widget.insertAdjacentElement('afterend', note);
+    }
+
+    note.textContent = TURNSTILE_ERROR_MESSAGE;
+    if (code) {
+      note.setAttribute('data-turnstile-code', String(code));
+    }
+  }
+
+  // Cloudflare resolves these names from the widget's data attributes.
+  window.qampusTurnstileError = showTurnstileError;
+  window.qampusTurnstileReady = clearTurnstileError;
 })();

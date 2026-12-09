@@ -59,6 +59,8 @@ describe('turnstile on auth routes', () => {
     expect(response.text).toContain('class="cf-turnstile"');
     expect(response.text).toContain('data-sitekey="turnstile-site-key"');
     expect(response.text).toContain('data-appearance="interaction-only"');
+    expect(response.text).toContain('data-callback="qampusTurnstileReady"');
+    expect(response.text).toContain('data-error-callback="qampusTurnstileError"');
     expect(response.text).toContain('challenges.cloudflare.com/turnstile/v0/api.js');
     expect(response.headers['content-security-policy'])
       .toContain('https://challenges.cloudflare.com');
