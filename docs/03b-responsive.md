@@ -43,6 +43,7 @@ Scope: every screen of Qampus must look deliberate at every width, not merely su
 - Ticket detail. Below 480: code 3rem, meta stacks to 1 column, short labeled actions wrap with 44 px targets, shadow stays but the edge does not lift. 480 to 767: meta 2 columns. 768+: 8/4 with help in the right column, panel max 720 px. Above the fold at 320: code, status, window, leave action.
 - Staff console. Below 480: stats 1 column, filters wrap to 2 lines, rows stacked. 480 to 767: stats 3 columns, rows stacked, call next fixed bottom. 768 to 1023: real table, call next in a 56 px sticky top bar. 1024+: table full width, call next in the header. Above the fold at 320: call next bar, filter tabs, first 2 rows.
 - Staff ticket detail. Below 768: facts stack, action bar fixed bottom, audit after facts. 768 to 1023: 7-column header, action top bar. 1024+: 8/4, action rail 280 px sticky at 96 px. Above the fold at 320: code, status, wait, primary action.
+- Admin password. One column at every width, capped at 640 px and left aligned under the page head. Below 768 the form is full width, controls stay 44 px, and the action stays left aligned. Above the fold at 320: page title, first field.
 - Board. Below 768: tile full width, next 2 tickets stacked below, join URL hidden, clock 0.75rem. 768 to 1023: tile 100 percent width, next-up right column 240 px. 1024+: 72/28 split, next-up 4 rows, clock bottom right, content max 1600 px. Above the fold at 320: label, code, station, elapsed.
 - Errors (404 and 500). Below 480: numeral 30vw, copy 1rem, actions stacked full width. 480 to 767: numeral 24vw. 768+: clamp(6rem, 18vw, 12rem), content max 480 px, left aligned. Above the fold at 320: numeral, one sentence, primary.
 - Terms and privacy. Below 768: one column, 34rem measure, no on-page list. 768 to 1023: one column with the On this page list in two columns above the text. 1024+: 34rem reading column plus a sticky 14rem right rail at 96 px, capped to the viewport and scrollable when long. Anchors land below the sticky header; no horizontal scroll at 320 or 200 percent zoom.
@@ -120,6 +121,8 @@ Row geometry: 96 px minimum, 16 px padding, 1 px rule bottom, 0 radius, no shado
 | --- | --- | --- | --- |
 | 320x568 | Landing | No horizontal scroll, strip and h1 above the fold, primary full width | Playwright screenshot and scrollWidth assertion |
 | 360x640 | Join | Select and button full width, preview one line above the button | Playwright screenshot |
+| 360x780 | Admin password | Single column, no horizontal scroll, 44 px Save with its icon | Playwright screenshot and scrollWidth assertion |
+| 768x1024 | Admin password | Form 640 px at the page margin, single column, no horizontal scroll | Playwright screenshot and bounding box check |
 | 390x844 | Dashboard | Code, position, wait visible before scroll, bottom bar clear of content | Playwright screenshot and bounding box check |
 | 414x896 | Auth | Form first, summary above first field, 48 px controls | Playwright and axe |
 | 480x800 | Ticket detail | Meta 2 columns, 3.5rem code, single action full width | Playwright screenshot |

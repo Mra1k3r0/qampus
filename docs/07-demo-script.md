@@ -12,6 +12,8 @@ Target: 8 minutes plus 2 minutes for questions. Three presenters. One laptop, on
 
 Passwords are demo-only, are not reused anywhere, and are rotated after the showcase. The seed script hashes them with bcrypt. No real student data is in the database.
 
+The table lists the local default. When `SEED_PASSWORD` is set for the deployment, every seeded account uses that value instead, so read the panel variables before signing in. The admin password can be rotated without shell access with `ADMIN_TEMP_LOGIN` plus `ADMIN_TEMP_PASSWORD`; see `08-deployment.md` section 5.
+
 ## 2. Pre-demo checklist, T-30 minutes
 
 1. Stop the server (Ctrl-C), then run `npm run demo:reset` and `npm run demo:verify`. Confirm 4 services, 6 demo students, an empty queue, and every demo account verified. Set `DEMO_SEED_TICKETS=true` for both commands if you want the 6 pre-made waiting tickets instead of an empty board. Start the server with `QUEUE_ENFORCE_HOURS=false` when the demo is outside 08:00-16:30 Manila time, or the join buttons will refuse: the join cutoff is 30 minutes before the 17:00 close. Windows cannot delete the database while it is open, so the reset must run before the server starts.

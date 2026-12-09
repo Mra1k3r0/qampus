@@ -1,6 +1,6 @@
 # 05b Integration Test Matrix
 
-Parent: `docs/05-test-plan.md`. Scope: I01 to I68, the HTTP and database cases behind each route and constraint.
+Parent: `docs/05-test-plan.md`. Scope: I01 to I72, the HTTP and database cases behind each route and constraint.
 
 ## 4. Integration Test Matrix
 

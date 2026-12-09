@@ -116,6 +116,7 @@ Registration, email verification, password reset, session validity, CSRF, cookie
 | `GET /staff/queue`, `GET /staff/queue/export.csv`, `GET /staff/queue/export.json`, `POST /staff/queue/:serviceId/call-next`, `GET /staff/tickets/:id`, `POST /staff/tickets/:id/start`, `POST /staff/tickets/:id/serve`, `POST /staff/tickets/:id/no-show`, `POST /staff/tickets/:id/recall` | no | yes | yes |
 | `GET /admin/services`, `POST /admin/services/:id` | no | no | yes |
 | `GET /admin/staff`, `POST /admin/staff`, `POST /admin/staff/:id`, `POST /admin/staff/:id/password`, `POST /admin/staff/:id/status` | no | no | yes |
+| `GET /admin/password`, `POST /admin/password` | no | no | yes |
 
 Student ticket reads use `WHERE id = ? AND user_id = ?`. A miss returns 404, not 403, so ticket ids are not enumerable. Staff routes use `requireRole('staff','admin')`.
 

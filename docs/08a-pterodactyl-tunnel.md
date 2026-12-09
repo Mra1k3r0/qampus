@@ -28,12 +28,17 @@ DATABASE_PATH=data/cspc_queue.sqlite
 SESSION_SECRET=replace-with-32-plus-random-bytes
 PUBLIC_BASE_URL=https://queue.example.com
 COOKIE_SECURE=true
+SEED_PASSWORD=replace-with-seed-password
+ADMIN_TEMP_LOGIN=false
+ADMIN_TEMP_PASSWORD=
 TUNNEL=true
 CLOUDFLARED_TOKEN=replace-with-the-tunnel-token
 TUNNEL_HOSTNAME=queue.example.com
 CLOUDFLARED_VERSION=2026.10.4
 ```
 
+- `SEED_PASSWORD` must be in the panel variables before the first start on an empty database. Production seeding refuses to run without it, the start fails, and the process exits 1.
+- `ADMIN_TEMP_LOGIN` plus `ADMIN_TEMP_PASSWORD` are only for rotating the admin password without shell access. The temp password stops working after the first change; clear both variables anyway.
 - `TUNNEL=true` starts cloudflared after the local `/health` check passes.
 - `TUNNEL_HOSTNAME` is the domain the operator expects. It is used in logs and readiness output. The actual ingress comes from the dashboard.
 - `CLOUDFLARED_VERSION` defaults to the pinned release in `src/tunnel.js`.

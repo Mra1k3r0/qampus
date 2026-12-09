@@ -49,7 +49,7 @@ Pyramid: 60 percent unit, 30 percent integration, 10 percent manual. Unit tests 
 | U29 | `tests/unit/seed.test.js` | Seed password source | Outside production the demo password is the fallback; a supplied password is trimmed and used for every seeded account; production throws without `SEED_PASSWORD` and throws when it equals the demo password |
 ## 4. Integration Test Matrix
 
-I01 to I71 are in `05b-integration-tests.md`.
+I01 to I72 are in `05b-integration-tests.md`.
 
 ## 5. Manual Test Matrix
 | ID | Case | Pass condition |
@@ -73,6 +73,7 @@ I01 to I71 are in `05b-integration-tests.md`.
 | M17 | Daily log download | The CSV opens in a spreadsheet and the JSON parses in a viewer with one entry per finished ticket, Manila or ISO 8601 times, and human status labels; a student has no link and gets 403 |
 | M18 | History and log at 320 px | Recent tickets and today's log stack as lists with no horizontal scroll, and the CSV and JSON links keep 44 px targets |
 | M19 | Email verification and reset | Register sends an 8-digit code to the Ethereal preview; the code verifies the account and lands on `/login?verified=1` with "Email confirmed"; forgot password shows the same generic sent page for a known address; the reset code opens the new-password form, the change lands on `/login?reset=1`, the old password fails with the generic error, the new password signs in, and every screen stays a single narrow column at 320 px |
+| M20 | Admin password bootstrap | With `ADMIN_TEMP_LOGIN=true` and `ADMIN_TEMP_PASSWORD` set, sign in as the admin: the app lands on `/admin/password` with the notice and every other page redirects there; save a new password and it lands on `/admin/services`; the demo password and the temp password both fail afterwards and the new password signs in; the profile shows `Account ID`, not a student number; the form stays one column at 320, 768, and 1440 |
 ## 6. Defect Log Template
 | ID | Severity | Steps | Expected | Actual | Evidence | Owner | Status |
 |----|----------|-------|----------|--------|----------|-------|--------|
