@@ -17,6 +17,8 @@ const TURNSTILE = {
 };
 
 const VERIFY_MESSAGE = 'We could not verify this request. Refresh the page and try again.';
+const MISSING_MESSAGE = 'Wait for the verification check to finish, then try again.';
+const EXPIRED_MESSAGE = 'That verification expired. Refresh the page and try again.';
 
 function siteverifyResponse(data, { ok = true } = {}) {
   return { ok, json: async () => data };
@@ -58,10 +60,8 @@ describe('turnstile on auth routes', () => {
     expect(response.status).toBe(200);
     expect(response.text).toContain('class="cf-turnstile"');
     expect(response.text).toContain('data-sitekey="turnstile-site-key"');
-    expect(response.text).toContain('data-appearance="interaction-only"');
-    expect(response.text).toContain('data-callback="qampusTurnstileReady"');
-    expect(response.text).toContain('data-error-callback="qampusTurnstileError"');
-    expect(response.text).toContain('challenges.cloudflare.com/turnstile/v0/api.js');
+    expect(response.text).toContain('data-appearance="always"');
+    expect(response.text).toContain('challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
     expect(response.headers['content-security-policy'])
       .toContain('https://challenges.cloudflare.com');
     expect(response.headers['content-security-policy'])
@@ -100,8 +100,21 @@ describe('turnstile on auth routes', () => {
     const response = await agent.post('/login').type('form').send(payload);
 
     expect(response.status).toBe(400);
-    expect(response.text).toContain(VERIFY_MESSAGE);
+    expect(response.text).toContain(MISSING_MESSAGE);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('reports an already redeemed token as expired', async () => {
+    fetchMock.mockResolvedValue(
+      siteverifyResponse({ success: false, 'error-codes': ['timeout-or-duplicate'] }),
+    );
+    const agent = request.agent(app);
+    const payload = await loginPayload(agent, { 'cf-turnstile-response': 'used-token' });
+
+    const response = await agent.post('/login').type('form').send(payload);
+
+    expect(response.status).toBe(400);
+    expect(response.text).toContain(EXPIRED_MESSAGE);
   });
 
   it('rejects a login when siteverify fails and keeps the form values', async () => {
@@ -145,7 +158,7 @@ describe('turnstile on auth routes', () => {
     });
 
     expect(response.status).toBe(400);
-    expect(response.text).toContain(VERIFY_MESSAGE);
+    expect(response.text).toContain(MISSING_MESSAGE);
     expect(db.prepare('SELECT id FROM users WHERE email = ?').get(email)).toBeUndefined();
   });
 

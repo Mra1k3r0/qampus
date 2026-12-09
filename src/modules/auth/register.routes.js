@@ -1,6 +1,6 @@
 const express = require('express');
 const { validateBody } = require('../../core/validation');
-const { TURNSTILE_ERROR_MESSAGE } = require('../../core/turnstile');
+const { turnstileErrorMessage } = require('../../core/turnstile');
 const { registerSchema } = require('./auth.schemas');
 const authService = require('./auth.service');
 const {
@@ -65,9 +65,10 @@ function createRegisterRouter({ db, config, security }) {
     async (req, res, next) => {
       const turnstile = await security.verifyTurnstile(req);
       if (!turnstile.success) {
+        req.log.warn({ requestId: req.id, codes: turnstile.errorCodes }, 'turnstile verification failed');
         renderRegister(res, {
           status: 400,
-          errors: { form: TURNSTILE_ERROR_MESSAGE },
+          errors: { form: turnstileErrorMessage(turnstile.errorCodes) },
           values: formValues(req.body),
           missingFields: getMissingFields(req.body, REGISTER_REQUIRED_FIELDS),
         });

@@ -7,6 +7,8 @@
   const CSPC_EMAIL_MESSAGE = 'Use your CSPC email ending in @my.cspc.edu.ph.';
   const EMAIL_CHARACTER_MESSAGE = 'Special symbols are not allowed. Use only letters, numbers, and dots.';
   const TURNSTILE_ERROR_MESSAGE = 'The verification check could not load. Refresh the page or try another browser.';
+  const TURNSTILE_READY_MESSAGE = 'Checking your browser. One moment.';
+  const TURNSTILE_EXPIRED_MESSAGE = 'The verification expired. Submit again to retry.';
 
   function fieldLabel(input) {
     const label = input.labels && input.labels[0];
@@ -247,35 +249,227 @@
     setupPasswordValidation(registerForm);
   }
 
-  function clearTurnstileError() {
-    const note = document.querySelector('[data-turnstile-error]');
-    if (note) {
-      note.remove();
+  function formIsValid(form) {
+    if (!form.checkValidity()) {
+      return false;
     }
+
+    const email = form.querySelector('#email');
+    if (email && email.value.trim() !== '' && emailMessage(email.value)) {
+      return false;
+    }
+
+    const password = form.querySelector('#password');
+    if (!password) {
+      return true;
+    }
+
+    const confirm = form.querySelector('#confirmPassword');
+    if (confirm) {
+      return password.value.length >= 8
+        && /[A-Za-z]/.test(password.value)
+        && /[0-9]/.test(password.value)
+        && confirm.value === password.value;
+    }
+
+    return password.value.length > 0;
   }
 
-  function showTurnstileError(code) {
+  function turnstileToken(form) {
+    const input = form.querySelector('input[name="cf-turnstile-response"]');
+    return input ? input.value : '';
+  }
+
+  function setupTurnstile() {
     const widget = document.querySelector('.cf-turnstile');
     if (!widget) {
       return;
     }
 
-    let note = document.querySelector('[data-turnstile-error]');
-    if (!note) {
-      note = document.createElement('p');
-      note.className = 'field__error';
-      note.setAttribute('data-turnstile-error', '');
-      note.setAttribute('role', 'alert');
-      widget.insertAdjacentElement('afterend', note);
+    const form = widget.closest('form');
+    if (!form) {
+      return;
     }
 
-    note.textContent = TURNSTILE_ERROR_MESSAGE;
-    if (code) {
-      note.setAttribute('data-turnstile-code', String(code));
+    const submit = form.querySelector('button[type="submit"]');
+    let widgetId = null;
+    let isRequested = false;
+
+    widget.hidden = true;
+
+    function setSubmitDisabled(disabled) {
+      if (submit) {
+        submit.disabled = disabled;
+      }
     }
+
+    function statusNote() {
+      let note = form.querySelector('[data-turnstile-status]');
+      if (note) {
+        return note;
+      }
+
+      note = document.createElement('p');
+      note.className = 'field__hint';
+      note.setAttribute('data-turnstile-status', '');
+      note.setAttribute('role', 'status');
+      note.setAttribute('aria-live', 'polite');
+      note.hidden = true;
+      widget.insertAdjacentElement('afterend', note);
+      return note;
+    }
+
+    function setStatus(message) {
+      const note = statusNote();
+      note.textContent = message || '';
+      note.hidden = !message;
+    }
+
+    function clearError() {
+      const note = form.querySelector('[data-turnstile-error]');
+      if (note) {
+        note.remove();
+      }
+    }
+
+    function showError(code) {
+      let note = form.querySelector('[data-turnstile-error]');
+      if (!note) {
+        note = document.createElement('p');
+        note.className = 'field__error';
+        note.setAttribute('data-turnstile-error', '');
+        note.setAttribute('role', 'alert');
+        widget.insertAdjacentElement('afterend', note);
+      }
+
+      note.textContent = TURNSTILE_ERROR_MESSAGE;
+      if (code) {
+        note.setAttribute('data-turnstile-code', String(code));
+      }
+    }
+
+    function renderWidget() {
+      widget.hidden = false;
+      if (widgetId) {
+        return widgetId;
+      }
+
+      try {
+        widgetId = window.turnstile.render(widget, {
+          sitekey: widget.getAttribute('data-sitekey'),
+          appearance: widget.getAttribute('data-appearance') || 'always',
+          size: widget.getAttribute('data-size') || 'flexible',
+          theme: widget.getAttribute('data-theme') || 'auto',
+          execution: 'execute',
+          callback: onReady,
+          'error-callback': onError,
+          'expired-callback': onExpired,
+          'timeout-callback': onExpired,
+        });
+      } catch {
+        widgetId = null;
+      }
+      return widgetId;
+    }
+
+    function requestChallenge() {
+      if (isRequested || !window.turnstile) {
+        return;
+      }
+
+      const id = renderWidget();
+      if (!id) {
+        showError('render');
+        return;
+      }
+
+      isRequested = true;
+      setSubmitDisabled(true);
+      setStatus(TURNSTILE_READY_MESSAGE);
+      clearError();
+      window.turnstile.execute(id);
+    }
+
+    function resetChallenge() {
+      if (isRequested && widgetId && window.turnstile) {
+        window.turnstile.reset(widgetId);
+      }
+      isRequested = false;
+      widget.hidden = true;
+      setSubmitDisabled(false);
+      setStatus('');
+      clearError();
+    }
+
+    function sync() {
+      if (formIsValid(form)) {
+        requestChallenge();
+        return;
+      }
+      resetChallenge();
+    }
+
+    function onReady() {
+      clearError();
+      setStatus('');
+      setSubmitDisabled(false);
+    }
+
+    function onError(code) {
+      isRequested = false;
+      setSubmitDisabled(false);
+      setStatus('');
+      showError(code);
+    }
+
+    function onExpired() {
+      isRequested = false;
+      setSubmitDisabled(false);
+      setStatus(TURNSTILE_EXPIRED_MESSAGE);
+    }
+
+    function onSubmit(event) {
+      if (!formIsValid(form)) {
+        return;
+      }
+
+      if (turnstileToken(form)) {
+        setSubmitDisabled(true);
+        return;
+      }
+
+      event.preventDefault();
+      requestChallenge();
+    }
+
+    form.addEventListener('input', sync);
+    form.addEventListener('change', sync);
+    form.addEventListener('submit', onSubmit);
+
+    function start() {
+      sync();
+    }
+
+    if (window.turnstile) {
+      start();
+      return;
+    }
+
+    let attempts = 0;
+    const timer = window.setInterval(function () {
+      if (window.turnstile) {
+        window.clearInterval(timer);
+        start();
+        return;
+      }
+
+      attempts += 1;
+      if (attempts >= 100) {
+        window.clearInterval(timer);
+        showError('script');
+      }
+    }, 100);
   }
 
-  // Cloudflare resolves these names from the widget's data attributes.
-  window.qampusTurnstileError = showTurnstileError;
-  window.qampusTurnstileReady = clearTurnstileError;
+  setupTurnstile();
 })();

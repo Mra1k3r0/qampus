@@ -5,8 +5,12 @@ const {
   createTurnstile,
   verifyToken,
   readToken,
+  turnstileErrorMessage,
   SITEVERIFY_URL,
   RESPONSE_FIELD,
+  TURNSTILE_ERROR_MESSAGE,
+  TURNSTILE_RETRY_MESSAGE,
+  TURNSTILE_EXPIRED_MESSAGE,
 } = turnstileModule;
 
 function formResponse(data, { ok = true } = {}) {
@@ -22,6 +26,19 @@ describe('turnstile verifier', () => {
     expect(readToken({ body: {} })).toBe('');
     expect(readToken({})).toBe('');
     expect(readToken(null)).toBe('');
+  });
+
+  it('maps a missing token to a wait message', () => {
+    expect(turnstileErrorMessage(['missing-input-response'])).toBe(TURNSTILE_RETRY_MESSAGE);
+  });
+
+  it('maps an already redeemed token to an expired message', () => {
+    expect(turnstileErrorMessage(['timeout-or-duplicate'])).toBe(TURNSTILE_EXPIRED_MESSAGE);
+  });
+
+  it('falls back to the generic message for other error codes', () => {
+    expect(turnstileErrorMessage(['invalid-input-response'])).toBe(TURNSTILE_ERROR_MESSAGE);
+    expect(turnstileErrorMessage()).toBe(TURNSTILE_ERROR_MESSAGE);
   });
 
   it('rejects a missing token without calling siteverify', async () => {

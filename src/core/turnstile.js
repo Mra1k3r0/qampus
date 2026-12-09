@@ -2,10 +2,22 @@ const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverif
 const RESPONSE_FIELD = 'cf-turnstile-response';
 const DEFAULT_TIMEOUT_MS = 5000;
 const TURNSTILE_ERROR_MESSAGE = 'We could not verify this request. Refresh the page and try again.';
+const TURNSTILE_RETRY_MESSAGE = 'Wait for the verification check to finish, then try again.';
+const TURNSTILE_EXPIRED_MESSAGE = 'That verification expired. Refresh the page and try again.';
+const ERROR_MESSAGES = {
+  'missing-input-response': TURNSTILE_RETRY_MESSAGE,
+  'timeout-or-duplicate': TURNSTILE_EXPIRED_MESSAGE,
+};
 
 function readToken(req) {
   const body = req && req.body;
   return body && typeof body[RESPONSE_FIELD] === 'string' ? body[RESPONSE_FIELD].trim() : '';
+}
+
+function turnstileErrorMessage(errorCodes) {
+  const codes = Array.isArray(errorCodes) ? errorCodes : [];
+  const code = codes.find((entry) => Object.prototype.hasOwnProperty.call(ERROR_MESSAGES, entry));
+  return code ? ERROR_MESSAGES[code] : TURNSTILE_ERROR_MESSAGE;
 }
 
 async function verifyToken({
@@ -73,7 +85,10 @@ module.exports = {
   createTurnstile,
   verifyToken,
   readToken,
+  turnstileErrorMessage,
   SITEVERIFY_URL,
   RESPONSE_FIELD,
   TURNSTILE_ERROR_MESSAGE,
+  TURNSTILE_RETRY_MESSAGE,
+  TURNSTILE_EXPIRED_MESSAGE,
 };
