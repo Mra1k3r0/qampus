@@ -5,7 +5,6 @@ const {
   createTurnstile,
   verifyToken,
   readToken,
-  normalizeIp,
   SITEVERIFY_URL,
   RESPONSE_FIELD,
 } = turnstileModule;
@@ -52,25 +51,17 @@ describe('turnstile verifier', () => {
     expect(options.body.has('remoteip')).toBe(false);
   });
 
-  it('sends a public client IP but skips loopback addresses', async () => {
+  it('never sends remoteip so a proxy chain cannot fail the check', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(formResponse({ success: true }));
-
-    await verifyToken({ secretKey: 'secret', token: 'token', remoteIp: '203.0.113.9', fetchImpl });
-    expect(fetchImpl.mock.calls[0][1].body.get('remoteip')).toBe('203.0.113.9');
 
     await verifyToken({
       secretKey: 'secret',
       token: 'token',
-      remoteIp: '::ffff:203.0.113.10',
+      remoteIp: '203.0.113.9',
       fetchImpl,
     });
-    expect(fetchImpl.mock.calls[1][1].body.get('remoteip')).toBe('203.0.113.10');
 
-    await verifyToken({ secretKey: 'secret', token: 'token', remoteIp: '::1', fetchImpl });
-    expect(fetchImpl.mock.calls[2][1].body.has('remoteip')).toBe(false);
-
-    expect(normalizeIp('127.0.0.1')).toBe('');
-    expect(normalizeIp(undefined)).toBe('');
+    expect(fetchImpl.mock.calls[0][1].body.has('remoteip')).toBe(false);
   });
 
   it('returns the Cloudflare error codes on a failed check', async () => {

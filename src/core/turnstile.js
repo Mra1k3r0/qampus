@@ -8,21 +8,9 @@ function readToken(req) {
   return body && typeof body[RESPONSE_FIELD] === 'string' ? body[RESPONSE_FIELD].trim() : '';
 }
 
-function normalizeIp(ip) {
-  if (typeof ip !== 'string') {
-    return '';
-  }
-  const value = ip.startsWith('::ffff:') ? ip.slice(7) : ip;
-  if (value === '::1' || value === '127.0.0.1') {
-    return '';
-  }
-  return value;
-}
-
 async function verifyToken({
   secretKey,
   token,
-  remoteIp,
   fetchImpl = fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }) {
@@ -30,11 +18,10 @@ async function verifyToken({
     return { success: false, errorCodes: ['missing-input-response'] };
   }
 
+  // Turnstile fails the check when remoteip does not match the address that
+  // solved the challenge. Behind a tunnel or proxy the app can see a different
+  // address, so leave the optional field out and rely on the token itself.
   const body = new URLSearchParams({ secret: secretKey, response: token });
-  const clientIp = normalizeIp(remoteIp);
-  if (clientIp) {
-    body.set('remoteip', clientIp);
-  }
 
   try {
     const response = await fetchImpl(SITEVERIFY_URL, {
@@ -75,7 +62,6 @@ function createTurnstile({
       return verifyToken({
         secretKey,
         token: readToken(req),
-        remoteIp: req.ip,
         fetchImpl,
         timeoutMs,
       });
@@ -87,7 +73,6 @@ module.exports = {
   createTurnstile,
   verifyToken,
   readToken,
-  normalizeIp,
   SITEVERIFY_URL,
   RESPONSE_FIELD,
   TURNSTILE_ERROR_MESSAGE,
