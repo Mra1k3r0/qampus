@@ -98,7 +98,7 @@ db.pragma("foreign_keys = ON");
 ```text
 npm run db:migrate  # creates tables if absent, records applied versions
 npm run db:seed     # idempotent baseline rows, safe to rerun
-npm run demo:reset  # clears queue rows and reseeds demo data
+npm run demo:reset  # clears queue rows and reseeds demo accounts; DEMO_SEED_TICKETS=true adds the 6 demo tickets
 ```
 
 - Guard every seed write with `INSERT ... ON CONFLICT DO NOTHING` or a version check.

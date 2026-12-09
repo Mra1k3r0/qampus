@@ -163,7 +163,7 @@ function insertTicket(db, { code, serviceId, userId, sequence, serviceDateValue,
 
 function seedDatabase(db, {
   studentCount = 6,
-  includeTickets = true,
+  includeTickets = false,
   serviceHours = DEFAULT_SERVICE_HOURS,
   openDays = OPEN_DAYS,
 } = {}) {

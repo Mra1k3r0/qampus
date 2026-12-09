@@ -25,8 +25,7 @@ enforce it.
 
 Impact: a fresh public deployment with a writable empty database exposes an
 office head account with a known password. That is full control of services and
-staff accounts. It also creates six student records and waiting tickets that
-look real.
+staff accounts. It also creates six student records that look real.
 
 Fix: seed only in development and test, or require an explicit
 `SEED_DEMO=true` plus a non-production environment. For production, bootstrap the
