@@ -51,6 +51,7 @@
   document.querySelectorAll('[data-password-toggle]').forEach(setupPasswordToggle);
 
   const CODE_LENGTH = 8;
+  const MIN_PASSWORD_LENGTH = 8;
 
   function setupCodeField(wrapper) {
     const input = wrapper.querySelector('input[name="code"]');
@@ -220,7 +221,7 @@
     }
 
     function isPasswordValid(value) {
-      return value.length >= 8 && /[A-Za-z]/.test(value) && /[0-9]/.test(value);
+      return value.length >= MIN_PASSWORD_LENGTH && /[A-Za-z]/.test(value) && /[0-9]/.test(value);
     }
 
     form.addEventListener('submit', function (event) {
@@ -266,7 +267,7 @@
 
     const confirm = form.querySelector('#confirmPassword');
     if (confirm) {
-      return password.value.length >= 8
+      return password.value.length >= MIN_PASSWORD_LENGTH
         && /[A-Za-z]/.test(password.value)
         && /[0-9]/.test(password.value)
         && confirm.value === password.value;
@@ -278,6 +279,17 @@
   function turnstileToken(form) {
     const input = form.querySelector('input[name="cf-turnstile-response"]');
     return input ? input.value : '';
+  }
+
+  function challengeReady(form) {
+    const email = form.querySelector('#email');
+    const password = form.querySelector('#password');
+    if (!email || !password || password.value.length < MIN_PASSWORD_LENGTH) {
+      return false;
+    }
+
+    const value = email.value.trim();
+    return value !== '' && !emailMessage(value);
   }
 
   function setupTurnstile() {
@@ -294,6 +306,9 @@
     const submit = form.querySelector('button[type="submit"]');
     let widgetId = null;
     let isRequested = false;
+    let attempted = false;
+    let blocked = false;
+    let pendingSubmit = false;
 
     widget.hidden = true;
 
@@ -373,7 +388,7 @@
     }
 
     function requestChallenge() {
-      if (isRequested || !window.turnstile) {
+      if (isRequested || !window.turnstile || turnstileToken(form)) {
         return;
       }
 
@@ -383,6 +398,12 @@
         return;
       }
 
+      if (attempted) {
+        window.turnstile.reset(id);
+      }
+
+      attempted = true;
+      blocked = false;
       isRequested = true;
       setSubmitDisabled(true);
       setStatus(TURNSTILE_READY_MESSAGE);
@@ -390,33 +411,34 @@
       window.turnstile.execute(id);
     }
 
-    function resetChallenge() {
-      if (isRequested && widgetId && window.turnstile) {
-        window.turnstile.reset(widgetId);
-      }
-      isRequested = false;
-      widget.hidden = true;
-      setSubmitDisabled(false);
-      setStatus('');
-      clearError();
-    }
-
     function sync() {
-      if (formIsValid(form)) {
-        requestChallenge();
+      if (blocked || isRequested || turnstileToken(form) || !challengeReady(form)) {
         return;
       }
-      resetChallenge();
+
+      requestChallenge();
     }
 
     function onReady() {
+      isRequested = false;
       clearError();
       setStatus('');
       setSubmitDisabled(false);
+
+      if (!pendingSubmit) {
+        return;
+      }
+
+      pendingSubmit = false;
+      if (turnstileToken(form)) {
+        form.requestSubmit(submit || undefined);
+      }
     }
 
     function onError(code) {
       isRequested = false;
+      blocked = true;
+      pendingSubmit = false;
       setSubmitDisabled(false);
       setStatus('');
       showError(code);
@@ -424,6 +446,7 @@
 
     function onExpired() {
       isRequested = false;
+      pendingSubmit = false;
       setSubmitDisabled(false);
       setStatus(TURNSTILE_EXPIRED_MESSAGE);
     }
@@ -439,6 +462,7 @@
       }
 
       event.preventDefault();
+      pendingSubmit = true;
       requestChallenge();
     }
 
