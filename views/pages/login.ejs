@@ -78,6 +78,7 @@
       </div>
 
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/honeypot') %>
       <% if (nextPath) { %>
       <input type="hidden" name="next" value="<%= nextPath %>">
       <% } %>

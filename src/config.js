@@ -49,6 +49,9 @@ const queueEnforceHours = process.env.QUEUE_ENFORCE_HOURS === undefined
 const passwordLeakCheck = process.env.PASSWORD_LEAK_CHECK === undefined
   ? !isTest
   : parseBoolean(process.env.PASSWORD_LEAK_CHECK);
+const honeypotEnabled = process.env.HONEYPOT_ENABLED === undefined
+  ? isProduction
+  : parseBoolean(process.env.HONEYPOT_ENABLED);
 const demoSeedTickets = parseBoolean(process.env.DEMO_SEED_TICKETS);
 const seedPassword = String(process.env.SEED_PASSWORD || '').trim();
 const adminTempPassword = String(process.env.ADMIN_TEMP_PASSWORD || '').trim();
@@ -152,6 +155,9 @@ const config = {
   cookieSecure,
   queueEnforceHours,
   passwordLeakCheck,
+  honeypot: {
+    enabled: honeypotEnabled,
+  },
   demoSeedTickets,
   seedPassword,
   tempAdminLogin,

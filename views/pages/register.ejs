@@ -35,6 +35,7 @@
       <p class="eyebrow">Create account</p>
       <h1 class="auth-form__title">Create your student account</h1>
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/honeypot') %>
 
       <%- include('../partials/error-summary', {
         errors: errorBag,

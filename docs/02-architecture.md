@@ -26,7 +26,7 @@ Round 1 uses the lean feature-first tree below. The full target tree for a later
 src/
   app.js  server.js  routes.js  config.js
   core/  db.js schema.sql errors.js logger.js security.js session-store.js
-         validation.js audit.js context.js time.js csv.js privacy.js webpush.js
+         validation.js audit.js context.js time.js csv.js privacy.js webpush.js honeypot.js
          mailer/ index.js brevo.js ethereal.js memory.js crypto.js outbox.js render.js worker.js
   modules/auth/     routes register.routes.js verification.routes.js reset.routes.js
                     service verification.service.js reset.service.js repository schemas

@@ -13,6 +13,7 @@ const { createSecurity } = require('./core/security');
 const { createContext } = require('./core/context');
 const { createMailer } = require('./core/mailer');
 const { createPushClient } = require('./core/webpush');
+const { HONEYPOT_FIELD } = require('./core/honeypot');
 const { notFoundHandler, createErrorHandler } = require('./core/errors');
 const {
   THEME_BOOTSTRAP_SCRIPT,
@@ -197,6 +198,8 @@ function createApp({ db, config: appConfig = config, enableSweep = true, mailer,
   app.locals.sessionStore = sessionStore;
   app.locals.assetUrl = assetUrl;
   app.locals.themeBootstrap = THEME_BOOTSTRAP_SCRIPT;
+  app.locals.honeypotEnabled = Boolean(appConfig.honeypot && appConfig.honeypot.enabled);
+  app.locals.honeypotField = HONEYPOT_FIELD;
 
   return app;
 }
