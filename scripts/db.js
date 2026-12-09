@@ -40,7 +40,7 @@ function removeDatabaseFiles() {
 
 function resetDatabase(options = {}) {
   assertResetAllowed();
-  const { studentCount = 6, includeTickets = true } = options;
+  const { studentCount = 6, includeTickets = config.demoSeedTickets } = options;
   removeDatabaseFiles();
   const db = openDatabase(config.databasePath);
   migrate(db);
@@ -59,7 +59,7 @@ function migrateDatabase() {
 function seedExistingDatabase(options = {}) {
   const db = openDatabase(config.databasePath);
   migrate(db);
-  const counts = seedDatabase(db, options);
+  const counts = seedDatabase(db, { includeTickets: config.demoSeedTickets, ...options });
   db.close();
   return counts;
 }

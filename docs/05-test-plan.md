@@ -91,7 +91,7 @@ All commands run from the repo root on a clean clone. Any failure blocks the dem
 1. `npm ci`, `npm run build`, and `npm run lint` exit 0.
 2. `npx vitest run --coverage` exits 0 with zero failed, zero skipped, and thresholds from section 7 enforced.
 3. `grep -rn "\.only(\|test\.skip\|it\.skip\|describe\.skip" tests src` returns nothing.
-4. Fresh DB: `npm run demo:reset` exits 0; `npm run demo:verify` confirms 4 services, 1 staff, 1 admin, 6 students, and 6 waiting tickets.
+4. Fresh DB: `npm run demo:reset` exits 0; `npm run demo:verify` confirms 4 services, 1 staff, 1 admin, 6 students, and an empty queue by default (`DEMO_SEED_TICKETS=true` adds the 6 demo tickets).
 5. `npm start` with `NODE_ENV=production`, then `curl -i localhost:3000/health` returns 200, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, and a `Set-Cookie` with `HttpOnly` and `SameSite=Lax` after login.
 6. `curl -s localhost:3000/api/display` returns valid JSON matching the display contract.
 7. Manual M01 to M16 signed off in the defect log; no open S1 or S2 defects; every S3 has an owner and workaround.

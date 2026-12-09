@@ -75,13 +75,13 @@ Every demo account uses the password `QueueDemo2026!` and is seeded as verified.
 | Office head | `admin@my.cspc.edu.ph` |
 | Student | `student1@my.cspc.edu.ph` to `student6@my.cspc.edu.ph` |
 
-The seed creates 4 services (REG 8 min, CSH 5 min, SCH 10 min, LIB 4 min), one counter per service, 1 staff, 1 office head, 6 students, and 6 waiting tickets. The password is a hardcoded demo constant, so change it before any deployment that is not a class demo.
+The seed creates 4 services (REG 8 min, CSH 5 min, SCH 10 min, LIB 4 min), one counter per service, 1 staff, 1 office head, 6 students, and an empty queue. Set `DEMO_SEED_TICKETS=true` on a fresh database or `demo:reset` to add the 6 demo tickets. The password is a hardcoded demo constant, so change it before any deployment that is not a class demo.
 
 ## Demo walkthrough
 
-1. Run `npm run demo:reset` on demo day. Seeded tickets carry the service date of the day the database was created, so an old file leaves the board empty on a later day.
+1. Run `npm run demo:reset` on demo day. The queue starts empty; tickets you join carry the current Manila service date, so the board only shows today's rows. Set `DEMO_SEED_TICKETS=true` before the reset to add the 6 demo tickets.
 2. Outside Mon to Fri 08:00 to 17:00 Manila, start with `QUEUE_ENFORCE_HOURS=false npm start` in bash, or `$env:QUEUE_ENFORCE_HOURS='false'; npm start` in PowerShell, or the join buttons refuse.
-3. Sign in as `student1@my.cspc.edu.ph` and open `/queue`. The seed already gives this student ticket `REG-001`, so open that ticket; joining Registrar again reports that you already hold one.
+3. Sign in as `student1@my.cspc.edu.ph` and open `/queue`. Join Registrar to create ticket `REG-001`, then open it; joining Registrar again reports that you already hold one. With `DEMO_SEED_TICKETS=true` the seed already creates `REG-001`, so open it instead.
 4. In a private window or another browser, sign in as `staff@my.cspc.edu.ph`, open `/staff/queue`, and press Call next for that window.
 5. The student ticket page updates within 10 seconds, shows "Your turn", and plays the two chime call alert. Tap the page once before the call, because browsers block audio until a gesture; the `Sound on` toggle above the ticket shows and saves the choice, and turns into `Turn on sound` if the browser blocks playback.
 6. Sign in as `admin@my.cspc.edu.ph` to manage windows and staff accounts at `/admin/services` and `/admin/staff`.
@@ -102,7 +102,7 @@ Every pull request and push to `master` runs [the CI workflow](.github/workflows
 
 ## Troubleshooting
 
-- The board is empty: run `npm run demo:reset` on the day of the demo and reload.
+- The board is empty: that is expected after a reset. Join a ticket as a student and reload.
 - Joining is refused: the window is closed by day or time. Start with `QUEUE_ENFORCE_HOURS=false` for a demo.
 - No alert sound: browsers block audio until the visitor interacts. Tap the page or the `Sound on` toggle, and check the tab is not muted.
 - The port is taken: `PORT=3001 npm start`.

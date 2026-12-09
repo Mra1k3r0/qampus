@@ -10,7 +10,7 @@ const EXPECTED = {
   staff: 1,
   admin: 1,
   students: 6,
-  waitingTickets: 6,
+  waitingTickets: config.demoSeedTickets ? 6 : 0,
 };
 
 function collectCounts(db) {

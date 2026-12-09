@@ -14,7 +14,7 @@ Passwords are demo-only, are not reused anywhere, and are rotated after the show
 
 ## 2. Pre-demo checklist, T-30 minutes
 
-1. Stop the server (Ctrl-C), then run `npm run demo:reset` and `npm run demo:verify`. Confirm 4 services, 6 demo students, 6 waiting tickets, and every demo account verified. Start the server with `QUEUE_ENFORCE_HOURS=false` when the demo is outside 08:00-16:30 Manila time, or the join buttons will refuse: the join cutoff is 30 minutes before the 17:00 close. Windows cannot delete the database while it is open, so the reset must run before the server starts.
+1. Stop the server (Ctrl-C), then run `npm run demo:reset` and `npm run demo:verify`. Confirm 4 services, 6 demo students, an empty queue, and every demo account verified. Set `DEMO_SEED_TICKETS=true` for both commands if you want the 6 pre-made waiting tickets instead of an empty board. Start the server with `QUEUE_ENFORCE_HOURS=false` when the demo is outside 08:00-16:30 Manila time, or the join buttons will refuse: the join cutoff is 30 minutes before the 17:00 close. Windows cannot delete the database while it is open, so the reset must run before the server starts.
 2. Run `npm test`. Keep the passing output in a terminal tab. In development, account mail opens an Ethereal preview URL in the server log; keep that tab ready for the verification beat.
 3. Open these tabs in order: `/display`, `/login` in a normal window, `/login` in a private window, `/rules`, the GitHub issue board, the latest merged PR, and the test output.
 4. Restart the server after any rehearsal. Auth rate limits are in memory, so a fresh process clears them; then confirm one login still works.
@@ -44,9 +44,11 @@ Passwords are demo-only, are not reused anywhere, and are rotated after the show
 
 ### 2:00 to 5:00, presenter 2: student flow
 
+The steps below assume the default empty queue. If you set `DEMO_SEED_TICKETS=true`, skip the join in step 3 and open the seeded `REG-001` instead.
+
 1. Open `/login` in the private window. Pick the Student portal, then sign in as `student1@my.cspc.edu.ph` with the demo password. "The portal only changes the page copy; the server picks the landing page from the account role."
-2. Point at the dashboard: "One active Registrar ticket, four offices, current wait, and the office hours."
-3. Open Registrar. Point at the status, average minutes, and the queue count. The join form is already replaced by the held ticket, so a duplicate cannot happen on this page.
+2. Point at the dashboard: "No active tickets yet, four offices, and the office hours."
+3. Open Registrar and press Join. Point at the new code, position 1, and the estimate. The page replaces the form with the held ticket, so a duplicate cannot happen on this page.
 4. Open that ticket. Point at the code, position, estimated time, and status timeline. "This is a real row, not a mock."
 5. Open the same ticket on the phone or at 390px width. "The same information, one column, the action bar within thumb reach."
 6. Leave the ticket page open. Say: "We will come back when staff calls this ticket."
@@ -69,7 +71,7 @@ Do not read the page aloud. Point, say the one number that matters, move on.
 5. Switch to the student ticket. It now says called, with the window. Say: "The student sees this without refreshing manually."
 6. Back to staff. Press "Start", then "Serve".
 7. Switch to the student ticket. It says served, with the completion time. Say: "The row is closed and the audit log has three entries."
-8. Point at the board again. The Registrar waiting count drops from two to one.
+8. Point at the board again. The Registrar waiting count drops by one.
 
 If the board does not update, refresh once. If it still does not, say: "The API is the source of truth; the board polls it every five seconds." Show `/api/display` in a tab. Do not debug live.
 

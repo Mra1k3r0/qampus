@@ -49,6 +49,7 @@ const queueEnforceHours = process.env.QUEUE_ENFORCE_HOURS === undefined
 const passwordLeakCheck = process.env.PASSWORD_LEAK_CHECK === undefined
   ? !isTest
   : parseBoolean(process.env.PASSWORD_LEAK_CHECK);
+const demoSeedTickets = parseBoolean(process.env.DEMO_SEED_TICKETS);
 const turnstile = {
   enabled: parseBoolean(process.env.TURNSTILE_ENABLED),
   siteKey: String(process.env.TURNSTILE_SITE_KEY || '').trim(),
@@ -145,6 +146,7 @@ const config = {
   cookieSecure,
   queueEnforceHours,
   passwordLeakCheck,
+  demoSeedTickets,
   turnstile,
   push,
   mail: {

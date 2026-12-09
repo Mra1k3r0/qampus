@@ -126,7 +126,7 @@ If the comment would not help a tired teammate at 2 a.m., delete it.
 - Migrations are idempotent and recorded in `schema_migrations`.
 - Join and call-next run inside `BEGIN IMMEDIATE`. Use the transaction helper, not manual `BEGIN` strings in a route.
 - Every ticket transition updates `updated_at` and writes an audit row in the same transaction.
-- Seed data is deterministic. Demo reset must produce the same 4 services, 1 staff, 1 office head, 6 students, and 6 waiting tickets.
+- Seed data is deterministic. Demo reset must produce the same 4 services, 1 staff, 1 office head, and 6 students, with an empty queue unless `DEMO_SEED_TICKETS=true`, which adds the 6 demo tickets.
 - No ORM. No query builder. Keep SQL readable and portable where practical.
 
 ## 10. HTTP and UI
