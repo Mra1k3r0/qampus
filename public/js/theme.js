@@ -160,7 +160,8 @@
     const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches;
     const canAnimate = typeof document.startViewTransition === 'function' && !reducedMotion;
 
-    if (!canAnimate || (activeTransition && !revealMidnight)) {
+    // Overlapping view transitions crash Chromium, so the midnight reveal waits its turn.
+    if (!canAnimate || activeTransition) {
       saveThemeWithoutTransition(currentTheme);
       return;
     }
