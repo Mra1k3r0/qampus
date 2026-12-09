@@ -104,6 +104,18 @@ describe('turnstile on auth routes', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('returns the email error before asking for a token', async () => {
+    const agent = request.agent(app);
+    const payload = await loginPayload(agent, { email: 'student@gmail.com' });
+
+    const response = await agent.post('/login').type('form').send(payload);
+
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Use your CSPC email ending in @my.cspc.edu.ph.');
+    expect(response.text).not.toContain(MISSING_MESSAGE);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('reports an already redeemed token as expired', async () => {
     fetchMock.mockResolvedValue(
       siteverifyResponse({ success: false, 'error-codes': ['timeout-or-duplicate'] }),
@@ -140,6 +152,26 @@ describe('turnstile on auth routes', () => {
 
     expect(response.status).toBe(400);
     expect(response.text).toContain(VERIFY_MESSAGE);
+  });
+
+  it('returns the register password error before asking for a token', async () => {
+    const agent = request.agent(app);
+    const token = await getCsrf(agent, '/register');
+
+    const response = await agent.post('/register').type('form').send({
+      fullName: 'Short Password',
+      studentNo: '221009103',
+      email: 'short.password@my.cspc.edu.ph',
+      password: 'short1',
+      confirmPassword: 'short1',
+      policy: 'agreed',
+      _csrf: token,
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Password must have at least 8 characters');
+    expect(response.text).not.toContain(MISSING_MESSAGE);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('rejects a registration with no token before creating the account', async () => {

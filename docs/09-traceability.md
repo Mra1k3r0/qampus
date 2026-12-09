@@ -67,7 +67,7 @@ Purpose: prove that every rubric criterion and every requirement has a build art
 | NFR | Target | Verification | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | NFR-01 | p95 under 2 seconds for join, status, staff action at 100 concurrent users; board under 50 KB | `scripts/load.js` with autocannon against a seeded database | `docs/evidence/load.txt` with p95 and error count | Planned |
-| NFR-02 | bcrypt at least 10, HttpOnly and SameSite cookie, Secure in production, CSRF via csrf-sync, helmet, login limit 10 per 15 minutes, Turnstile on login and register | U16, U17, U26, I11, I12, I30, I31, I67, header check | Test output plus `curl -i` header capture | Planned |
+| NFR-02 | bcrypt at least 10, HttpOnly and SameSite cookie, Secure in production, CSRF via csrf-sync, helmet, login limit 10 per 15 minutes per account and IP with successful logins excluded, Turnstile on login and register | U16, U17, U26, I11, I12, I30, I30a to I30c, I31, I67, header check | Test output plus `curl -i` header capture | Planned |
 | NFR-03 | First join and position in under 60 seconds; SUS at least 70 | Moderated test with 5 people, task sheet, SUS form | `docs/evidence/usability.md` with scores and notes | Planned |
 | NFR-04 | WCAG 2.2 AA, axe plus keyboard and one screen reader pass | axe on 6 pages, M01 to M09, NVDA pass | axe JSON, manual checklist, 3 screenshots | Planned |
 | NFR-05 | Collect only name, email, student number, role, ticket events; tickets purged after 30 days, audit after 90 days | `scripts/db.js retention`, data inventory in `01-requirements.md` section 7 | Dry-run output and inventory table | Planned |

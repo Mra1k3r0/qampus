@@ -39,6 +39,9 @@ as passing evidence until the file exists and the run is recorded.
 | I28 | `errors.test.js` (planned) | `GET /nope` | 404 renders `views/pages/404.ejs`; no stack trace |
 | I29 | `errors.test.js` (planned) | Forced handler failure | 500; generic message; stack logged server-side only |
 | I30 | `tests/integration/security.test.js` | 11 rapid `POST /login` | 429 with `Retry-After`; no credential check on 11th |
+| I30a | `security.test.js` | 10 failed logins for one email, then one for another email from the same IP | first email gets 429; second email still gets 400 |
+| I30b | `security.test.js` | Two successful logins for the same email from one IP | 303 both times; `RateLimit-Remaining` unchanged, so success does not spend the budget |
+| I30c | `security.test.js` | 10 failed logins with no email, then one for a real account | real account still gets 400, not 429 |
 | I31 | `security.test.js` | `GET /` headers | CSP present, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, no `X-Powered-By` |
 | I32 | `security.test.js` | Direct second active insert | Throws `SQLITE_CONSTRAINT_UNIQUE` |
 | I33 | `security.test.js` | Direct bogus status update | Throws `SQLITE_CONSTRAINT_CHECK` |

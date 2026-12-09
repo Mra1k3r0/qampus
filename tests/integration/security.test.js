@@ -5,12 +5,14 @@ import appHelper from '../helpers/app.js';
 import csrfHelper from '../helpers/csrf.js';
 import time from '../../src/core/time.js';
 import assets from '../../src/core/assets.js';
+import seedModule from '../../src/core/seed.js';
 
 const { createTestDatabase } = dbHelper;
 const { createTestApp } = appHelper;
 const { getCsrf } = csrfHelper;
 const { serviceDate } = time;
 const { THEME_BOOTSTRAP_CSP_HASH } = assets;
+const { DEMO_PASSWORD } = seedModule;
 
 describe('security', () => {
   let db;
@@ -63,6 +65,69 @@ describe('security', () => {
 
     expect(lastResponse.status).toBe(429);
     expect(lastResponse.headers['retry-after']).toBeDefined();
+  });
+
+  it('gives each email its own sign in budget on one IP', async () => {
+    const agent = request.agent(app);
+    const token = await getCsrf(agent, '/login');
+
+    for (let attempt = 1; attempt <= 10; attempt += 1) {
+      await agent
+        .post('/login')
+        .type('form')
+        .send({ email: 'student3@my.cspc.edu.ph', password: '', _csrf: token });
+    }
+
+    const blocked = await agent
+      .post('/login')
+      .type('form')
+      .send({ email: 'student3@my.cspc.edu.ph', password: '', _csrf: token });
+
+    const other = await agent
+      .post('/login')
+      .type('form')
+      .send({ email: 'student4@my.cspc.edu.ph', password: '', _csrf: token });
+
+    expect(blocked.status).toBe(429);
+    expect(other.status).toBe(400);
+  });
+
+  it('does not spend the sign in budget on a successful login', async () => {
+    const firstAgent = request.agent(app);
+    const firstNameToken = await getCsrf(firstAgent, '/login');
+    const first = await firstAgent.post('/login').type('form').send({
+      email: 'student2@my.cspc.edu.ph',
+      password: DEMO_PASSWORD,
+      _csrf: firstNameToken,
+    });
+
+    const secondAgent = request.agent(app);
+    const secondNameToken = await getCsrf(secondAgent, '/login');
+    const second = await secondAgent.post('/login').type('form').send({
+      email: 'student2@my.cspc.edu.ph',
+      password: DEMO_PASSWORD,
+      _csrf: secondNameToken,
+    });
+
+    expect(first.status).toBe(303);
+    expect(second.status).toBe(303);
+    expect(second.headers['ratelimit-remaining']).toBe(first.headers['ratelimit-remaining']);
+  });
+
+  it('does not spend a real account budget on requests with no email', async () => {
+    const agent = request.agent(app);
+    const token = await getCsrf(agent, '/login');
+
+    for (let attempt = 1; attempt <= 10; attempt += 1) {
+      await agent.post('/login').type('form').send({ email: '', password: '', _csrf: token });
+    }
+
+    const response = await agent
+      .post('/login')
+      .type('form')
+      .send({ email: 'student5@my.cspc.edu.ph', password: '', _csrf: token });
+
+    expect(response.status).toBe(400);
   });
 
   it('sends restrictive CSP, HSTS, and no X-Powered-By header', async () => {

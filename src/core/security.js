@@ -2,6 +2,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const createError = require('http-errors');
 const { THEME_BOOTSTRAP_CSP_HASH } = require('./assets');
+const { normalizeEmail } = require('./email');
 const { createTurnstile } = require('./turnstile');
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
@@ -19,6 +20,7 @@ const VERIFY_WINDOW_MS = AUTH_EMAIL_WINDOW_MS;
 const VERIFY_LIMIT = 10;
 const RESEND_WINDOW_MS = AUTH_EMAIL_WINDOW_MS;
 const RESEND_LIMIT = 5;
+const ANONYMOUS_RATE_KEY = 'anonymous';
 const MAX_NEXT_PATH_LENGTH = 2048;
 const HSTS_MAX_AGE_SECONDS = 63072000;
 const PERMISSIONS_POLICY = [
@@ -122,12 +124,21 @@ function createHelmet() {
   };
 }
 
+function accountRateKey(req) {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const raw = body.email;
+  const email = typeof raw === 'string' ? normalizeEmail(raw) : '';
+  return `${rateLimit.ipKeyGenerator(req.ip)}|${email || ANONYMOUS_RATE_KEY}`;
+}
+
 function createLimiters() {
   const loginLimiter = rateLimit({
     windowMs: LOGIN_WINDOW_MS,
     limit: LOGIN_LIMIT,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    keyGenerator: accountRateKey,
+    skipSuccessfulRequests: true,
     handler(_req, res) {
       res.status(429).type('text').send('Too many sign in attempts. Try again later.');
     },
@@ -138,6 +149,8 @@ function createLimiters() {
     limit: REGISTER_LIMIT,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    keyGenerator: accountRateKey,
+    skipSuccessfulRequests: true,
     handler(_req, res) {
       res.status(429).type('text').send('Too many registration attempts. Try again later.');
     },
